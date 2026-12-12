@@ -31,7 +31,7 @@ b="$("$tool" build --source "$work/vault" --version 0.1.0 --out "$work/b" --form
 echo "   first build   $a"; echo "   second build  $b"
 [[ -n "$a" && "$a" == "$b" ]] && diff -r "$work/a" "$work/b" >/dev/null; verdict $?
 
-measure "3. Releases are verifiable by a consumer (the committed fixture release; nothing is published yet)"
+measure "3. Releases are verifiable by a consumer (the committed fixture release; no vault release is published yet)"
 "$tool" verify fixtures/expected/release --format pretty; verdict $?
 
 measure "4. Adding an output stays inside the contract (the change that added the knowledge output)"
