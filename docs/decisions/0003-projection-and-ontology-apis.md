@@ -9,7 +9,7 @@ tags:
   - ontology
   - validation
   - problem-details
-status: accepted
+status: proposed
 created: 2026-12-12
 updated: 2026-12-12
 author: zircote
@@ -26,9 +26,11 @@ related:
 
 ## Status
 
-Accepted. The owner confirmed the interim approach in the second finding on
-2026-12-12. The issue in `mif-rs` is not yet raised: raising it needs the
-owner's go-ahead.
+Proposed. On 2026-12-12 the owner decided that the entity check is made in
+`mif-rs` first and consumed here as a released version, so that the rule
+"never reimplement `mif-rs`" holds without an exception. The interim module
+in `mif-release-core` stays only until that release exists. This record is
+accepted when the module is removed.
 
 ## Context
 
@@ -96,7 +98,7 @@ Read on 2026-12-12, at `mif-rs` version 0.13.0:
 
 ## Considered Options
 
-### Option 1: Interim check in mif-release-core, with an upstream issue (chosen)
+### Option 1: Interim check in mif-release-core, with an upstream issue (rejected by the owner)
 
 **Description**: Loop over files in `mif-release`. Read `entity_types` with
 `mif_ontology::EntityType`. Check an entity block with `jsonschema`, the
@@ -146,7 +148,7 @@ build plan names five crates that do not include `mif-rh`.
 - **Schedule Risk**: Medium. Longer builds on every platform.
 - **Ecosystem Risk**: Medium. Ties a release tool to the research engine.
 
-### Option 3: Wait for an upstream release
+### Option 3: Wait for an upstream release (chosen by the owner)
 
 **Description**: Change `mif-ontology` first and build on the new version.
 
@@ -174,13 +176,15 @@ Settled by reading:
   `https://modeled-information-format.github.io/mif-release/reference/problems`.
   It does not use `ProblemMeta::type_uri()`.
 
-Confirmed by the owner on 2026-12-12:
+Decided by the owner on 2026-12-12:
 
-- Until `mif-ontology` exposes entity types and entity validation,
-  `mif-release-core` deserializes `entity_types` with
-  `mif_ontology::EntityType` and checks an entity block with `jsonschema`.
-- An issue is raised in `mif-rs` to move that into `mif-ontology`. When it
-  is released, `mif-release` consumes it and removes the interim module.
+- `mif-ontology` gains a public reader of entity types and a check of an
+  entity block against its type. The work is done in `mif-rs`, reviewed,
+  and released there.
+- `mif-release` then depends on that release and deletes the interim code
+  in `crates/mif-release-core/src/ontology.rs`.
+- `mif-release` is not accepted as a first build while the interim code
+  remains.
 
 ## Consequences
 
@@ -237,10 +241,10 @@ Mitigations:
 | Finding | Files | Lines | Assessment |
 |---------|-------|-------|------------|
 | Projection is one document per call | `repos/mif-rs/crates/mif-frontmatter/src/lib.rs` | 316-750 | settled |
-| No public entity type reader or entity validation in mif-ontology | `repos/mif-rs/crates/mif-ontology/src/lib.rs` | 53-350 | interim approach confirmed by the owner 2026-12-12; in `crates/mif-release-core/src/ontology.rs` |
+| No public entity type reader or entity validation in mif-ontology | `repos/mif-rs/crates/mif-ontology/src/lib.rs` | 53-350 | owner decided 2026-12-12 to add it to `mif-ontology` first; the interim code in `crates/mif-release-core/src/ontology.rs` is to be deleted |
 | Problem type base URI is fixed to mif-rs | `repos/mif-rs/crates/mif-problem/src/lib.rs` | 40 | settled; own base used |
 
-**Summary:** Two facts are settled. The owner confirmed the interim
-entity check. No issue has been raised in `mif-rs` yet.
+**Summary:** Two facts are settled. The owner rejected the interim
+entity check as a standing approach. The work in `mif-rs` is not yet merged or released.
 
-**Action Required:** Raise the `mif-rs` issue, on the owner's go-ahead.
+**Action Required:** Add the reader and the check to `mif-ontology`; merge and release on the owner's go-ahead; then delete the interim code here.
