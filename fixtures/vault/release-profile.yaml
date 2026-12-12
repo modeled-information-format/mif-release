@@ -115,6 +115,10 @@ outputs:
     roots: [brindlemoor/model]
     statuses: [accepted, retiring]
   schema: {}
+  knowledge:
+    metadata:
+      business-capability: [parent, tier]
+      constraint: [constraint_type, hardness, bound]
 
 changeRules:
   levels: {}

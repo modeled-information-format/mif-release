@@ -24,6 +24,7 @@ outputs! {
     archimate::Archimate,
     policy::Policy,
     schema::Schema,
+    knowledge::Knowledge,
 }
 
 pub mod template;

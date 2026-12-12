@@ -1,0 +1,15 @@
+{
+  "metadataAttributes": {
+    "key": "53b8ae17-8c3b-5e32-ab4f-04fe9fd3652e",
+    "release": "0.1.0",
+    "type": "constraint",
+    "notation": "C-003",
+    "status": "proposed",
+    "sha256": "6392bcf8cf5d055023b5f405a9aedbe9fbb2ce4675ae2e98eaf9b109456799c3",
+    "constraint_type": "regulatory",
+    "hardness": "hard",
+    "bound": [
+      "12132760-98b9-5625-a402-9727301f6e95"
+    ]
+  }
+}

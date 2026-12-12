@@ -1,0 +1,12 @@
+{
+  "metadataAttributes": {
+    "key": "fda9217c-d684-51ba-a667-b7f4a6281fc0",
+    "release": "0.1.0",
+    "type": "business-capability",
+    "notation": "VO.2",
+    "status": "accepted",
+    "sha256": "dfa89c956e2dc68a1a7af16c3cce2f1c4ae5a46ff29911735cc7f7be60df8b36",
+    "parent": "abde7fd1-0c6d-58a3-b4d8-c2fb145da7cb",
+    "tier": "core"
+  }
+}

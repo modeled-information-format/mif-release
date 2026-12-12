@@ -1,0 +1,12 @@
+{
+  "metadataAttributes": {
+    "key": "12132760-98b9-5625-a402-9727301f6e95",
+    "release": "0.1.0",
+    "type": "business-capability",
+    "notation": "PS.1",
+    "status": "accepted",
+    "sha256": "612118750e2f30c229a524f8013b88c0b02e85697f73ebf7d84b0c2d2333fcfe",
+    "parent": "8d0fcc26-f377-5435-b372-59bc98cbc609",
+    "tier": "core"
+  }
+}
