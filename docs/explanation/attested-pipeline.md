@@ -18,15 +18,14 @@ For ecosystem concepts and the full attestation architecture see the
 
 ## What the pipeline is
 
-The repository was instantiated from the organization's language-agnostic
-release template, which carries the **attested release architecture**. The
-build step here compiles the `mif-release` binary; the rest of the pipeline
-is the template's.
+The repository was instantiated from the organization's release template,
+which carries the **attested release architecture**.
 
-The one adaptation point is the `Build artifact` step in `release.yml`. The
-artifact can be a compiled binary, a tarball, a package archive, or any other
-file that lands in `dist/`. Every other stage — attestation, verification,
-publication — is toolchain-agnostic and is not meant to be modified.
+The `Build artifact` step in `release.yml` is this project's own. It compiles
+the `mif-release` binary and packs it, with the license and the README, into
+`dist/mif-release-<version>.tar.gz`. That tarball is the subject every
+attestation binds to. The stages after it (attestation, verification,
+publication) are the template's and are kept unchanged.
 
 ---
 
@@ -64,7 +63,8 @@ to call some attestation actions.
 ## What each gate attests
 
 Each quality gate in the release pipeline runs against the source that will
-ship and produces a verdict. The attestation seam (`reusable-attest-scan.yml`)
+ship and produces a verdict. The SAST gate (CodeQL) scans the Rust workspace
+and the workflow files. The attestation seam (`reusable-attest-scan.yml`)
 signs that verdict and binds it to the artifact's SHA-256 digest, producing an
 in-toto attestation with a custom predicate type. The result is a
 cryptographically verifiable claim: "gate X ran and recorded this verdict for
@@ -127,22 +127,22 @@ The repository has two gate contexts:
 
 ---
 
-## DAST as a separate concern
+## DAST is not used
 
-Dynamic application security testing (`dast.yml`) is `workflow_dispatch`-only
-because it requires a running target. The caller supplies a URL; the gate
-(ZAP via `reusable-zap.yml`) scans it; the seam signs the verdict as `dast/v1`;
-a fail-closed `verify` job re-checks it.
+`mif-release` is a command-line tool with no running service, so dynamic
+application security testing does not apply to it. No release of the tool
+runs a DAST gate or carries a DAST verdict.
 
-`mif-release` is a command line tool with no running service, so DAST does
-not apply to it.
+The file `dast.yml` is inherited from the template and kept as a working
+example only. It starts by hand, scans the organization's website, and says
+nothing about `mif-release`.
 
 ---
 
 ## SHA-pinned actions
 
-Every `uses:` in this repository is pinned to a full 40-character commit SHA with
-a trailing `# vX.Y.Z` comment. Tag references are mutable; a tag owner can move
+Every `uses:` in this repository is pinned to a full 40-character commit SHA,
+with the version it corresponds to in a comment beside it. Tag references are mutable; a tag owner can move
 a tag to a different commit at any time, silently changing what code runs in CI.
 A SHA reference is immutable.
 

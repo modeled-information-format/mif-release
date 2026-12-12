@@ -1,7 +1,7 @@
 ---
 name: Release
 
-# Attested delivery pipeline — language-agnostic template.
+# Attested release of the `mif-release` tool itself.
 #
 # Flow: build tarball → attest-build-provenance → generate + attest CycloneDX SBOM
 #       → fail-closed verify (gh attestation verify) → tag-gated publish.
@@ -14,8 +14,12 @@ name: Release
 # Dry-run: workflow_dispatch from any branch exercises the full
 # build → attest → verify chain; the publish job is tag-gated and skipped.
 #
-# Adapt the "build" job's "Build artifact" step to your toolchain.
-# Everything else — attestation, verification, publish — is toolchain-agnostic.
+# The "build" job compiles the `mif-release` binary and packs it. The jobs
+# after it (attestation, verification, publish) follow the organization's
+# attested release architecture unchanged.
+#
+# This releases the tool. A vault that uses the tool releases its records with
+# adopter-release.yml, which is a separate workflow.
 
 "on":
   push:
@@ -45,7 +49,7 @@ jobs:
         id: meta
         run: |
           set -euo pipefail
-          # NAME — derive from the repo name; consumers can override this.
+          # NAME — the repository name, `mif-release`.
           NAME="${GITHUB_REPOSITORY##*/}"
           # VERSION — tag (strip leading "v") or dev fallback.
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
@@ -58,9 +62,9 @@ jobs:
           echo "Resolved: ${NAME} ${VERSION}"
 
   # ---------------------------------------------------------------------------
-  # Build: produce a deterministic tarball from the source tree.
-  # Replace the "Build artifact" step with your toolchain's build command.
-  # The contract: place output file(s) in dist/ — everything else is automatic.
+  # Build: compile the `mif-release` binary and pack it, with the license and
+  # the README, into one tarball under dist/. Every later job takes its
+  # subject from dist/.
   # ---------------------------------------------------------------------------
   build:
     name: Build Artifact
@@ -79,14 +83,6 @@ jobs:
         # v4.2.2
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
 
-      # -----------------------------------------------------------------------
-      # ADAPT THIS STEP for your toolchain.
-      # Examples:
-      #   Go:    go build -o dist/${NAME}-${VERSION}-linux-amd64 ./cmd/...
-      #   Rust:  cargo build --release --locked && cp target/release/... dist/
-      #   Node:  npm ci && npm run build && tar -czf dist/... dist-src/
-      #   Any:   <your build command> — output MUST land under dist/
-      # -----------------------------------------------------------------------
       - name: Build artifact
         env:
           NAME: ${{ needs.meta.outputs.name }}
@@ -165,9 +161,8 @@ jobs:
       # CycloneDX SBOM via the central, SHA-pinned anchore/sbom-action — the same
       # action sign-and-attest.yml and the other repos already use. Syft
       # acquisition is centralized and integrity-pinned (the action's commit
-      # SHA), not reinvented here. Requires the org allow-list to permit
-      # anchore/sbom-action (owner action; already permitted — rust-template and
-      # both Pages deployers use this exact SHA).
+      # SHA), not reinvented here. The org allow-list already permits
+      # anchore/sbom-action at this SHA.
       - name: Generate CycloneDX SBOM
         uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0.24.0
         with:
@@ -176,7 +171,6 @@ jobs:
           output-file: ${{ needs.meta.outputs.name }}-${{ needs.meta.outputs.version }}-sbom.cdx.json
           upload-artifact: false
           upload-release-assets: false
-          echo "Generated SBOM: ${NAME}-${VERSION}-sbom.cdx.json"
 
       # Attest SBOM: binds every artifact in dist/ to the SBOM document.
       - name: Attest SBOM
@@ -198,9 +192,8 @@ jobs:
   # SAST gate + attestation seam — CodeQL verdict signed over the release
   # subject (the built artifact), then fail-closed verified before publish.
   # SAST analyzes the exact source that ships, so its verdict travels with the
-  # release like provenance and the SBOM. `languages: actions` scans the repo's
-  # own workflows (no toolchain, applies to any repo); add your source
-  # language(s) (e.g. go, python, java-kotlin) when you adapt the build step.
+  # release like provenance and the SBOM. `actions` scans this repository's
+  # workflows and `rust` scans the workspace source; neither needs a build.
   # ---------------------------------------------------------------------------
   gate-sast:
     name: Gate — SAST (CodeQL)
@@ -214,7 +207,7 @@ jobs:
     uses: >-
       modeled-information-format/.github/.github/workflows/reusable-sast-codeql.yml@698148e12da113cfeeef8742c31ae93657959e67
     with:
-      languages: actions
+      languages: actions,rust
       build-mode: none
 
   attest-sast:
@@ -328,7 +321,8 @@ jobs:
   # This job MUST succeed before publish. It verifies:
   #   1. SLSA build provenance on every artifact.
   #   2. SBOM attestation on every artifact.
-  #   3. SAST verdict (seam-signed) on the release subject.
+  #   3. SAST, SCA, and IaC/license verdicts (seam-signed) on the release subject.
+  #   4. VEX disposition (signed by reusable-vex.yml) on the release subject.
   # If any check fails the workflow halts and nothing is published.
   # ---------------------------------------------------------------------------
   verify:
@@ -378,14 +372,14 @@ jobs:
             echo "=== Verifying: ${artifact} ==="
 
             # 1. SLSA build provenance — must exist and be signed by THIS repo's workflow.
-            echo "  [1/2] Build provenance..."
+            echo "  [1/4] Build provenance..."
             gh attestation verify "${artifact}" \
               --repo "${GITHUB_REPOSITORY}" \
               --predicate-type "https://slsa.dev/provenance/v1"
             echo "  PASS: build provenance"
 
             # 2. SBOM attestation — artifact must be bound to an SBOM.
-            echo "  [2/3] SBOM attestation..."
+            echo "  [2/4] SBOM attestation..."
             gh attestation verify "${artifact}" \
               --repo "${GITHUB_REPOSITORY}" \
               --predicate-type "https://cyclonedx.org/bom"

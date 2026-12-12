@@ -11,8 +11,8 @@ name: quality-gates
 # each verdict as a digest-bound attestation; posture (Scorecard) is a
 # repo-level signal and stays here, not re-attested per release.
 #
-# Adapt `languages:` to your stack — `actions` scans the repo's own workflows
-# (always present, no toolchain); add source language(s) (go, python, etc.).
+# CodeQL scans two languages here: `actions` (this repository's workflows)
+# and `rust` (the workspace source). Neither needs a build.
 
 "on":
   push:
@@ -41,7 +41,7 @@ jobs:
     uses: >-
       modeled-information-format/.github/.github/workflows/reusable-sast-codeql.yml@f29366f7dbe223fcf14e8994483fec667faa3164
     with:
-      languages: actions
+      languages: actions,rust
       build-mode: none
 
   sca:

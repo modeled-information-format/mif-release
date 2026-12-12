@@ -1,16 +1,21 @@
 ---
 name: DAST (attested)
 
-# Concrete DAST example — the runtime counterpart of the build-time gates in
-# release.yml. It points the central ZAP reusable at a RUNNING target, signs the
+# NOT USED BY THIS PROJECT. `mif-release` is a command-line tool with no
+# running service, so dynamic testing does not apply to it. This workflow is
+# inherited from the organization's release template and kept only as a
+# working example of the attested DAST chain. It starts by hand only, it scans
+# the organization's website and not anything `mif-release` builds, and no
+# release of `mif-release` runs it or carries its verdict.
+#
+# What the example does: it points the central ZAP reusable at a RUNNING target, signs the
 # verdict as a digest-bound attestation, and fail-closed verifies it:
 #
 #   subject (provenance) → gate-dast (ZAP) → attest-dast (seam, dast/v1) → verify
 #
 # DAST exercises a running service, so the caller must STAND UP the target and
-# pass its URL (reusable-zap.yml's contract). This example defaults to the org's
-# own deployed site — a real, running, org-owned endpoint that is safe to scan;
-# adopters point `target` at their deployed preview/staging instead.
+# pass its URL (reusable-zap.yml's contract). The default target is the org's
+# own deployed site — a real, running, org-owned endpoint that is safe to scan.
 #
 # `fail-action: false` keeps the gate advisory: the verdict is signed and
 # attested regardless of findings (signed ≠ passed — verifying policy reads the

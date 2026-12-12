@@ -23,8 +23,8 @@ permissions:
 jobs:
   # ---------------------------------------------------------------------------
   # Pin check — every `uses:` in this repo MUST be pinned to a full 40-char
-  # commit SHA; tag/branch refs are rejected. Per CLAUDE.md §2/§3 (consume the
-  # central reusables, never reinvent them) this is a THIN CALLER of the org's
+  # commit SHA; tag/branch refs are rejected. The organization's rule is to
+  # consume the central reusables, so this is a THIN CALLER of the org's
   # central `pin-check.yml` reusable, not an inline re-implementation. The
   # reusable is itself pinned by the central `.github` repo's commit SHA.
   # ---------------------------------------------------------------------------
@@ -36,8 +36,8 @@ jobs:
       modeled-information-format/.github/.github/workflows/pin-check.yml@f29366f7dbe223fcf14e8994483fec667faa3164
 
   # ---------------------------------------------------------------------------
-  # Lint: basic shell/YAML linting placeholder.
-  # Replace or extend with your project's linter.
+  # Lint: count TODO/FIXME/HACK/XXX markers in YAML, shell, and Markdown.
+  # Informational only. The Rust lints (rustfmt, clippy) run in rust.yml.
   # ---------------------------------------------------------------------------
   lint:
     name: Lint

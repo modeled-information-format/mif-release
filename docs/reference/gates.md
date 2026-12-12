@@ -31,7 +31,7 @@ Each job is a thin caller of the corresponding central reusable, pinned by the `
 
 | Job | Central reusable | Gate type | SARIF upload |
 |---|---|---|---|
-| `sast` | `reusable-sast-codeql.yml` | SAST (CodeQL), `languages: actions` | yes |
+| `sast` | `reusable-sast-codeql.yml` | SAST (CodeQL), `languages: actions,rust`: the workflows and the Rust workspace | yes |
 | `sca` | `reusable-sca-osv.yml` | SCA (OSV-Scanner); fails on severity `high` or above | yes |
 | `posture` | `reusable-scorecard.yml` | OpenSSF Scorecard posture; push/schedule only | yes |
 | `trivy` | `reusable-trivy.yml` | IaC/license (Trivy filesystem scan) | yes |
@@ -51,7 +51,7 @@ The invariant: `build → attest-provenance → generate+attest-SBOM → fail-cl
 | `meta` | — | `contents: read` | Artifact name and version outputs |
 | `build` | `meta` | `id-token: write`, `attestations: write` | Tarball in `dist/`; SLSA build provenance attestation; subject digest output |
 | `sbom` | `meta`, `build` | `id-token: write`, `attestations: write` | CycloneDX SBOM (Syft via `anchore/sbom-action`); SBOM attestation bound to `dist/*` |
-| `gate-sast` | `meta` | `security-events: write` | CodeQL SARIF for `languages: actions` |
+| `gate-sast` | `meta` | `security-events: write` | CodeQL SARIF for `languages: actions,rust` |
 | `attest-sast` | `meta`, `build`, `gate-sast` | `attestations: write` | Seam-signed attestation, predicate `sast/v1`, bound to subject digest |
 | `gate-sca` | `meta` | `security-events: write` | OSV-Scanner SARIF |
 | `attest-sca` | `meta`, `build`, `gate-sca` | `attestations: write` | Seam-signed attestation, predicate `sca/v1`, bound to subject digest |
@@ -76,7 +76,9 @@ The invariant: `build → attest-provenance → generate+attest-SBOM → fail-cl
 
 ---
 
-## `dast.yml` — Attested DAST
+## `dast.yml` — Attested DAST (not used by this project)
+
+`mif-release` is a command-line tool with no running service, so DAST does not apply to it. This workflow is inherited from the release template and kept as a working example only: it scans the organization's website, not anything `mif-release` builds, and no release of `mif-release` runs it or carries its verdict.
 
 Trigger: `workflow_dispatch` only. Requires a running target URL (`target` input; defaults to `https://modeled-information-format.github.io`).
 
@@ -99,7 +101,7 @@ Requires `zaproxy/action-full-scan@*` (or its pinned SHA) on the org Actions all
 See `SECURITY.md` for the full consumer verification guide. The commands below apply to seam-signed predicates (SLSA L3 — signer is the central reusable, not the caller repo):
 
 ```bash
-# Seam-signed gate verdicts (sast, sca, iac-license, dast)
+# Seam-signed gate verdicts on a release of the tool (sast, sca, iac-license)
 gh attestation verify "$ARTIFACT" \
   --owner modeled-information-format \
   --signer-workflow modeled-information-format/.github/.github/workflows/reusable-attest-scan.yml \

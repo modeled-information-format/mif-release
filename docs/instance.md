@@ -1,8 +1,9 @@
-# mif-release — template instance record
+# mif-release: where the repository came from
 
-This project was instantiated from
-[modeled-information-format/attested-pipeline-template](https://github.com/modeled-information-format/attested-pipeline-template)
-with Copier.
+This repository was instantiated with [Copier](https://copier.readthedocs.io/)
+from the organization's release template,
+[modeled-information-format/mif-repo-template](https://github.com/modeled-information-format/mif-repo-template),
+at template commit `a824258`. `.copier-answers.yml` records that.
 
 | Field | Value |
 |---|---|
@@ -10,10 +11,20 @@ with Copier.
 | Owner | `modeled-information-format` |
 | Description | Numbered, immutable, verifiable releases of typed MIF records, carried to consuming systems through loaders |
 
-To finish instantiation, update the self-references in `README.md`,
-`SECURITY.md`, and the workflow files from `modeled-information-format/attested-pipeline-template`
-to `modeled-information-format/mif-release`.
+## What came from the template and what did not
 
-Pull later improvements from the template with `copier update`, run in a
-worktree, not the primary checkout. The template's own repository documents
-the command.
+| From the template | Written for this project |
+|---|---|
+| `ci.yml`, `quality-gates.yml`, and the attestation, verification, and publish jobs of `release.yml` | The build step of `release.yml`, which compiles the `mif-release` binary |
+| `dast.yml`, kept as an unused example (see [Quality gates and workflows](reference/gates.md)) | `rust.yml`, the Rust gates, which follow `mif-rs` |
+| The layout of `SECURITY.md` | `adopter-release.yml`, the workflow a vault calls |
+| | The workspace, the fixture, and every document under `docs/` |
+
+CodeQL scans `actions` and `rust` here; the template scans `actions` only.
+
+## Taking later template changes
+
+Run `copier update` in a worktree, never the primary checkout, and review the
+result before merging: it rewrites the template-owned files listed above.
+[Decision 0006](decisions/0006-template-and-automation-identities.md) records
+why the repository was made this way.

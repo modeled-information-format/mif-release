@@ -38,7 +38,7 @@ gh attestation verify <artifact-file> \
 Replace `<artifact-file>` with the downloaded release file, e.g.:
 
 ```bash
-gh attestation verify mif-release-1.0.0.tar.gz \
+gh attestation verify mif-release-0.1.0.tar.gz \
   --repo modeled-information-format/mif-release \
   --predicate-type "https://slsa.dev/provenance/v1"
 ```
@@ -78,18 +78,18 @@ echo "All attestations verified for: $ARTIFACT"
 Usage:
 
 ```bash
-bash verify-artifact.sh mif-release-1.0.0.tar.gz
+bash verify-artifact.sh mif-release-0.1.0.tar.gz
 ```
 
 ### What a Passing Verification Looks Like
 
 ```
-Loaded digest sha256:abc123... for file://mif-release-1.0.0.tar.gz
+Loaded digest sha256:abc123... for file://mif-release-0.1.0.tar.gz
 Loaded 1 attestation from GitHub API
 ✓ Verification succeeded!
 
-repo:          modeled-information-format/mif-release@refs/tags/v1.0.0
-workflow:      .github/workflows/release.yml@refs/tags/v1.0.0
+repo:          modeled-information-format/mif-release@refs/tags/v0.1.0
+workflow:      .github/workflows/release.yml@refs/tags/v0.1.0
 ```
 
 A failed verification exits non-zero and prints an error. **Treat any
@@ -116,8 +116,8 @@ GitHub Actions OIDC token.
 
 Beyond provenance + SBOM (verified with `--repo`, above), this repository
 seam-signs a verdict for every artifact-characterizing gate, bound to the subject
-digest: **SAST** (CodeQL), **SCA** (OSV), and **IaC/license** (Trivy) in
-`release.yml`, and **DAST** (ZAP) in `dast.yml`. Each is signed by the central
+digest: **SAST** (CodeQL, over the Rust workspace and the workflows), **SCA** (OSV),
+and **IaC/license** (Trivy) in `release.yml`. Each is signed by the central
 attestation seam `reusable-attest-scan.yml`; under SLSA Build L3 the signer
 identity is that central workflow, so verification **requires**
 `--signer-workflow` (one signer/predicate per command) — `--owner`/`--repo`
@@ -125,7 +125,7 @@ alone is insufficient:
 
 ```bash
 # Seam-signed gate verdicts over the subject they were bound to.
-for PT in sast sca iac-license dast; do
+for PT in sast sca iac-license; do
   gh attestation verify "$SUBJECT" --owner modeled-information-format \
     --signer-workflow modeled-information-format/.github/.github/workflows/reusable-attest-scan.yml \
     --predicate-type "https://modeled-information-format.github.io/attestations/${PT}/v1"
@@ -140,6 +140,10 @@ gh attestation verify "$SUBJECT" --owner modeled-information-format \
   --signer-workflow modeled-information-format/.github/.github/workflows/reusable-vex.yml \
   --predicate-type https://openvex.dev/ns/v0.2.0
 ```
+
+No release carries a DAST verdict: `mif-release` is a command-line tool with
+no running service. `dast.yml` is an unused example inherited from the release
+template.
 
 Supply-chain posture (Scorecard) is a repo-level signal surfaced in
 `quality-gates.yml`, not an artifact verdict. A passing verification proves the gate **ran and recorded a verdict**
@@ -160,11 +164,11 @@ bound to the subject digest; read the predicate body for the verdict itself
 
 ---
 
-## Trusted tool acquisition (verified fetches) — recommended for every workflow
+## Trusted tool acquisition (verified fetches)
 
 Every step that pulls an external package, binary, or tool into a job is a
-supply-chain entry point. **Adopters should apply this to *all* workflows**, not
-just the release pipeline. Handle each fetch in this order of preference:
+supply-chain entry point. The workflows in this repository follow the rules
+below, and a change to any of them must keep to this order of preference:
 
 1. **Prefer the runner's pre-installed tools.** GitHub-hosted `ubuntu-latest`
    already ships `gh`, `jq`, `git`, `curl`, `wget`, `tar`, `node`, `go`,
@@ -186,8 +190,9 @@ just the release pipeline. Handle each fetch in this order of preference:
    action exists** — e.g. `release.yml` generates its SBOM with the central
    SHA-pinned `anchore/sbom-action` (the same action the org's `sign-and-attest`
    reusable uses), *not* a hand-rolled Syft download. Reserve the download→verify
-   pattern (`ci.yml`, actionlint) for tools with no pinned action and not on the
-   runner:
+   pattern for tools with no pinned action and not on the runner. `rust.yml`
+   uses it for `opa`: a fixed version, checked against a pinned SHA-256 before
+   it is installed. The general shape:
 
    ```bash
    set -euo pipefail

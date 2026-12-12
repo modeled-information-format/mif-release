@@ -179,7 +179,8 @@ repository as a consumer is prepared as a patch for the owner to apply.
    GitHub Actions, so it waits for the repository to exist in the
    organization.
 2. **Stale names in template documents**: the instantiated documents
-   mention `attested-pipeline-template` and are corrected here.
+   mention `attested-pipeline-template`; `docs/instance.md` here names
+   `mif-repo-template`.
 
 ### Neutral
 
@@ -224,7 +225,7 @@ Mitigations:
 | Finding | Files | Lines | Assessment |
 |---------|-------|-------|------------|
 | Instantiated at template commit a824258 | `.copier-answers.yml` | - | confirmed |
-| Template documents use a name that returns 404 | `docs/how-to/instantiate-with-copier.md` | - | corrected here: the reference to the page was removed from `docs/instance.md`; follow-up for the template |
+| Template documents use a name that returns 404 | `docs/how-to/instantiate-with-copier.md` | - | corrected here on 2026-12-12: `docs/instance.md` names and links `mif-repo-template`. An earlier revision of that page still carried the 404 name. The template's own page is unchanged |
 | No App wired | `.github/workflows/` | - | pending the owner's approval |
 
 **Summary:** The template and the identities are settled by reading.
