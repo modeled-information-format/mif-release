@@ -346,7 +346,8 @@ Mitigations:
 |---------|-------|-------|------------|
 | Direct ingestion on a managed knowledge base's Custom data source | - | - | not stated on the pages read; needs a real run |
 | Documents per request: 10 in the API reference, 25 in the user guide and quotas | - | - | conflict; default 10 |
-| Get and List return no metadata | - | - | drift reads the version another way; to fix at build |
+| Get and List return no metadata | - | - | the loader reads the version back through Retrieve with a metadata filter; the request shape is unverified |
+| Loader built against a stand-in | crates/mif-release-loader-kb | - | passes the loader kit over a simulated service written from the API reference. The real transport runs the `aws` command, which was not installed where the loader was built, so neither the service nor the command line has been exercised. `docs/reference/loaders/kb.md` lists each unverified point |
 | No AWS account or knowledge base available | - | - | needed from an adopter before version 1.0 |
 
 **Summary:** The request shape, metadata limits, and the S3 metadata file

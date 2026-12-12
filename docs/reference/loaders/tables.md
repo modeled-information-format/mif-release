@@ -28,8 +28,6 @@ every file of the release's `tables` output, and the marker
 | `update` | The directory holds the file and its bytes differ. |
 | `unchanged` | The bytes are the same. |
 
-This loader has no record items, so it never plans a `retire`. A retired
-record stays a row in its table, with the status `retired`.
 
 ## Configuration
 
@@ -51,6 +49,11 @@ The `release` member of `.mif-release.json` in the directory. The marker
 also holds `manifestSha256` and the checksum of each file. It is written
 after every other file, so a directory whose marker names a release holds
 all of that release.
+
+## Retire
+
+This loader has no record items, so it never plans a `retire`. A retired
+record stays a row in its table, with the status `retired`.
 
 ## Drift
 

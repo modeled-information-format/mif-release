@@ -8,7 +8,9 @@ description: Write a loader that carries a mif-release release into a target sys
 
 This guide writes a loader: the code that carries a release into one kind of
 target, such as a directory, a registry, or a system with an API. You need a
-Rust toolchain and this repository.
+Rust toolchain, this repository, and for the last step `just` and
+`cargo-deny`. Some tests of other crates run `opa`, `xmllint`, and
+`pyshacl`; without one, set `MIF_RELEASE_ALLOW_MISSING_TOOLS=1`.
 
 A loader carries a release into a system. If what you want is one more form
 of the release as files, it is an output; see
@@ -34,7 +36,9 @@ start. This guide follows them.
 | `crates/mif-release-cli/src/load.rs` | One line in `loaders()` |
 | `docs/reference/loaders/<name>.md` | The reference page |
 
-The repository's lints are strict and are errors: no `unwrap`, `expect`, or
+The repository's lints are strict and are errors. Clippy's `pedantic`,
+`nursery`, and `cargo` groups are all on, so expect findings beyond these:
+no `unwrap`, `expect`, or
 `panic!` in library code; at most four levels of nesting; at most 100 lines
 in a function; a doc comment on every public item; a short first paragraph
 in the comment at the top of a file. Do not silence one with `#[allow]`,
@@ -49,8 +53,9 @@ Run `cargo fmt --all` before the gates.
 Write down, before any code:
 
 - **The target.** What the configuration must say to find it.
-- **The items.** What the loader puts in the target. Where the target holds
-  records, there is one item for each record and its `id` is the record's
+- **The items.** What the loader puts in the target, the file or entry that records the release version included:
+  it is an item like any other, identified by its path. Where the target
+  holds records, there is one item for each record and its `id` is the record's
   permanent key. Where the target is a whole artifact, such as a directory
   of files or one bundle, each item is a file and its `id` is the file's
   path within the target. Where the target holds one file for each record,
@@ -65,8 +70,10 @@ Write down, before any code:
 
 ## 2. Create the crate
 
-Copy the shape of `crates/mif-release-loader-opa/Cargo.toml`. The
-dependencies every loader needs:
+Copy the shape of `crates/mif-release-loader-opa/Cargo.toml`, without its
+dependencies, which are that loader's own. Write a short `README.md` for
+the crate: its name, one sentence, and a pointer to the repository's
+`docs/`. The dependencies every loader needs:
 
 ```toml
 [dependencies]
@@ -139,6 +146,7 @@ Each of `plan`, `apply`, and `drift` takes a `&Run<'_>`:
 | The release's manifest, a `serde_json::Value` | `run.release.manifest` |
 | The bytes of one file | `run.release.file("CHANGES.md")`, an `Option<&[u8]>` |
 | The records of the release | `run.release.index()`, an `Option`; treat `None` as `LoadError::release(NAME, "the release has no readable index")`. `index.record(key)` finds one record; `index.types` holds each entity type with its contract and its `parentAttribute`. Each entry of its `records` has `key`, `entity_type`, `notation`, `name`, `status`, `parent`, `successors`, `earlier_notations`, and `attributes`; its `relationships` each have `rel_type`, `from`, `to`, and `binding`. |
+| The types of those | The index is `mif_release_core::index::Index` and a record `IndexRecord`. `key`, `entity_type`, `notation`, and `name` are `String`; `parent` is `Option<String>`; `successors` and `earlier_notations` are `Vec<String>`; `attributes` is a `serde_json::Map<String, Value>`. |
 | A record's release status | `record.status`, a `mif_release_core::profile::Status`; `record.status.as_str()` gives `proposed`, `accepted`, `retiring`, or `retired`. |
 | The configuration, a `&serde_json::Value` | `run.config` |
 | An environment variable | `run.env.get("EXAMPLE_REGION")`, an `Option<&str>`; `run.env.require(NAME, "EXAMPLE_TOKEN")?` for one the loader cannot run without |
@@ -200,6 +208,12 @@ The `action` is one of four:
 | `Retire` | The target holds a record item, and the release now marks the record retired where the target does not. The item is updated to say so and stays. |
 | `Unchanged` | The target holds it and it is the same. |
 
+`Retire` is for one case only: the target holds the item, the release says
+retired, and the target does not yet. An item the target does not hold is
+a `Create` whatever its status. An item that already says retired and
+differs in some other way is an `Update`. The fields of `Item`, `action`
+included, are public.
+
 To plan a `Retire`, the loader must read from the target whether the item
 already says retired, so write the status where it can be read back. Where
 a record has more than one item, each is planned as `Retire`. A loader with
@@ -231,7 +245,7 @@ does.
 | Outcome | Return |
 |---|---|
 | Every change was carried out | `Ok(Outcome::done(&plan))` |
-| Some items failed and the rest were done or skipped | `Ok(Outcome::of(&plan, failures, &skipped))`, where `failures` is a `BTreeMap<String, ProblemDetails>` from item `id` to its problem (`error.to_problem()`, which needs `use mif_problem::ToProblem;`), and `skipped` is the ids not tried |
+| Some items failed and the rest were done or skipped | `Ok(Outcome::of(&plan, failures, &skipped))`, where `failures` is a `BTreeMap<String, ProblemDetails>` from item `id` to its problem (`error.to_problem()`, which needs `use mif_problem::ToProblem;`), and `skipped` is a `Vec<String>` of the ids not tried |
 | Nothing could be done at all | `Err(LoadError::target(..))` |
 
 Rules:
@@ -251,6 +265,8 @@ Rules:
   release does not hold is left alone and reported by `drift`. A part of
   an artifact the loader rewrites whole may drop out when the release no
   longer produces it; say so on the reference page.
+- When an item fails, do not write the release version: report the item
+  that records it as skipped, as the reference loader does.
 - A run that fails must leave an empty target empty.
 - A second `apply` of the same release must change nothing, so what `apply`
   writes must be exactly what `plan` compares against. Write the same bytes
@@ -285,7 +301,11 @@ test files too, and a test must not call `panic!`: use `assert!`. Put a
 helper shared by several test files in `tests/common/mod.rs` only if every
 file that includes it uses all of it, or the unused part is an error.
 
-The test calls the kit and fails on any rule not met:
+Inside a test of your own, build a run with
+`Run { release: &first, config: &target.config, env: &target.env }`.
+
+The test calls the kit and fails on any rule not met. Use this form, or the
+reference test's longer one, which prints each failing rule:
 
 ```rust
 let (first, second) = kit::fixture_releases(&repo()).unwrap();
@@ -358,6 +378,10 @@ In `crates/mif-release-cli/Cargo.toml` add
 ```rust
 .with(Box::new(mif_release_loader_<name>::YourLoader))
 ```
+
+Cargo updates `Cargo.lock` itself; commit it. Add a row for the loader to
+the table "Loaders in the first build" in
+`docs/reference/loader-contract.md`.
 
 `mif-release describe` then lists it, and `mif-release load <name> plan
 --release DIR --config FILE` runs it.

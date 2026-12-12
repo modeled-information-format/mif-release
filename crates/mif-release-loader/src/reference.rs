@@ -9,6 +9,7 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
+use mif_problem::ToProblem;
 use mif_release_core::text::{json_bytes, sha256};
 use serde_json::{Value, json};
 
@@ -148,17 +149,26 @@ impl Loader for Tables {
                 format!("{} cannot be created: {error}", dir.display()),
             )
         })?;
-        // The marker sorts first and is written last, so a directory whose
-        // marker names a release holds every file of that release.
+        // The marker is written last, and only when every other file was,
+        // so a directory whose marker names a release holds all of it.
         let mut changes: Vec<&Item> = plan.changes().collect();
         changes.sort_by_key(|item| item.id == MARKER);
+        let mut failures = BTreeMap::new();
+        let mut skipped = Vec::new();
         for item in changes {
+            if item.id == MARKER && !failures.is_empty() {
+                skipped.push(item.id.clone());
+                continue;
+            }
             let bytes = wanted.get(&item.id).map(Vec::as_slice).unwrap_or_default();
-            std::fs::write(dir.join(&item.id), bytes).map_err(|error| {
-                LoadError::target(NAME, format!("{} cannot be written: {error}", item.id))
-            })?;
+            if let Err(error) = std::fs::write(dir.join(&item.id), bytes) {
+                let problem =
+                    LoadError::target(NAME, format!("{} cannot be written: {error}", item.id))
+                        .to_problem();
+                failures.insert(item.id.clone(), problem);
+            }
         }
-        Ok(Outcome::done(&plan))
+        Ok(Outcome::of(&plan, failures, &skipped))
     }
 
     fn drift(&self, run: &Run<'_>) -> Result<Drift, LoadError> {

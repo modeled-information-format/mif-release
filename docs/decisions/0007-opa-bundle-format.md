@@ -223,8 +223,8 @@ Mitigations:
 | Finding | Files | Lines | Assessment |
 |---------|-------|-------|------------|
 | Documentation page shows no OPA version | - | - | format verified against local OPA 1.23.0 |
-| Second half of the page read through a summary | - | - | signing details to be confirmed by test against `opa sign` |
-| Loader not yet built | - | - | pending |
+| Second half of the page read through a summary | - | - | confirmed: `crates/mif-release-loader-opa/tests/opa.rs` shows OPA 1.23.0 accepts the loader's HS256 signature, rejects a wrong key, and that `opa sign` gives the same file hashes |
+| Loader built | crates/mif-release-loader-opa | - | done; passes the loader kit. HS256 only; the key id is not enforced by OPA's command line |
 
 **Summary:** The manifest and signing format are settled by reading. The
 loader's tests confirm them against the local binary.
