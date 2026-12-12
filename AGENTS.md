@@ -81,7 +81,9 @@ Every `uses:` is pinned to a full commit SHA. `rust.yml`, the build step of
 `release.yml`, and `adopter-release.yml` are this project's own. `ci.yml`,
 `quality-gates.yml`, and the rest of `release.yml` come from the organization's
 release template (`docs/instance.md`). `dast.yml` is an unused example. Run
-`actionlint` after changing a workflow.
+`actionlint` after changing a workflow. `.github/dependabot.yml` proposes
+weekly updates to the crates and the workflow pins; the `mif-rs` crates move
+together in one group.
 
 ## Documentation
 
