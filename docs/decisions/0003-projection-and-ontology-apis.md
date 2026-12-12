@@ -245,6 +245,6 @@ Mitigations:
 | Problem type base URI is fixed to mif-rs | `repos/mif-rs/crates/mif-problem/src/lib.rs` | 40 | settled; own base used |
 
 **Summary:** Two facts are settled. The owner rejected the interim
-entity check as a standing approach. The work in `mif-rs` is not yet merged or released.
+entity check as a standing approach. The work is merged in `mif-rs` (pull request 228, commit `f05a4ac`, 2026-12-12) and not yet released.
 
-**Action Required:** Add the reader and the check to `mif-ontology`; merge and release on the owner's go-ahead; then delete the interim code here.
+**Action Required:** Release `mif-rs` on the owner's go-ahead; then depend on that release and delete the interim code here. The replacement module is proven on the local branch `trial/entity-check-from-mif-rs`: all 155 tests pass against the merged code.
