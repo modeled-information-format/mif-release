@@ -188,4 +188,4 @@ Mitigations:
 
 **Summary:** The fact is settled by reading. The workspace manifest follows it.
 
-**Action Required:** Confirm `cargo deny check` passes once the workspace has dependencies.
+**Action Required:** None. `cargo deny check` passes in `just check` (advisories, bans, licenses, sources), last run 2026-12-12.

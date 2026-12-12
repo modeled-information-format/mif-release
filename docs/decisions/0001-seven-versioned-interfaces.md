@@ -211,9 +211,9 @@ Mitigations:
 | Finding | Files | Lines | Assessment |
 |---------|-------|-------|------------|
 | Ontology header comment names `entity_id` as the stable identifier | `repos/ontologies/ontologies/enterprise-architecture.ontology.yaml` | 15-17 | differs from the owner's decision; follow-up in the ontology repository |
-| Interfaces not yet implemented | - | - | pending |
+| Seven interfaces implemented, each with a schema, a page, a version, and a test named for it | `scripts/acceptance.sh`, measure 1 | - | done 2026-12-12; 14 tests pass |
 
 **Summary:** Founding decisions recorded. The interfaces are written in the
 build's interface stage.
 
-**Action Required:** Audit again when all seven interfaces have a passing test.
+**Action Required:** None beyond the ontology follow-up in the table.

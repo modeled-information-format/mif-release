@@ -173,9 +173,9 @@ Mitigations:
 | Finding | Files | Lines | Assessment |
 |---------|-------|-------|------------|
 | No default license stated by the organization | `repos/.github` | - | confirmed; owner asked |
-| Template ships Apache-2.0 | `LICENSE` | - | to be replaced with MIT |
+| Template shipped Apache-2.0 | `LICENSE` | - | replaced with MIT; the workspace manifest states `license = "MIT"` |
 
 **Summary:** The owner chose MIT. The license file is replaced in the
 foundation stage.
 
-**Action Required:** Confirm `LICENSE`, the manifest, and the README agree.
+**Action Required:** None. `LICENSE`, the manifest, and the README agree, checked 2026-12-12.

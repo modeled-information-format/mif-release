@@ -9,7 +9,7 @@ tags:
   - ontology
   - validation
   - problem-details
-status: proposed
+status: accepted
 created: 2026-12-12
 updated: 2026-12-12
 author: zircote
@@ -26,8 +26,9 @@ related:
 
 ## Status
 
-Proposed. The first finding is settled. The interim approach in the second
-finding needs the owner's confirmation.
+Accepted. The owner confirmed the interim approach in the second finding on
+2026-12-12. The issue in `mif-rs` is not yet raised: raising it needs the
+owner's go-ahead.
 
 ## Context
 
@@ -95,7 +96,7 @@ Read on 2026-12-12, at `mif-rs` version 0.13.0:
 
 ## Considered Options
 
-### Option 1: Interim check in mif-release-core, with an upstream issue (proposed)
+### Option 1: Interim check in mif-release-core, with an upstream issue (chosen)
 
 **Description**: Loop over files in `mif-release`. Read `entity_types` with
 `mif_ontology::EntityType`. Check an entity block with `jsonschema`, the
@@ -173,7 +174,7 @@ Settled by reading:
   `https://modeled-information-format.github.io/mif-release/reference/problems`.
   It does not use `ProblemMeta::type_uri()`.
 
-Proposed, for the owner to confirm:
+Confirmed by the owner on 2026-12-12:
 
 - Until `mif-ontology` exposes entity types and entity validation,
   `mif-release-core` deserializes `entity_types` with
@@ -236,10 +237,10 @@ Mitigations:
 | Finding | Files | Lines | Assessment |
 |---------|-------|-------|------------|
 | Projection is one document per call | `repos/mif-rs/crates/mif-frontmatter/src/lib.rs` | 316-750 | settled |
-| No public entity type reader or entity validation in mif-ontology | `repos/mif-rs/crates/mif-ontology/src/lib.rs` | 53-350 | interim approach proposed |
+| No public entity type reader or entity validation in mif-ontology | `repos/mif-rs/crates/mif-ontology/src/lib.rs` | 53-350 | interim approach confirmed by the owner 2026-12-12; in `crates/mif-release-core/src/ontology.rs` |
 | Problem type base URI is fixed to mif-rs | `repos/mif-rs/crates/mif-problem/src/lib.rs` | 40 | settled; own base used |
 
-**Summary:** Two facts are settled. The interim entity check awaits the
-owner's confirmation. No issue has been raised in `mif-rs` yet.
+**Summary:** Two facts are settled. The owner confirmed the interim
+entity check. No issue has been raised in `mif-rs` yet.
 
-**Action Required:** Owner confirms the interim approach; then raise the `mif-rs` issue.
+**Action Required:** Raise the `mif-rs` issue, on the owner's go-ahead.

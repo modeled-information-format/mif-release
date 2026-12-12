@@ -9,7 +9,7 @@ tags:
   - bedrock
   - knowledge-base
   - loaders
-status: proposed
+status: accepted
 created: 2026-12-12
 updated: 2026-12-12
 author: zircote
@@ -25,8 +25,10 @@ related:
 
 ## Status
 
-Proposed. Three points could not be settled by reading. They are listed
-under Current Limitations.
+Accepted by the owner on 2026-12-12, with one limit: direct ingestion on a
+managed knowledge base is stated in the documentation and has not been run.
+The loader is run against a real knowledge base before version 1.0. The
+open points are listed under Current Limitations.
 
 ## Context
 
@@ -354,4 +356,4 @@ Mitigations:
 format are settled. Three points are not, and one of them needs a real
 knowledge base.
 
-**Action Required:** Owner to note the open points; fix the drift read-back when the loader is built; run against a real knowledge base before version 1.0.
+**Action Required:** Run the loader against a real knowledge base before version 1.0, on the owner's go-ahead. The loader is built; its read-back for `drift` follows this record and is tested only against the stand-in.

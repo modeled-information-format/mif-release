@@ -204,9 +204,9 @@ Mitigations:
 |---------|-------|-------|------------|
 | No ArchiMate 4 exchange schema on the pages read | - | - | not found; 3.2 and 4.0 URLs return 404 |
 | ArchiMate 4 specification not read | - | - | the removal of Constraint rests on a vendor's account |
-| Schema not yet vendored | - | - | pending the output stage |
+| Schema is fetched, not vendored | `scripts/fetch-archimate-xsd.sh` | - | done: `just fetch-xsd` downloads it and checks its checksum; the output's tests validate against it and hold the type lists to it |
 
 **Summary:** The fact is settled as far as the public pages allow. The
 output targets 3.1.
 
-**Action Required:** Vendor the schema and check the relationship type names when the output is built.
+**Action Required:** None. The 60 element and 11 relationship type names are held to the schema by a test.

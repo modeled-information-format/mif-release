@@ -229,4 +229,4 @@ Mitigations:
 **Summary:** The manifest and signing format are settled by reading. The
 loader's tests confirm them against the local binary.
 
-**Action Required:** Audit when the loader's bundle and signing tests pass.
+**Action Required:** None. The loader's bundle and signing tests pass. Asymmetric signing is later work, recorded in decision 0012.

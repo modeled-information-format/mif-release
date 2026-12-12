@@ -224,7 +224,7 @@ Mitigations:
 | Finding | Files | Lines | Assessment |
 |---------|-------|-------|------------|
 | Instantiated at template commit a824258 | `.copier-answers.yml` | - | confirmed |
-| Template documents use a name that returns 404 | `docs/how-to/instantiate-with-copier.md` | - | to correct in this repository; follow-up for the template |
+| Template documents use a name that returns 404 | `docs/how-to/instantiate-with-copier.md` | - | corrected here: the reference to the page was removed from `docs/instance.md`; follow-up for the template |
 | No App wired | `.github/workflows/` | - | pending the owner's approval |
 
 **Summary:** The template and the identities are settled by reading.

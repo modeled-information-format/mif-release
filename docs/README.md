@@ -61,12 +61,12 @@ Each is a Structured MADR record in [decisions/](decisions/).
 |---|---|
 | [0001 Seven versioned interfaces](decisions/0001-seven-versioned-interfaces.md) | Accepted |
 | [0002 Consume mif-rs from crates.io](decisions/0002-consume-mif-rs-from-crates-io.md) | Accepted |
-| [0003 Projection and ontology interfaces of mif-rs](decisions/0003-projection-and-ontology-apis.md) | Proposed |
+| [0003 Projection and ontology interfaces of mif-rs](decisions/0003-projection-and-ontology-apis.md) | Accepted |
 | [0004 MIT license](decisions/0004-mit-license.md) | Accepted |
 | [0005 ArchiMate exchange schema 3.1](decisions/0005-archimate-exchange-schema-3-1.md) | Accepted |
 | [0006 Template and automation identities](decisions/0006-template-and-automation-identities.md) | Accepted |
 | [0007 Open Policy Agent bundle format](decisions/0007-opa-bundle-format.md) | Accepted |
-| [0008 Amazon Bedrock knowledge base ingestion](decisions/0008-amazon-bedrock-knowledge-base-ingestion.md) | Proposed |
+| [0008 Amazon Bedrock knowledge base ingestion](decisions/0008-amazon-bedrock-knowledge-base-ingestion.md) | Accepted |
 | [0009 A release carries an index; adding an output changes no interface version](decisions/0009-release-index-and-output-independence.md) | Accepted |
 | [0010 Change classification rules](decisions/0010-change-classification-rules.md) | Accepted |
 | [0011 What check and verify each establish](decisions/0011-check-and-verify-scope.md) | Accepted |
