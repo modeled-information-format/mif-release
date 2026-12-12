@@ -55,3 +55,7 @@ fetch-xsd:
 # Fail if adding the output NAME touched a file outside the four places
 check-output NAME BASE="HEAD":
     bash scripts/check-output-addition.sh {{NAME}} {{BASE}}
+
+# Run the demonstration: each command on the fixture, with the tool's own output
+demo:
+    bash scripts/demo.sh
