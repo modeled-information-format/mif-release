@@ -13,6 +13,7 @@ use mif_problem::{OutputFormat, ProblemDetails, ToProblem};
 use mif_release_core::{BuildRequest, CoreError, Outputs, PROBLEM_TYPE_BASE_URI, Previous, Source};
 use serde_json::{Value, json};
 
+mod load;
 mod pretty;
 
 /// The parser, built from the command definitions.
@@ -160,13 +161,13 @@ fn run(name: &str, matches: &ArgMatches, outputs: &Outputs) -> Result<Outcome, C
                     "tool": { "name": "mif-release", "version": env!("CARGO_PKG_VERSION") },
                     "interfaces": interfaces,
                     "outputs": outputs.descriptors(),
-                    "loaders": mif_release_loader::known_loaders(),
+                    "loaders": load::loaders().descriptions(),
                 }),
             })
         },
         _ => Err(CoreError::NotImplemented {
-            interface: "loader-contract",
-            what: "load",
+            interface: "command-line",
+            what: "this command",
         }),
     }
 }
@@ -214,7 +215,13 @@ fn main() -> ExitCode {
         value(arguments, "format").as_deref(),
         std::io::stdout().is_terminal(),
     );
-    match run(name, arguments, &mif_release_emit::registry()) {
+    let outputs = mif_release_emit::registry();
+    let outcome = if name == "load" {
+        load::run(arguments, &outputs)
+    } else {
+        run(name, arguments, &outputs).map_err(|error| Box::new(error.to_problem()))
+    };
+    match outcome {
         Ok(outcome) => {
             let text = if matches!(format, OutputFormat::Json) {
                 serde_json::to_string_pretty(&outcome.document).unwrap_or_default()
@@ -224,6 +231,6 @@ fn main() -> ExitCode {
             let _ = writeln!(std::io::stdout().lock(), "{}", text.trim_end());
             ExitCode::from(outcome.exit)
         },
-        Err(error) => fail(&error.to_problem()),
+        Err(problem) => fail(&problem),
     }
 }

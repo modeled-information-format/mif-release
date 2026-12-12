@@ -16,7 +16,10 @@ deletes in its target.
 |---|---|
 | Document schema | `crates/mif-release-core/schemas/loader-documents.schema.json` |
 | Example documents | `docs/reference/examples/loader-description.json`, `loader-plan.json`, `loader-result.json`, `loader-drift.json` |
-| Rust trait, document types, and conformance kit | `crates/mif-release-loader/`, written in the loader kit stage against this page |
+| Rust trait, document types, and registry | `Loader`, `Run`, `Env`, and `Loaders` in `crates/mif-release-loader/src/lib.rs`; the documents in `documents.rs` |
+| Conformance kit | `crates/mif-release-loader/src/kit.rs` |
+| Reference loader | `crates/mif-release-loader/src/reference.rs`, the `tables` loader |
+| Guide | [Write a loader](../how-to/write-a-loader.md) |
 
 ## Verbs
 
@@ -49,7 +52,9 @@ reports an unmet rule by its name.
 
 Most loaders hold one item in the target for each record, identified by the
 permanent key. A loader whose target is a whole artifact, such as a bundle or
-a set of pages, identifies each item by a path and leaves the key out.
+a set of pages, identifies each item by a path. Where one such item belongs to one record,
+as a record's page does, the path holds the permanent key and the item
+carries the key as well; otherwise the key is left out.
 
 | Field | Required | Meaning |
 |---|---|---|
@@ -88,7 +93,7 @@ the target.
 | `release` | Yes | The release: its `version` and the checksum of its manifest, `manifestSha256`. |
 | `target` | Yes | The target, as the configuration names it. Never a credential. |
 | `targetRelease` | Yes | The release version the target says it holds now, or null. |
-| `items` | Yes | The items, sorted by `id`. Items with the action `unchanged` may be left out. |
+| `items` | Yes | The items, sorted by `id`. Items with the action `unchanged` may be left out; the loaders in this repository include them. |
 | `summary` | Yes | Counts: `create`, `update`, `retire`, and `unchanged`. |
 
 ## Result document
@@ -169,10 +174,34 @@ here so that such a loader can be written now.
 | A new optional field in a document | Minor |
 | A new verb, a new rule, a new required field, or a field removed | Major |
 
+## The conformance kit
+
+`mif_release_loader::kit::run` holds a loader to the seven rules and returns
+one result for each, by the rule's name. It carries two releases of one
+source to targets the loader's own tests supply: an earlier release, then a
+later one in which records were renamed, moved, added, and retired.
+
+| Rule | What the kit does |
+|---|---|
+| `reads-verified-release` | Validates the description. Runs `plan` on the release and on a copy that holds only the outputs the description lists, and requires the same plan. Requires that `plan` and `drift` leave the target as it was. |
+| `matches-on-key` | Applies the earlier release, plans the later one, and requires that no record held from the earlier release is planned as a create, and that every record item's `id` holds its permanent key. |
+| `never-deletes` | Requires that everything the target held after the earlier release is still there after the later one, and that a record the later release retires is planned as `retire`. |
+| `records-version` | Requires that an empty target claims no release, that `plan` and `drift` read the version back after each `apply`, and that `drift` against a target holding another release reports a `version-mismatch`. |
+| `idempotent` | Requires that a second `apply` changes nothing and that `drift` and `plan` straight after `apply` report nothing. |
+| `credentials-from-environment` | Gives every secret variable a known value and requires that it appears in no document and nowhere in the target. Requires that no configuration field and no variable that is not marked secret is named like a credential. |
+| `fails-with-problem` | Requires a problem that names the loader, with exit code 4 for an unknown configuration field and for a release without the outputs the loader reads, and exit code 5 for a target that cannot be reached. |
+
+Every document a loader returns is validated against the document schema.
+
+The kit is a Rust library. A loader written as a process is held to the same
+rules by running the same sequence through the process protocol; a runner
+for that is later work.
+
 ## Loaders in the first build
 
 | Loader | Target | Records the version in |
 |---|---|---|
-| `opa` | An Open Policy Agent (OPA) bundle | The bundle manifest's revision |
-| `site` | Static pages and Confluence page bodies with a page manifest | Every page and the page manifest |
-| `kb` | An Amazon Bedrock managed knowledge base | A metadata attribute on every document |
+| [`tables`](loaders/tables.md) | A directory of table files. The reference loader. | A marker file in the directory |
+| [`opa`](loaders/opa.md) | An Open Policy Agent (OPA) bundle | The bundle manifest's revision |
+| [`site`](loaders/site.md) | Static pages and Confluence page bodies with a page manifest | Every page and the page manifest |
+| [`kb`](loaders/kb.md) | An Amazon Bedrock managed knowledge base | A metadata attribute on every document |

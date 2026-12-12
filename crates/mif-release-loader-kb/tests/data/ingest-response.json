@@ -1,0 +1,6 @@
+{
+  "documentDetails": [
+    { "dataSourceId": "DS00000001", "knowledgeBaseId": "KB00000001", "identifier": { "dataSourceType": "CUSTOM", "custom": { "id": "12132760-98b9-5625-a402-9727301f6e95" } }, "status": "STARTING", "updatedAt": "2026-12-12T10:00:00+00:00" },
+    { "dataSourceId": "DS00000001", "knowledgeBaseId": "KB00000001", "identifier": { "dataSourceType": "CUSTOM", "custom": { "id": "2fb1765f-ff29-5858-873c-0e50e30c1bab" } }, "status": "STARTING", "updatedAt": "2026-12-12T10:00:00+00:00" }
+  ]
+}

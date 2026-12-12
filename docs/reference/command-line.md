@@ -105,6 +105,12 @@ Run a loader's describe, plan, apply, or drift against a verified release.
 | `--release DIR` | The release directory. Required for `plan`, `apply`, and `drift`. It is verified before the loader runs. |
 | `--config FILE` | The loader's configuration file. Required for `plan`, `apply`, and `drift`. |
 
+`load` verifies the release first and refuses, with exit code 3, to run a
+loader on one that does not verify. `plan` and `drift` never change the
+target. `apply` exits with code 1 when it could not carry out every action,
+and `drift` exits with code 1 when it reports a difference. A loader is
+handed only the environment variables its description lists.
+
 ### `describe`
 
 Print the interface versions this build supports, the outputs it registers,

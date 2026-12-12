@@ -1,0 +1,11 @@
+key,notation,name,level,parent,definition,outcome,tier,status
+12132760-98b9-5625-a402-9727301f6e95,PS.1,Fare Sales,2,8d0fcc26-f377-5435-b372-59bc98cbc609,Sell tickets for crossings at the quay and in advance.,Each passenger holds a valid ticket before boarding.,core,accepted
+2fb1765f-ff29-5858-873c-0e50e30c1bab,VO.4,Tide Signalling,2,abde7fd1-0c6d-58a3-b4d8-c2fb145da7cb,Show the state of the tide to approaching vessels.,Masters know the depth at the harbour mouth before they enter.,enabling,proposed
+5b7e9466-c2bb-5124-bba7-670de95a2b21,HM,Harbour Maintenance,1,,"Keep berths, signals, and quay equipment fit for use.",Berths and signals are available when a vessel needs them.,enabling,accepted
+7868be15-38d7-58b7-8abe-2e4e1b04b558,HM.3,Slipway Inspection,2,5b7e9466-c2bb-5124-bba7-670de95a2b21,Inspect the slipway and its winch before each haul-out.,Every haul-out uses an inspected slipway.,enabling,proposed
+8d0fcc26-f377-5435-b372-59bc98cbc609,PS,Passenger Services,1,,Sell passage and look after passengers from booking to landing.,Passengers travel with a valid fare and a safe boarding.,core,accepted
+a09b61a5-3169-539d-bb14-4ce6fe559594,VO.1,Crossing Scheduling,2,abde7fd1-0c6d-58a3-b4d8-c2fb145da7cb,Plan and publish the timetable of crossings for each route.,A published timetable for every route.,core,accepted
+abde7fd1-0c6d-58a3-b4d8-c2fb145da7cb,VO,Vessel Operations,1,,Run ferry crossings safely and to timetable.,Crossings depart and arrive as published.,core,accepted
+b92f5daf-8738-51a4-acb9-d19a1fe42569,HM.1,Berth Upkeep,2,5b7e9466-c2bb-5124-bba7-670de95a2b21,"Inspect and repair berths, fenders, and mooring points.",Every berth passes its inspection.,enabling,proposed
+dad01100-c2d0-5d5b-bdf4-0d5f3dbb4079,PS.2,Boarding Control,2,8d0fcc26-f377-5435-b372-59bc98cbc609,Count and admit passengers at the gangway.,No vessel sails over its passenger limit.,enabling,retiring
+fda9217c-d684-51ba-a667-b7f4a6281fc0,VO.2,Vessel Crewing,2,abde7fd1-0c6d-58a3-b4d8-c2fb145da7cb,Assign qualified crew to every crossing.,"Every crossing sails with a full, rested crew.",core,accepted

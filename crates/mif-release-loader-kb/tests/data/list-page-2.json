@@ -1,0 +1,6 @@
+{
+  "documentDetails": [
+    { "dataSourceId": "DS00000001", "knowledgeBaseId": "KB00000001", "identifier": { "dataSourceType": "CUSTOM", "custom": { "id": "53b8ae17-8c3b-5e32-ab4f-04fe9fd3652e" } }, "status": "FAILED", "updatedAt": "2026-12-12T10:00:00+00:00" },
+    { "dataSourceId": "DS00000001", "knowledgeBaseId": "KB00000001", "identifier": { "dataSourceType": "CUSTOM", "custom": { "id": "5b7e9466-c2bb-5124-bba7-670de95a2b21" } }, "status": "IGNORED", "statusReason": "The document was ignored.", "updatedAt": "2026-12-12T10:00:00+00:00" }
+  ]
+}

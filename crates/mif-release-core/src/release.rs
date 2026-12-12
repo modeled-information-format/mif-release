@@ -56,6 +56,9 @@ pub struct Release {
     pub manifest: Value,
     /// Every other file, by its path relative to the release root.
     pub files: BTreeMap<String, Vec<u8>>,
+    /// The SHA-256 checksum of the bytes of `manifest.json`, which
+    /// identifies the release.
+    pub manifest_sha256: String,
 }
 
 impl Release {
@@ -74,7 +77,11 @@ impl Release {
         let mut files = BTreeMap::new();
         collect(dir, dir, &mut files)?;
         files.remove("manifest.json");
-        Ok(Self { manifest, files })
+        Ok(Self {
+            manifest,
+            files,
+            manifest_sha256: sha256(text.as_bytes()),
+        })
     }
 
     /// The release version the manifest states.

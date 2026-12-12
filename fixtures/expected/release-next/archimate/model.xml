@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<model xmlns="http://www.opengroup.org/xsd/archimate/3.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.opengroup.org/xsd/archimate/3.0/ http://www.opengroup.org/xsd/archimate/3.1/archimate3_Model.xsd" identifier="id-model" version="0.2.0">
+  <name xml:lang="en">enterprise-architecture</name>
+  <elements>
+    <element identifier="id-12132760-98b9-5625-a402-9727301f6e95" xsi:type="Capability">
+      <name xml:lang="en">Fare Sales</name>
+      <documentation xml:lang="en">Sell tickets for crossings at the quay and in advance.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-notation">
+          <value xml:lang="en">PS.1</value>
+        </property>
+        <property propertyDefinitionRef="prop-status">
+          <value xml:lang="en">accepted</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-17d1bd49-b17a-5af2-9686-35f571b69f43" xsi:type="Constraint">
+      <name xml:lang="en">Short-notice timetable change</name>
+      <properties>
+        <property propertyDefinitionRef="prop-notation">
+          <value xml:lang="en">C-007</value>
+        </property>
+        <property propertyDefinitionRef="prop-status">
+          <value xml:lang="en">retired</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-2fb1765f-ff29-5858-873c-0e50e30c1bab" xsi:type="Capability">
+      <name xml:lang="en">Tide Signalling</name>
+      <documentation xml:lang="en">Show the state of the tide to approaching vessels.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-notation">
+          <value xml:lang="en">VO.4</value>
+        </property>
+        <property propertyDefinitionRef="prop-status">
+          <value xml:lang="en">proposed</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-53b8ae17-8c3b-5e32-ab4f-04fe9fd3652e" xsi:type="Constraint">
+      <name xml:lang="en">Fare display at the point of sale</name>
+      <properties>
+        <property propertyDefinitionRef="prop-notation">
+          <value xml:lang="en">C-003</value>
+        </property>
+        <property propertyDefinitionRef="prop-status">
+          <value xml:lang="en">proposed</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-5b7e9466-c2bb-5124-bba7-670de95a2b21" xsi:type="Capability">
+      <name xml:lang="en">Harbour Maintenance</name>
+      <documentation xml:lang="en">Keep berths, signals, and quay equipment fit for use.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-notation">
+          <value xml:lang="en">HM</value>
+        </property>
+        <property propertyDefinitionRef="prop-status">
+          <value xml:lang="en">accepted</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-64a5548b-7f07-50bc-9878-81a825b97b9e" xsi:type="Constraint">
+      <name xml:lang="en">Crew rest between duties</name>
+      <properties>
+        <property propertyDefinitionRef="prop-notation">
+          <value xml:lang="en">C-001</value>
+        </property>
+        <property propertyDefinitionRef="prop-status">
+          <value xml:lang="en">retired</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-70bb9b0e-095f-53b8-befc-6769dfe7bcf9" xsi:type="Constraint">
+      <name xml:lang="en">Timetable publication lead time</name>
+      <properties>
+        <property propertyDefinitionRef="prop-notation">
+          <value xml:lang="en">C-002</value>
+        </property>
+        <property propertyDefinitionRef="prop-status">
+          <value xml:lang="en">retired</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-7868be15-38d7-58b7-8abe-2e4e1b04b558" xsi:type="Capability">
+      <name xml:lang="en">Slipway Inspection</name>
+      <documentation xml:lang="en">Inspect the slipway and its winch before each haul-out.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-notation">
+          <value xml:lang="en">HM.3</value>
+        </property>
+        <property propertyDefinitionRef="prop-status">
+          <value xml:lang="en">proposed</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-8d0fcc26-f377-5435-b372-59bc98cbc609" xsi:type="Capability">
+      <name xml:lang="en">Passenger Services</name>
+      <documentation xml:lang="en">Sell passage and look after passengers from booking to landing.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-notation">
+          <value xml:lang="en">PS</value>
+        </property>
+        <property propertyDefinitionRef="prop-status">
+          <value xml:lang="en">accepted</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-9e7fe7ce-90ac-5cec-a8be-8ee5c6b375f8" xsi:type="Constraint">
+      <name xml:lang="en">Fog signal interval</name>
+      <properties>
+        <property propertyDefinitionRef="prop-notation">
+          <value xml:lang="en">C-005</value>
+        </property>
+        <property propertyDefinitionRef="prop-status">
+          <value xml:lang="en">retired</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-a09b61a5-3169-539d-bb14-4ce6fe559594" xsi:type="Capability">
+      <name xml:lang="en">Crossing Scheduling</name>
+      <documentation xml:lang="en">Plan and publish the timetable of crossings for each route.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-notation">
+          <value xml:lang="en">VO.1</value>
+        </property>
+        <property propertyDefinitionRef="prop-status">
+          <value xml:lang="en">accepted</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-abde7fd1-0c6d-58a3-b4d8-c2fb145da7cb" xsi:type="Capability">
+      <name xml:lang="en">Vessel Operations</name>
+      <documentation xml:lang="en">Run ferry crossings safely and to timetable.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-notation">
+          <value xml:lang="en">VO</value>
+        </property>
+        <property propertyDefinitionRef="prop-status">
+          <value xml:lang="en">accepted</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-b92f5daf-8738-51a4-acb9-d19a1fe42569" xsi:type="Capability">
+      <name xml:lang="en">Berth Upkeep</name>
+      <documentation xml:lang="en">Inspect and repair berths, fenders, and mooring points.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-notation">
+          <value xml:lang="en">HM.1</value>
+        </property>
+        <property propertyDefinitionRef="prop-status">
+          <value xml:lang="en">proposed</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-ba1117ed-ebc3-5f3b-916d-49e7d767dbd7" xsi:type="Constraint">
+      <name xml:lang="en">Timetable change notice</name>
+      <properties>
+        <property propertyDefinitionRef="prop-notation">
+          <value xml:lang="en">C-008</value>
+        </property>
+        <property propertyDefinitionRef="prop-status">
+          <value xml:lang="en">accepted</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-c54b4d1f-f711-5c55-b96c-297a9e4122d9" xsi:type="Constraint">
+      <name xml:lang="en">Seasonal timetable notice</name>
+      <properties>
+        <property propertyDefinitionRef="prop-notation">
+          <value xml:lang="en">C-006</value>
+        </property>
+        <property propertyDefinitionRef="prop-status">
+          <value xml:lang="en">retired</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-dad01100-c2d0-5d5b-bdf4-0d5f3dbb4079" xsi:type="Capability">
+      <name xml:lang="en">Boarding Control</name>
+      <documentation xml:lang="en">Count and admit passengers at the gangway.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-notation">
+          <value xml:lang="en">PS.2</value>
+        </property>
+        <property propertyDefinitionRef="prop-status">
+          <value xml:lang="en">retiring</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-f3c1aa16-8c1c-510d-8f71-89f00d29e65b" xsi:type="Constraint">
+      <name xml:lang="en">Paper passenger manifest retention</name>
+      <properties>
+        <property propertyDefinitionRef="prop-notation">
+          <value xml:lang="en">C-004</value>
+        </property>
+        <property propertyDefinitionRef="prop-status">
+          <value xml:lang="en">retired</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-fda9217c-d684-51ba-a667-b7f4a6281fc0" xsi:type="Capability">
+      <name xml:lang="en">Vessel Crewing</name>
+      <documentation xml:lang="en">Assign qualified crew to every crossing.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-notation">
+          <value xml:lang="en">VO.2</value>
+        </property>
+        <property propertyDefinitionRef="prop-status">
+          <value xml:lang="en">accepted</value>
+        </property>
+      </properties>
+    </element>
+  </elements>
+  <relationships>
+    <relationship identifier="rel-parent-12132760-98b9-5625-a402-9727301f6e95" source="id-8d0fcc26-f377-5435-b372-59bc98cbc609" target="id-12132760-98b9-5625-a402-9727301f6e95" xsi:type="Composition"/>
+    <relationship identifier="rel-parent-2fb1765f-ff29-5858-873c-0e50e30c1bab" source="id-abde7fd1-0c6d-58a3-b4d8-c2fb145da7cb" target="id-2fb1765f-ff29-5858-873c-0e50e30c1bab" xsi:type="Composition"/>
+    <relationship identifier="rel-parent-7868be15-38d7-58b7-8abe-2e4e1b04b558" source="id-5b7e9466-c2bb-5124-bba7-670de95a2b21" target="id-7868be15-38d7-58b7-8abe-2e4e1b04b558" xsi:type="Composition"/>
+    <relationship identifier="rel-parent-a09b61a5-3169-539d-bb14-4ce6fe559594" source="id-abde7fd1-0c6d-58a3-b4d8-c2fb145da7cb" target="id-a09b61a5-3169-539d-bb14-4ce6fe559594" xsi:type="Composition"/>
+    <relationship identifier="rel-parent-b92f5daf-8738-51a4-acb9-d19a1fe42569" source="id-5b7e9466-c2bb-5124-bba7-670de95a2b21" target="id-b92f5daf-8738-51a4-acb9-d19a1fe42569" xsi:type="Composition"/>
+    <relationship identifier="rel-parent-dad01100-c2d0-5d5b-bdf4-0d5f3dbb4079" source="id-8d0fcc26-f377-5435-b372-59bc98cbc609" target="id-dad01100-c2d0-5d5b-bdf4-0d5f3dbb4079" xsi:type="Composition"/>
+    <relationship identifier="rel-parent-fda9217c-d684-51ba-a667-b7f4a6281fc0" source="id-abde7fd1-0c6d-58a3-b4d8-c2fb145da7cb" target="id-fda9217c-d684-51ba-a667-b7f4a6281fc0" xsi:type="Composition"/>
+    <relationship identifier="rel-constrains-17d1bd49-b17a-5af2-9686-35f571b69f43-a09b61a5-3169-539d-bb14-4ce6fe559594" source="id-17d1bd49-b17a-5af2-9686-35f571b69f43" target="id-a09b61a5-3169-539d-bb14-4ce6fe559594" xsi:type="Influence"/>
+    <relationship identifier="rel-constrains-53b8ae17-8c3b-5e32-ab4f-04fe9fd3652e-12132760-98b9-5625-a402-9727301f6e95" source="id-53b8ae17-8c3b-5e32-ab4f-04fe9fd3652e" target="id-12132760-98b9-5625-a402-9727301f6e95" xsi:type="Influence"/>
+    <relationship identifier="rel-constrains-53b8ae17-8c3b-5e32-ab4f-04fe9fd3652e-dad01100-c2d0-5d5b-bdf4-0d5f3dbb4079" source="id-53b8ae17-8c3b-5e32-ab4f-04fe9fd3652e" target="id-dad01100-c2d0-5d5b-bdf4-0d5f3dbb4079" xsi:type="Influence"/>
+    <relationship identifier="rel-constrains-64a5548b-7f07-50bc-9878-81a825b97b9e-fda9217c-d684-51ba-a667-b7f4a6281fc0" source="id-64a5548b-7f07-50bc-9878-81a825b97b9e" target="id-fda9217c-d684-51ba-a667-b7f4a6281fc0" xsi:type="Influence"/>
+    <relationship identifier="rel-constrains-70bb9b0e-095f-53b8-befc-6769dfe7bcf9-a09b61a5-3169-539d-bb14-4ce6fe559594" source="id-70bb9b0e-095f-53b8-befc-6769dfe7bcf9" target="id-a09b61a5-3169-539d-bb14-4ce6fe559594" xsi:type="Influence"/>
+    <relationship identifier="rel-constrains-9e7fe7ce-90ac-5cec-a8be-8ee5c6b375f8-2fb1765f-ff29-5858-873c-0e50e30c1bab" source="id-9e7fe7ce-90ac-5cec-a8be-8ee5c6b375f8" target="id-2fb1765f-ff29-5858-873c-0e50e30c1bab" xsi:type="Influence"/>
+    <relationship identifier="rel-constrains-ba1117ed-ebc3-5f3b-916d-49e7d767dbd7-a09b61a5-3169-539d-bb14-4ce6fe559594" source="id-ba1117ed-ebc3-5f3b-916d-49e7d767dbd7" target="id-a09b61a5-3169-539d-bb14-4ce6fe559594" xsi:type="Influence"/>
+    <relationship identifier="rel-constrains-c54b4d1f-f711-5c55-b96c-297a9e4122d9-a09b61a5-3169-539d-bb14-4ce6fe559594" source="id-c54b4d1f-f711-5c55-b96c-297a9e4122d9" target="id-a09b61a5-3169-539d-bb14-4ce6fe559594" xsi:type="Influence"/>
+    <relationship identifier="rel-constrains-f3c1aa16-8c1c-510d-8f71-89f00d29e65b-dad01100-c2d0-5d5b-bdf4-0d5f3dbb4079" source="id-f3c1aa16-8c1c-510d-8f71-89f00d29e65b" target="id-dad01100-c2d0-5d5b-bdf4-0d5f3dbb4079" xsi:type="Influence"/>
+  </relationships>
+  <propertyDefinitions>
+    <propertyDefinition identifier="prop-notation" type="string">
+      <name xml:lang="en">notation</name>
+    </propertyDefinition>
+    <propertyDefinition identifier="prop-status" type="string">
+      <name xml:lang="en">status</name>
+    </propertyDefinition>
+  </propertyDefinitions>
+</model>

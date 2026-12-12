@@ -1,0 +1,162 @@
+{
+  "knowledgeBaseId": "KB00000001",
+  "dataSourceId": "DS00000001",
+  "documents": [
+    {
+      "content": {
+        "dataSourceType": "CUSTOM",
+        "custom": {
+          "customDocumentIdentifier": {
+            "id": "12132760-98b9-5625-a402-9727301f6e95"
+          },
+          "sourceType": "IN_LINE",
+          "inlineContent": {
+            "type": "TEXT",
+            "textContent": {
+              "data": "# Ticket Sales\n\nNotation: PS.1\nType: business-capability\nStatus: accepted\n\nSell tickets for crossings at the quay and in advance.\n\nOutcome: Each passenger holds a valid ticket before boarding.\n"
+            }
+          }
+        }
+      },
+      "metadata": {
+        "type": "IN_LINE_ATTRIBUTE",
+        "inlineAttributes": [
+          {
+            "key": "key",
+            "value": {
+              "type": "STRING",
+              "stringValue": "12132760-98b9-5625-a402-9727301f6e95"
+            }
+          },
+          {
+            "key": "release",
+            "value": {
+              "type": "STRING",
+              "stringValue": "0.1.0"
+            }
+          },
+          {
+            "key": "type",
+            "value": {
+              "type": "STRING",
+              "stringValue": "business-capability"
+            }
+          },
+          {
+            "key": "notation",
+            "value": {
+              "type": "STRING",
+              "stringValue": "PS.1"
+            }
+          },
+          {
+            "key": "status",
+            "value": {
+              "type": "STRING",
+              "stringValue": "accepted"
+            }
+          },
+          {
+            "key": "sha256",
+            "value": {
+              "type": "STRING",
+              "stringValue": "7164d2244260ff47f4371e38b4a37e7536987486f5471be5e4d2c307101cdcda"
+            }
+          },
+          {
+            "key": "parent",
+            "value": {
+              "type": "STRING",
+              "stringValue": "8d0fcc26-f377-5435-b372-59bc98cbc609"
+            }
+          },
+          {
+            "key": "tier",
+            "value": {
+              "type": "STRING",
+              "stringValue": "core"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "content": {
+        "dataSourceType": "CUSTOM",
+        "custom": {
+          "customDocumentIdentifier": {
+            "id": "2fb1765f-ff29-5858-873c-0e50e30c1bab"
+          },
+          "sourceType": "IN_LINE",
+          "inlineContent": {
+            "type": "TEXT",
+            "textContent": {
+              "data": "# Tide Signalling\n\nNotation: HM.2\nType: business-capability\nStatus: proposed\n\nShow the state of the tide to approaching vessels.\n\nOutcome: Masters know the depth at the harbour mouth before they enter.\n"
+            }
+          }
+        }
+      },
+      "metadata": {
+        "type": "IN_LINE_ATTRIBUTE",
+        "inlineAttributes": [
+          {
+            "key": "key",
+            "value": {
+              "type": "STRING",
+              "stringValue": "2fb1765f-ff29-5858-873c-0e50e30c1bab"
+            }
+          },
+          {
+            "key": "release",
+            "value": {
+              "type": "STRING",
+              "stringValue": "0.1.0"
+            }
+          },
+          {
+            "key": "type",
+            "value": {
+              "type": "STRING",
+              "stringValue": "business-capability"
+            }
+          },
+          {
+            "key": "notation",
+            "value": {
+              "type": "STRING",
+              "stringValue": "HM.2"
+            }
+          },
+          {
+            "key": "status",
+            "value": {
+              "type": "STRING",
+              "stringValue": "proposed"
+            }
+          },
+          {
+            "key": "sha256",
+            "value": {
+              "type": "STRING",
+              "stringValue": "17b6c5e4c76fcfe9561ca28f65947ef848f9b824f92c0568a50b564a4c1083ca"
+            }
+          },
+          {
+            "key": "parent",
+            "value": {
+              "type": "STRING",
+              "stringValue": "5b7e9466-c2bb-5124-bba7-670de95a2b21"
+            }
+          },
+          {
+            "key": "tier",
+            "value": {
+              "type": "STRING",
+              "stringValue": "enabling"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

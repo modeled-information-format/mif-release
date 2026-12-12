@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The constraint table",
+  "x-release": "0.2.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "release",
+    "table",
+    "columns",
+    "rows"
+  ],
+  "properties": {
+    "release": {
+      "const": "0.2.0"
+    },
+    "table": {
+      "const": "constraint"
+    },
+    "columns": {
+      "const": [
+        "key",
+        "notation",
+        "name",
+        "constraint_type",
+        "hardness",
+        "status",
+        "authority",
+        "exception_path"
+      ]
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "notation",
+          "name",
+          "constraint_type",
+          "hardness",
+          "status",
+          "authority",
+          "exception_path"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "notation": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "constraint_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "regulatory",
+                  "contractual",
+                  "financial",
+                  "temporal",
+                  "organizational",
+                  "technical-platform",
+                  "architectural",
+                  "data",
+                  "security",
+                  "accessibility",
+                  "interoperability"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hardness": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "hard",
+                  "firm",
+                  "soft"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "proposed",
+              "accepted",
+              "retiring",
+              "retired"
+            ]
+          },
+          "authority": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "exception_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

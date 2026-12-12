@@ -38,7 +38,34 @@ pub use source::Source;
 /// Returns an error if the profile, the registry, the ontology corpus, or a
 /// selected folder cannot be read. What the checks find is in the document.
 pub fn check(source: &Source, outputs: &Outputs) -> Result<Value, CoreError> {
-    Ok(source::read(source, outputs)?.report())
+    let checked = source::read(source, outputs)?;
+    let mut report = checked.report();
+    if !checked.findings.is_empty() {
+        return Ok(report);
+    }
+    // A vault with no findings is tried against every output the profile
+    // selects, so that `check` fails wherever `build` would.
+    let identity = model::Identity {
+        version: "0.0.0".to_owned(),
+        previous_version: None,
+        date: "1970-01-01T00:00:00Z".to_owned(),
+        source_commit: "0".repeat(40),
+        source_repository: None,
+    };
+    let model = checked.into_model(identity)?;
+    let findings: Vec<error::Finding> = model
+        .profile
+        .outputs
+        .iter()
+        // An output the build does not register is a finding of the read.
+        .filter_map(|(name, mapping)| outputs.get(name)?.emit(&model, mapping).err())
+        .map(|error| error::Finding::from(&error))
+        .collect();
+    if !findings.is_empty() {
+        report["ok"] = Value::Bool(false);
+        report["findings"] = serde_json::to_value(findings).unwrap_or(Value::Null);
+    }
+    Ok(report)
 }
 
 /// Reads and validates a profile file into the profile model, and returns the

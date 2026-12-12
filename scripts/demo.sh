@@ -67,5 +67,27 @@ git_ commit --quiet -m "delete a record"
 run diff --source "$vault" --format pretty
 run build --source "$vault" --version 9.0.0 --out "$work/releases/9.0.0"
 
-step "11. load: not written yet"
-run load opa plan --release "$work/releases/0.2.0"
+step "11. load: plan, apply, and drift with the policy bundle loader"
+git_ revert --quiet --no-edit HEAD
+printf 'directory: %s\n' "$work/bundles" > "$work/opa.yaml"
+run load opa plan --release "$work/releases/0.1.0" --config "$work/opa.yaml" --format pretty
+run load opa apply --release "$work/releases/0.1.0" --config "$work/opa.yaml" --format pretty
+run load opa apply --release "$work/releases/0.1.0" --config "$work/opa.yaml" --format pretty
+run load opa drift --release "$work/releases/0.1.0" --config "$work/opa.yaml" --format pretty
+
+step "12. the next release reaches the same target; the old one now shows as drift"
+run load opa plan --release "$work/releases/0.2.0" --config "$work/opa.yaml" --format pretty
+run load opa apply --release "$work/releases/0.2.0" --config "$work/opa.yaml" --format pretty
+run load opa drift --release "$work/releases/0.1.0" --config "$work/opa.yaml" --format pretty
+
+step "13. the site loader writes static pages and Confluence bodies; nothing is posted"
+printf 'directory: %s\n' "$work/site" > "$work/site.yaml"
+run load site apply --release "$work/releases/0.2.0" --config "$work/site.yaml" --format pretty
+(cd "$work/site" && find . -type f | sed 's|^\./||' | awk -F/ '{ count[$1]++ } END { for (name in count) print "  " name "/ " count[name] " files" }' | sort)
+run load site drift --release "$work/releases/0.2.0" --config "$work/site.yaml" --format pretty
+
+step "14. a loader refuses a release that does not verify"
+run load opa plan --release "$work/tampered" --config "$work/opa.yaml"
+
+step "15. the knowledge base loader describes itself; running it needs a real knowledge base"
+run load kb describe --format pretty

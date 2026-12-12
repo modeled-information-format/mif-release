@@ -1,0 +1,192 @@
+{
+  "formatVersion": "0.2.0",
+  "version": "0.2.0",
+  "previousVersion": "0.1.0",
+  "level": "major",
+  "breaking": true,
+  "minimumVersion": "0.2.0",
+  "changes": [
+    {
+      "kind": "renamed",
+      "level": "minor",
+      "breaking": false,
+      "key": "12132760-98b9-5625-a402-9727301f6e95",
+      "type": "business-capability",
+      "notation": "PS.1",
+      "attribute": "name",
+      "from": "Ticket Sales",
+      "to": "Fare Sales",
+      "summary": "PS.1 Fare Sales: name changed from 'Ticket Sales' to 'Fare Sales'.",
+      "consumers": [
+        "crew-assistant",
+        "harbour-handbook"
+      ]
+    },
+    {
+      "kind": "record-added",
+      "level": "minor",
+      "breaking": false,
+      "key": "17d1bd49-b17a-5af2-9686-35f571b69f43",
+      "type": "constraint",
+      "notation": "C-007",
+      "summary": "C-007 Short-notice timetable change was added as retired.",
+      "consumers": []
+    },
+    {
+      "kind": "moved",
+      "level": "minor",
+      "breaking": false,
+      "key": "2fb1765f-ff29-5858-873c-0e50e30c1bab",
+      "type": "business-capability",
+      "notation": "VO.4",
+      "attribute": "parent_id",
+      "from": "5b7e9466-c2bb-5124-bba7-670de95a2b21",
+      "to": "abde7fd1-0c6d-58a3-b4d8-c2fb145da7cb",
+      "summary": "VO.4 Tide Signalling moved to another parent; its notation was HM.2.",
+      "consumers": []
+    },
+    {
+      "kind": "binding-added",
+      "level": "minor",
+      "breaking": false,
+      "key": "53b8ae17-8c3b-5e32-ab4f-04fe9fd3652e",
+      "type": "constraint",
+      "notation": "C-003",
+      "relationship": {
+        "type": "constrains",
+        "from": "53b8ae17-8c3b-5e32-ab4f-04fe9fd3652e",
+        "to": "dad01100-c2d0-5d5b-bdf4-0d5f3dbb4079"
+      },
+      "summary": "C-003 Fare display at the point of sale now binds PS.2 Boarding Control.",
+      "consumers": []
+    },
+    {
+      "kind": "status-changed",
+      "level": "minor",
+      "breaking": false,
+      "key": "5b7e9466-c2bb-5124-bba7-670de95a2b21",
+      "type": "business-capability",
+      "notation": "HM",
+      "attribute": "status",
+      "from": "proposed",
+      "to": "accepted",
+      "summary": "HM Harbour Maintenance went from proposed to accepted.",
+      "consumers": []
+    },
+    {
+      "kind": "strength-changed",
+      "level": "major",
+      "breaking": true,
+      "key": "64a5548b-7f07-50bc-9878-81a825b97b9e",
+      "type": "constraint",
+      "notation": "C-001",
+      "attribute": "hardness",
+      "from": "hard",
+      "to": "firm",
+      "summary": "C-001 Crew rest between duties: hardness changed from 'hard' to 'firm'.",
+      "consumers": [
+        "policy-checks"
+      ]
+    },
+    {
+      "kind": "retired",
+      "level": "major",
+      "breaking": true,
+      "key": "64a5548b-7f07-50bc-9878-81a825b97b9e",
+      "type": "constraint",
+      "notation": "C-001",
+      "summary": "C-001 Crew rest between duties was retired from use.",
+      "consumers": [
+        "crew-assistant",
+        "harbour-handbook",
+        "policy-checks"
+      ]
+    },
+    {
+      "kind": "binding-removed",
+      "level": "major",
+      "breaking": true,
+      "key": "70bb9b0e-095f-53b8-befc-6769dfe7bcf9",
+      "type": "constraint",
+      "notation": "C-002",
+      "relationship": {
+        "type": "constrains",
+        "from": "70bb9b0e-095f-53b8-befc-6769dfe7bcf9",
+        "to": "12132760-98b9-5625-a402-9727301f6e95"
+      },
+      "summary": "C-002 Timetable publication lead time no longer binds PS.1 Fare Sales.",
+      "consumers": [
+        "policy-checks"
+      ]
+    },
+    {
+      "kind": "split",
+      "level": "major",
+      "breaking": true,
+      "key": "70bb9b0e-095f-53b8-befc-6769dfe7bcf9",
+      "type": "constraint",
+      "notation": "C-002",
+      "related": [
+        "c54b4d1f-f711-5c55-b96c-297a9e4122d9",
+        "17d1bd49-b17a-5af2-9686-35f571b69f43"
+      ],
+      "summary": "C-002 Timetable publication lead time was retired and split into 2 records.",
+      "consumers": [
+        "crew-assistant",
+        "harbour-handbook",
+        "policy-checks"
+      ]
+    },
+    {
+      "kind": "record-added",
+      "level": "minor",
+      "breaking": false,
+      "key": "7868be15-38d7-58b7-8abe-2e4e1b04b558",
+      "type": "business-capability",
+      "notation": "HM.3",
+      "summary": "HM.3 Slipway Inspection was added as proposed.",
+      "consumers": []
+    },
+    {
+      "kind": "correction",
+      "level": "patch",
+      "breaking": false,
+      "key": "9e7fe7ce-90ac-5cec-a8be-8ee5c6b375f8",
+      "type": "constraint",
+      "notation": "C-005",
+      "summary": "C-005 Fog signal interval was corrected; no contract attribute changed.",
+      "consumers": []
+    },
+    {
+      "kind": "correction",
+      "level": "patch",
+      "breaking": false,
+      "key": "b92f5daf-8738-51a4-acb9-d19a1fe42569",
+      "type": "business-capability",
+      "notation": "HM.1",
+      "summary": "HM.1 Berth Upkeep was corrected; no contract attribute changed.",
+      "consumers": []
+    },
+    {
+      "kind": "record-added",
+      "level": "minor",
+      "breaking": false,
+      "key": "ba1117ed-ebc3-5f3b-916d-49e7d767dbd7",
+      "type": "constraint",
+      "notation": "C-008",
+      "summary": "C-008 Timetable change notice was added as accepted.",
+      "consumers": []
+    },
+    {
+      "kind": "record-added",
+      "level": "minor",
+      "breaking": false,
+      "key": "c54b4d1f-f711-5c55-b96c-297a9e4122d9",
+      "type": "constraint",
+      "notation": "C-006",
+      "summary": "C-006 Seasonal timetable notice was added as retired.",
+      "consumers": []
+    }
+  ],
+  "refusals": []
+}

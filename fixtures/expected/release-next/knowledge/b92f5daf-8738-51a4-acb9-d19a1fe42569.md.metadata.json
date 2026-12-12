@@ -1,0 +1,12 @@
+{
+  "metadataAttributes": {
+    "key": "b92f5daf-8738-51a4-acb9-d19a1fe42569",
+    "release": "0.2.0",
+    "type": "business-capability",
+    "notation": "HM.1",
+    "status": "proposed",
+    "sha256": "556cae6f82e27c57d62508654819ce776a1ca4780c5458854cb116a04eae4fe4",
+    "parent": "5b7e9466-c2bb-5124-bba7-670de95a2b21",
+    "tier": "enabling"
+  }
+}

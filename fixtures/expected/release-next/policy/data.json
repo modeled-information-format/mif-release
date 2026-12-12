@@ -1,0 +1,163 @@
+{
+  "brindlemoor": {
+    "model": {
+      "release": {
+        "version": "0.2.0",
+        "previousVersion": "0.1.0",
+        "sourceCommit": "2222222222222222222222222222222222222222"
+      },
+      "records": {
+        "12132760-98b9-5625-a402-9727301f6e95": {
+          "key": "12132760-98b9-5625-a402-9727301f6e95",
+          "notation": "PS.1",
+          "type": "business-capability",
+          "name": "Fare Sales",
+          "status": "accepted",
+          "parent": "8d0fcc26-f377-5435-b372-59bc98cbc609",
+          "level": 2,
+          "parent_id": "PS",
+          "definition": "Sell tickets for crossings at the quay and in advance.",
+          "outcome": "Each passenger holds a valid ticket before boarding.",
+          "tier": "core",
+          "includes": [
+            "Quay ticket office",
+            "Advance booking"
+          ]
+        },
+        "5b7e9466-c2bb-5124-bba7-670de95a2b21": {
+          "key": "5b7e9466-c2bb-5124-bba7-670de95a2b21",
+          "notation": "HM",
+          "type": "business-capability",
+          "name": "Harbour Maintenance",
+          "status": "accepted",
+          "parent": null,
+          "level": 1,
+          "parent_id": null,
+          "definition": "Keep berths, signals, and quay equipment fit for use.",
+          "outcome": "Berths and signals are available when a vessel needs them.",
+          "tier": "enabling",
+          "includes": [
+            "Berth upkeep",
+            "Tide signalling"
+          ]
+        },
+        "8d0fcc26-f377-5435-b372-59bc98cbc609": {
+          "key": "8d0fcc26-f377-5435-b372-59bc98cbc609",
+          "notation": "PS",
+          "type": "business-capability",
+          "name": "Passenger Services",
+          "status": "accepted",
+          "parent": null,
+          "level": 1,
+          "parent_id": null,
+          "definition": "Sell passage and look after passengers from booking to landing.",
+          "outcome": "Passengers travel with a valid fare and a safe boarding.",
+          "tier": "core",
+          "includes": [
+            "Ticket sales",
+            "Boarding control"
+          ]
+        },
+        "a09b61a5-3169-539d-bb14-4ce6fe559594": {
+          "key": "a09b61a5-3169-539d-bb14-4ce6fe559594",
+          "notation": "VO.1",
+          "type": "business-capability",
+          "name": "Crossing Scheduling",
+          "status": "accepted",
+          "parent": "abde7fd1-0c6d-58a3-b4d8-c2fb145da7cb",
+          "level": 2,
+          "parent_id": "VO",
+          "definition": "Plan and publish the timetable of crossings for each route.",
+          "outcome": "A published timetable for every route.",
+          "tier": "core",
+          "includes": [
+            "Seasonal timetables",
+            "Tide-dependent departures"
+          ]
+        },
+        "abde7fd1-0c6d-58a3-b4d8-c2fb145da7cb": {
+          "key": "abde7fd1-0c6d-58a3-b4d8-c2fb145da7cb",
+          "notation": "VO",
+          "type": "business-capability",
+          "name": "Vessel Operations",
+          "status": "accepted",
+          "parent": null,
+          "level": 1,
+          "parent_id": null,
+          "definition": "Run ferry crossings safely and to timetable.",
+          "outcome": "Crossings depart and arrive as published.",
+          "tier": "core",
+          "includes": [
+            "Crossing scheduling",
+            "Vessel crewing"
+          ]
+        },
+        "ba1117ed-ebc3-5f3b-916d-49e7d767dbd7": {
+          "key": "ba1117ed-ebc3-5f3b-916d-49e7d767dbd7",
+          "notation": "C-008",
+          "type": "constraint",
+          "name": "Timetable change notice",
+          "status": "accepted",
+          "statements": [
+            "When a timetable changes, the operator shall publish the change at least twenty-eight days before it takes effect.",
+            "If a crossing is withdrawn with less notice, then the operator shall notify every ticket holder for that crossing."
+          ],
+          "constraint_type": "contractual",
+          "hardness": "firm",
+          "authority": "Invented route concession, clauses 9 and 10",
+          "exception_path": "Written consent of the harbour board.",
+          "verification": [
+            "timetable release check",
+            "withdrawal log review"
+          ]
+        },
+        "dad01100-c2d0-5d5b-bdf4-0d5f3dbb4079": {
+          "key": "dad01100-c2d0-5d5b-bdf4-0d5f3dbb4079",
+          "notation": "PS.2",
+          "type": "business-capability",
+          "name": "Boarding Control",
+          "status": "retiring",
+          "parent": "8d0fcc26-f377-5435-b372-59bc98cbc609",
+          "level": 2,
+          "parent_id": "PS",
+          "definition": "Count and admit passengers at the gangway.",
+          "outcome": "No vessel sails over its passenger limit.",
+          "tier": "enabling",
+          "includes": [
+            "Gangway count",
+            "Passenger limit checks"
+          ]
+        },
+        "fda9217c-d684-51ba-a667-b7f4a6281fc0": {
+          "key": "fda9217c-d684-51ba-a667-b7f4a6281fc0",
+          "notation": "VO.2",
+          "type": "business-capability",
+          "name": "Vessel Crewing",
+          "status": "accepted",
+          "parent": "abde7fd1-0c6d-58a3-b4d8-c2fb145da7cb",
+          "level": 2,
+          "parent_id": "VO",
+          "definition": "Assign qualified crew to every crossing.",
+          "outcome": "Every crossing sails with a full, rested crew.",
+          "tier": "core",
+          "includes": [
+            "Crew rosters",
+            "Qualification tracking"
+          ]
+        }
+      },
+      "bindings": [
+        {
+          "type": "constrains",
+          "from": "ba1117ed-ebc3-5f3b-916d-49e7d767dbd7",
+          "to": "a09b61a5-3169-539d-bb14-4ce6fe559594"
+        }
+      ],
+      "bound": {
+        "a09b61a5-3169-539d-bb14-4ce6fe559594": [
+          "ba1117ed-ebc3-5f3b-916d-49e7d767dbd7"
+        ]
+      }
+    }
+  }
+}

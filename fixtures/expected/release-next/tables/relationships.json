@@ -1,0 +1,66 @@
+{
+  "release": "0.2.0",
+  "table": "relationships",
+  "columns": [
+    "type",
+    "from",
+    "to",
+    "binding"
+  ],
+  "rows": [
+    {
+      "type": "constrains",
+      "from": "17d1bd49-b17a-5af2-9686-35f571b69f43",
+      "to": "a09b61a5-3169-539d-bb14-4ce6fe559594",
+      "binding": true
+    },
+    {
+      "type": "constrains",
+      "from": "53b8ae17-8c3b-5e32-ab4f-04fe9fd3652e",
+      "to": "12132760-98b9-5625-a402-9727301f6e95",
+      "binding": true
+    },
+    {
+      "type": "constrains",
+      "from": "53b8ae17-8c3b-5e32-ab4f-04fe9fd3652e",
+      "to": "dad01100-c2d0-5d5b-bdf4-0d5f3dbb4079",
+      "binding": true
+    },
+    {
+      "type": "constrains",
+      "from": "64a5548b-7f07-50bc-9878-81a825b97b9e",
+      "to": "fda9217c-d684-51ba-a667-b7f4a6281fc0",
+      "binding": true
+    },
+    {
+      "type": "constrains",
+      "from": "70bb9b0e-095f-53b8-befc-6769dfe7bcf9",
+      "to": "a09b61a5-3169-539d-bb14-4ce6fe559594",
+      "binding": true
+    },
+    {
+      "type": "constrains",
+      "from": "9e7fe7ce-90ac-5cec-a8be-8ee5c6b375f8",
+      "to": "2fb1765f-ff29-5858-873c-0e50e30c1bab",
+      "binding": true
+    },
+    {
+      "type": "constrains",
+      "from": "ba1117ed-ebc3-5f3b-916d-49e7d767dbd7",
+      "to": "a09b61a5-3169-539d-bb14-4ce6fe559594",
+      "binding": true
+    },
+    {
+      "type": "constrains",
+      "from": "c54b4d1f-f711-5c55-b96c-297a9e4122d9",
+      "to": "a09b61a5-3169-539d-bb14-4ce6fe559594",
+      "binding": true
+    },
+    {
+      "type": "constrains",
+      "from": "f3c1aa16-8c1c-510d-8f71-89f00d29e65b",
+      "to": "dad01100-c2d0-5d5b-bdf4-0d5f3dbb4079",
+      "binding": true
+    }
+  ]
+}

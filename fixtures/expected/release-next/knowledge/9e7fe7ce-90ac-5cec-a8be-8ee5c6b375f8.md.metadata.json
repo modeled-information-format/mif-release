@@ -1,0 +1,15 @@
+{
+  "metadataAttributes": {
+    "key": "9e7fe7ce-90ac-5cec-a8be-8ee5c6b375f8",
+    "release": "0.2.0",
+    "type": "constraint",
+    "notation": "C-005",
+    "status": "retired",
+    "sha256": "c9875042b0e5d39b20c748cca681adfa4a0f29a1c211110404677a26cf743bb6",
+    "constraint_type": "technical-platform",
+    "hardness": "firm",
+    "bound": [
+      "2fb1765f-ff29-5858-873c-0e50e30c1bab"
+    ]
+  }
+}

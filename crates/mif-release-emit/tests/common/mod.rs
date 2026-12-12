@@ -139,3 +139,56 @@ pub fn has(tool: &str) -> bool {
             .is_ok_and(|output| output.status.success())
     })
 }
+
+/// Lays one step of the fixture history over a vault.
+pub fn apply_step(step: &serde_json::Value, vault: &Path) {
+    let name = step["step"].as_str().unwrap();
+    let overlay = repo().join("fixtures/history").join(name);
+    if overlay.is_dir() {
+        copy_tree(&overlay, vault);
+    }
+    for edit in step["edits"].as_array().into_iter().flatten() {
+        let file = vault.join(edit["file"].as_str().unwrap());
+        let mut text = std::fs::read_to_string(&file).unwrap();
+        for pair in edit["replace"].as_array().unwrap() {
+            let (from, to) = (pair[0].as_str().unwrap(), pair[1].as_str().unwrap());
+            assert!(
+                text.contains(from),
+                "{name}: {} does not contain {from:?}",
+                file.display()
+            );
+            text = text.replace(from, to);
+        }
+        std::fs::write(file, text).unwrap();
+    }
+}
+
+/// Builds the next fixture release into `out`: the fixture vault with the
+/// first eleven steps of the fixture history laid over it, compared with
+/// the committed first release. It retires, renames, moves, and adds
+/// records, which is what a loader's tests need a second release for.
+pub fn build_next_fixture(out: &Path) -> serde_json::Value {
+    let vault = scratch("next-vault");
+    copy_tree(&self::vault(), &vault);
+    let steps: serde_json::Value = serde_norway::from_str(
+        &std::fs::read_to_string(repo().join("fixtures/history/steps.yaml")).unwrap(),
+    )
+    .unwrap();
+    for step in steps["steps"].as_array().unwrap().iter().take(11) {
+        apply_step(step, &vault);
+    }
+    let request = BuildRequest {
+        source: Source::at(&vault),
+        version: "0.2.0".to_owned(),
+        out: out.to_owned(),
+        previous: Previous::Directory(repo().join("fixtures/expected/release")),
+        identity: Some(SourceIdentity {
+            commit: "2".repeat(40),
+            date: "2026-06-22T09:00:00Z".to_owned(),
+            repository: None,
+        }),
+    };
+    let summary = mif_release_core::build(&request, &mif_release_emit::registry()).unwrap();
+    let _ = std::fs::remove_dir_all(&vault);
+    summary
+}

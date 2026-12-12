@@ -260,6 +260,7 @@ fn release_of(output: &dyn Output, kit: &Kit<'_>, files: Vec<OutputFile>) -> Rel
             "outputs": [{ "name": name, "version": version_of(output) }],
         }),
         files: held,
+        manifest_sha256: String::new(),
     }
 }
 

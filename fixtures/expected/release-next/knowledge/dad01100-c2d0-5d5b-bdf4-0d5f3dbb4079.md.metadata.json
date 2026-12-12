@@ -1,0 +1,12 @@
+{
+  "metadataAttributes": {
+    "key": "dad01100-c2d0-5d5b-bdf4-0d5f3dbb4079",
+    "release": "0.2.0",
+    "type": "business-capability",
+    "notation": "PS.2",
+    "status": "retiring",
+    "sha256": "d55216551b16b018524536741607eb921794349bbc040fd6beeaec273fd9038e",
+    "parent": "8d0fcc26-f377-5435-b372-59bc98cbc609",
+    "tier": "enabling"
+  }
+}

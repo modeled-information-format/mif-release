@@ -1,0 +1,15 @@
+{
+  "metadataAttributes": {
+    "key": "ba1117ed-ebc3-5f3b-916d-49e7d767dbd7",
+    "release": "0.2.0",
+    "type": "constraint",
+    "notation": "C-008",
+    "status": "accepted",
+    "sha256": "dfa1d6dd80d6110620f1a50adef244389ea5df77b84b2f92043cb4485e54e99f",
+    "constraint_type": "contractual",
+    "hardness": "firm",
+    "bound": [
+      "a09b61a5-3169-539d-bb14-4ce6fe559594"
+    ]
+  }
+}

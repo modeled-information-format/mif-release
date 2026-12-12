@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The business-capability table",
+  "x-release": "0.2.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "release",
+    "table",
+    "columns",
+    "rows"
+  ],
+  "properties": {
+    "release": {
+      "const": "0.2.0"
+    },
+    "table": {
+      "const": "business-capability"
+    },
+    "columns": {
+      "const": [
+        "key",
+        "notation",
+        "name",
+        "level",
+        "parent",
+        "definition",
+        "outcome",
+        "tier",
+        "status"
+      ]
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "notation",
+          "name",
+          "level",
+          "parent",
+          "definition",
+          "outcome",
+          "tier",
+          "status"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "notation": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 6
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "parent": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "definition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tier": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "strategic",
+                  "core",
+                  "enabling"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "proposed",
+              "accepted",
+              "retiring",
+              "retired"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

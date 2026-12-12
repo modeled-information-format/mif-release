@@ -297,3 +297,122 @@ fn describe_lists_every_registered_output_with_a_valid_descriptor() {
         mif_release_core::schema::validate("output-descriptor.schema.json", descriptor).unwrap();
     }
 }
+
+#[test]
+fn check_fails_where_build_would_for_a_mapped_attribute_outside_the_contract() {
+    let vault = scratch("off-contract");
+    copy_tree(&repo().join("fixtures/vault"), &vault);
+    let profile = vault.join("release-profile.yaml");
+    let text = std::fs::read_to_string(&profile).unwrap();
+    let changed = text.replace(
+        "constraint: [constraint_type, hardness, bound]",
+        "constraint: [constraint_type, nonesuch_field]",
+    );
+    assert_ne!(
+        text, changed,
+        "the fixture profile no longer holds the mapping this test edits"
+    );
+    std::fs::write(&profile, changed).unwrap();
+    let output = run(&[
+        "check",
+        "--source",
+        vault.to_str().unwrap(),
+        "--format",
+        "json",
+    ]);
+    let _ = std::fs::remove_dir_all(&vault);
+    assert_eq!(output.status.code(), Some(1));
+    let document = document(&output);
+    let findings = document["findings"].as_array().unwrap();
+    assert!(
+        findings.iter().any(|finding| finding["detail"]
+            .as_str()
+            .unwrap()
+            .contains("nonesuch_field")),
+        "{findings:#?}"
+    );
+}
+
+#[test]
+fn load_plans_applies_and_reports_drift_with_the_exit_codes_the_page_states() {
+    let work = scratch("load");
+    std::fs::create_dir_all(&work).unwrap();
+    let config = work.join("tables.yaml");
+    std::fs::write(
+        &config,
+        format!("directory: {}\n", work.join("target").display()),
+    )
+    .unwrap();
+    let release = |name: &str| repo().join("fixtures/expected").join(name);
+    let load = |verb: &str, name: &str| {
+        let release = release(name);
+        run(&[
+            "load",
+            "tables",
+            verb,
+            "--release",
+            release.to_str().unwrap(),
+            "--config",
+            config.to_str().unwrap(),
+            "--format",
+            "json",
+        ])
+    };
+    let plan = load("plan", "release");
+    assert_eq!(plan.status.code(), Some(0));
+    let plan = document(&plan);
+    assert_eq!(
+        (plan["command"].as_str(), plan["verb"].as_str()),
+        (Some("load"), Some("plan"))
+    );
+    mif_release_core::schema::validate("cli-output.schema.json", &plan).unwrap();
+    assert!(plan["document"]["summary"]["create"].as_u64().unwrap() > 0);
+    assert!(
+        !work.join("target").exists(),
+        "plan must not change the target"
+    );
+
+    assert_eq!(load("apply", "release").status.code(), Some(0));
+    assert_eq!(load("drift", "release").status.code(), Some(0));
+    let stale = load("drift", "release-next");
+    assert_eq!(
+        stale.status.code(),
+        Some(1),
+        "drift that reports a difference exits 1"
+    );
+    assert_eq!(document(&stale)["document"]["targetRelease"], "0.1.0");
+
+    let unknown = run(&["load", "nonesuch", "describe"]);
+    assert_eq!(unknown.status.code(), Some(2));
+
+    std::fs::write(&config, "directory: somewhere\nextra: true\n").unwrap();
+    assert_eq!(
+        load("plan", "release").status.code(),
+        Some(4),
+        "an invalid configuration exits 4"
+    );
+
+    let tampered = work.join("tampered");
+    copy_tree(&release("release"), &tampered);
+    std::fs::write(tampered.join("CHANGES.md"), "changed\n").unwrap();
+    std::fs::write(
+        &config,
+        format!("directory: {}\n", work.join("other").display()),
+    )
+    .unwrap();
+    let refused = run(&[
+        "load",
+        "tables",
+        "plan",
+        "--release",
+        tampered.to_str().unwrap(),
+        "--config",
+        config.to_str().unwrap(),
+    ]);
+    let _ = std::fs::remove_dir_all(&work);
+    assert_eq!(
+        refused.status.code(),
+        Some(3),
+        "a release that does not verify is refused"
+    );
+}

@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The relationships table",
+  "x-release": "0.2.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "release",
+    "table",
+    "columns",
+    "rows"
+  ],
+  "properties": {
+    "release": {
+      "const": "0.2.0"
+    },
+    "table": {
+      "const": "relationships"
+    },
+    "columns": {
+      "const": [
+        "type",
+        "from",
+        "to",
+        "binding"
+      ]
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "from",
+          "to",
+          "binding"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "binding": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

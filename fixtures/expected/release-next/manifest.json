@@ -1,0 +1,464 @@
+{
+  "formatVersion": "0.2.0",
+  "release": {
+    "version": "0.2.0",
+    "previousVersion": "0.1.0",
+    "date": "2026-06-22T09:00:00Z",
+    "sourceCommit": "2222222222222222222222222222222222222222"
+  },
+  "profile": {
+    "name": "enterprise-architecture",
+    "version": "0.1.0",
+    "interfaceVersion": "0.1.0"
+  },
+  "ontology": {
+    "id": "enterprise-architecture",
+    "version": "0.4.0"
+  },
+  "tool": {
+    "name": "mif-release",
+    "version": "0.1.0"
+  },
+  "counts": {
+    "records": {
+      "business-capability": {
+        "total": 10,
+        "proposed": 3,
+        "accepted": 6,
+        "retiring": 1,
+        "retired": 0
+      },
+      "constraint": {
+        "total": 8,
+        "proposed": 1,
+        "accepted": 1,
+        "retiring": 0,
+        "retired": 6
+      }
+    },
+    "relationships": {
+      "constrains": 9
+    }
+  },
+  "outputs": [
+    {
+      "name": "archimate",
+      "version": "0.1.0"
+    },
+    {
+      "name": "graph",
+      "version": "0.1.0"
+    },
+    {
+      "name": "knowledge",
+      "version": "0.1.0"
+    },
+    {
+      "name": "policy",
+      "version": "0.1.0"
+    },
+    {
+      "name": "schema",
+      "version": "0.1.0"
+    },
+    {
+      "name": "tables",
+      "version": "0.1.0"
+    },
+    {
+      "name": "vocab",
+      "version": "0.1.0"
+    }
+  ],
+  "files": [
+    {
+      "path": "CHANGES.md",
+      "size": 1614,
+      "sha256": "96ec7e682cab9a43de8b59f98d8e00bed672b18bdaae6f14cba7ed913898fab6",
+      "mediaType": "text/markdown"
+    },
+    {
+      "path": "archimate/model.xml",
+      "size": 13327,
+      "sha256": "105da994fc314dd1df841abbfd23fbb17abfc326d70e8b61c950d7b0c3f185f2",
+      "mediaType": "application/xml",
+      "output": "archimate"
+    },
+    {
+      "path": "changes.json",
+      "size": 5609,
+      "sha256": "e38021d79d9d0a949b7f4b926a754948a86a425a4e3f1c19c36f13d10e899ff9",
+      "mediaType": "application/json"
+    },
+    {
+      "path": "graph/records.jsonld",
+      "size": 23892,
+      "sha256": "31104948643b1b8545434072434dee0929e02c81edf8896a0711cea7bf61ea17",
+      "mediaType": "application/ld+json",
+      "output": "graph"
+    },
+    {
+      "path": "index.json",
+      "size": 17948,
+      "sha256": "94487a17d3f8ee34e08615520bf4be1873a1cae3e0656604a3623b81ebfa15de",
+      "mediaType": "application/json"
+    },
+    {
+      "path": "knowledge/12132760-98b9-5625-a402-9727301f6e95.md",
+      "size": 191,
+      "sha256": "ee895cb559433dd0630b59146e3a4da41f92532cdb9ff30e5fcabcb9048b78ff",
+      "mediaType": "text/markdown",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/12132760-98b9-5625-a402-9727301f6e95.md.metadata.json",
+      "size": 349,
+      "sha256": "e296ad711b88555771e81897986455dfe3c740d81ca434fc5ebc2d7d350f0add",
+      "mediaType": "application/json",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/17d1bd49-b17a-5af2-9686-35f571b69f43.md",
+      "size": 269,
+      "sha256": "1e3c078f507fbc76424705614ba645a540c44a0c3b7b7132765e6128edcd15cf",
+      "mediaType": "text/markdown",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/17d1bd49-b17a-5af2-9686-35f571b69f43.md.metadata.json",
+      "size": 395,
+      "sha256": "69c8c64e86d67cd23b4f24e1a7570540ac8baf74401f8024bf91f422a98fc5af",
+      "mediaType": "application/json",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/2fb1765f-ff29-5858-873c-0e50e30c1bab.md",
+      "size": 202,
+      "sha256": "3a2c94d03cfa0e1bbd55d2ee5e57debf72ccfeebd53b2d5fc0d7873c382d1dc8",
+      "mediaType": "text/markdown",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/2fb1765f-ff29-5858-873c-0e50e30c1bab.md.metadata.json",
+      "size": 353,
+      "sha256": "a071d4e4d976d8f2577f7cc6490d3ae9969d29238ea57d1cf3023c4d6cb9187f",
+      "mediaType": "application/json",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/53b8ae17-8c3b-5e32-ab4f-04fe9fd3652e.md",
+      "size": 235,
+      "sha256": "979de41e5863fefaee953806e54cee39f64769eef2f2b070613107963306bbea",
+      "mediaType": "text/markdown",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/53b8ae17-8c3b-5e32-ab4f-04fe9fd3652e.md.metadata.json",
+      "size": 441,
+      "sha256": "9e8d9eb70ede96d52bbbecb629ae132c530b56f409e29320201b5f11c059fdcf",
+      "mediaType": "application/json",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/5b7e9466-c2bb-5124-bba7-670de95a2b21.md",
+      "size": 203,
+      "sha256": "59ebde85c03aed57a9e24d963fb7c3c9d5a83302e3bf63d56d4e46cd0555ebf8",
+      "mediaType": "text/markdown",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/5b7e9466-c2bb-5124-bba7-670de95a2b21.md.metadata.json",
+      "size": 297,
+      "sha256": "7ab7f6c3e84b2796499bcefcd8507248650d745cad3462b5d20f8975d476a05f",
+      "mediaType": "application/json",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/64a5548b-7f07-50bc-9878-81a825b97b9e.md",
+      "size": 216,
+      "sha256": "02fbb62e790705086612a6583af5d6019b0e8feb605f71462b9db8b59496fdf5",
+      "mediaType": "text/markdown",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/64a5548b-7f07-50bc-9878-81a825b97b9e.md.metadata.json",
+      "size": 394,
+      "sha256": "b99a92711a93abda9b17561c415c4db81e90a8f9d49a855ca3c78f423e03d817",
+      "mediaType": "application/json",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/70bb9b0e-095f-53b8-befc-6769dfe7bcf9.md",
+      "size": 244,
+      "sha256": "a2b2741f2cf8cf76ae8c0d9a86ca631a0c4a5de20d7ad986939913223d0fb7d8",
+      "mediaType": "text/markdown",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/70bb9b0e-095f-53b8-befc-6769dfe7bcf9.md.metadata.json",
+      "size": 395,
+      "sha256": "bfd464c8febef62399771b26d21a07cdb75b4136787a71a6a312b5d94cf367b3",
+      "mediaType": "application/json",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/7868be15-38d7-58b7-8abe-2e4e1b04b558.md",
+      "size": 189,
+      "sha256": "33371721098b9875801b34d0b2068516e4bba097d9983e437749f622f5357741",
+      "mediaType": "text/markdown",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/7868be15-38d7-58b7-8abe-2e4e1b04b558.md.metadata.json",
+      "size": 353,
+      "sha256": "72c89a5bcea8615cf9ae00941c6e1ee46e615ab8eacc10d07ec34589fd486e22",
+      "mediaType": "application/json",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/8d0fcc26-f377-5435-b372-59bc98cbc609.md",
+      "size": 210,
+      "sha256": "b3c5345e9c2a0cf092d071e794720b7929313d54ce01fcc49c9eb0546711d5a1",
+      "mediaType": "text/markdown",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/8d0fcc26-f377-5435-b372-59bc98cbc609.md.metadata.json",
+      "size": 293,
+      "sha256": "1909833e0f05aaa29258f289eaf7f27b34ed2de68138d5d55eeb2ec1dd1abeef",
+      "mediaType": "application/json",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/9e7fe7ce-90ac-5cec-a8be-8ee5c6b375f8.md",
+      "size": 230,
+      "sha256": "c9875042b0e5d39b20c748cca681adfa4a0f29a1c211110404677a26cf743bb6",
+      "mediaType": "text/markdown",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/9e7fe7ce-90ac-5cec-a8be-8ee5c6b375f8.md.metadata.json",
+      "size": 402,
+      "sha256": "4374a10b31b71fd666587f221ebf944870462af35fb99cdefc72956f30ae9659",
+      "mediaType": "application/json",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/a09b61a5-3169-539d-bb14-4ce6fe559594.md",
+      "size": 191,
+      "sha256": "7a484b266487e75701aaca4b041670314c6808aa9041e2c12cf42c2357bb898e",
+      "mediaType": "text/markdown",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/a09b61a5-3169-539d-bb14-4ce6fe559594.md.metadata.json",
+      "size": 349,
+      "sha256": "09ee282806b61d0dfc0a257fa5312db389475db99c72d84353efe3340b8206a0",
+      "mediaType": "application/json",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/abde7fd1-0c6d-58a3-b4d8-c2fb145da7cb.md",
+      "size": 175,
+      "sha256": "bb192bcfe03da66adefd25b5e94e8e8457522b8efac5a8d572c615275c3efddb",
+      "mediaType": "text/markdown",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/abde7fd1-0c6d-58a3-b4d8-c2fb145da7cb.md.metadata.json",
+      "size": 293,
+      "sha256": "f20e97b370a244f6976b12852fd5eb4b9a22525c2582cf3b973affcd2d8c9808",
+      "mediaType": "application/json",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/b92f5daf-8738-51a4-acb9-d19a1fe42569.md",
+      "size": 183,
+      "sha256": "556cae6f82e27c57d62508654819ce776a1ca4780c5458854cb116a04eae4fe4",
+      "mediaType": "text/markdown",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/b92f5daf-8738-51a4-acb9-d19a1fe42569.md.metadata.json",
+      "size": 353,
+      "sha256": "eec917f7d740a5684430d402d0bdafe2a710e9a503e94ce1a85b5514bf9c0c4d",
+      "mediaType": "application/json",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/ba1117ed-ebc3-5f3b-916d-49e7d767dbd7.md",
+      "size": 365,
+      "sha256": "dfa1d6dd80d6110620f1a50adef244389ea5df77b84b2f92043cb4485e54e99f",
+      "mediaType": "text/markdown",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/ba1117ed-ebc3-5f3b-916d-49e7d767dbd7.md.metadata.json",
+      "size": 396,
+      "sha256": "2b471965aff3043a56091eb3189c0e06882a1f02054d7273af4dca8d4561785c",
+      "mediaType": "application/json",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/c54b4d1f-f711-5c55-b96c-297a9e4122d9.md",
+      "size": 253,
+      "sha256": "43a75e6e0343390b99c8b454102480adbfb93de10b73c3b95473fe21002a34b8",
+      "mediaType": "text/markdown",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/c54b4d1f-f711-5c55-b96c-297a9e4122d9.md.metadata.json",
+      "size": 395,
+      "sha256": "59a0f6c46dfe390a29c2a3527f5f0185ac50db7f6574960bb7ba9ad8898e8fd2",
+      "mediaType": "application/json",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/dad01100-c2d0-5d5b-bdf4-0d5f3dbb4079.md",
+      "size": 174,
+      "sha256": "d55216551b16b018524536741607eb921794349bbc040fd6beeaec273fd9038e",
+      "mediaType": "text/markdown",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/dad01100-c2d0-5d5b-bdf4-0d5f3dbb4079.md.metadata.json",
+      "size": 353,
+      "sha256": "4c02d8dfa40c417e5e2c3016ffec7ed7e7aa7e936ac0f39092cf15d5e75c45ae",
+      "mediaType": "application/json",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/f3c1aa16-8c1c-510d-8f71-89f00d29e65b.md",
+      "size": 220,
+      "sha256": "05957080358e941d0b158bce922989ead516398893ce712a771447be11263182",
+      "mediaType": "text/markdown",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/f3c1aa16-8c1c-510d-8f71-89f00d29e65b.md.metadata.json",
+      "size": 398,
+      "sha256": "3a224e23c8d3d01bb8c051a5dfe710f51c59d43bb7dd0f48c192d880398c08a2",
+      "mediaType": "application/json",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/fda9217c-d684-51ba-a667-b7f4a6281fc0.md",
+      "size": 175,
+      "sha256": "5b599f95a92f687b762e58a2536fb80c279e1abd6150052ff51164ea7883cfd2",
+      "mediaType": "text/markdown",
+      "output": "knowledge"
+    },
+    {
+      "path": "knowledge/fda9217c-d684-51ba-a667-b7f4a6281fc0.md.metadata.json",
+      "size": 349,
+      "sha256": "14bd8b61b1af9bb3c140e69c67c9996b5e6d7cc9533089a5fc2680738f95e758",
+      "mediaType": "application/json",
+      "output": "knowledge"
+    },
+    {
+      "path": "policy/data.json",
+      "size": 5880,
+      "sha256": "5eb68b547b614c10c19cdf740f9cc7da5c6c29b64d726607929622cdb2a6372b",
+      "mediaType": "application/json",
+      "output": "policy"
+    },
+    {
+      "path": "schema/changes.schema.json",
+      "size": 5943,
+      "sha256": "cd6e40871070479e7e02ea48a628f8d818e3b2ccdd7d1111c3d6710cae47555a",
+      "mediaType": "application/schema+json",
+      "output": "schema"
+    },
+    {
+      "path": "schema/index.schema.json",
+      "size": 5023,
+      "sha256": "677391227e90ad09704aa4fe70964f733193ca477bc586180ca1993d7cf92278",
+      "mediaType": "application/schema+json",
+      "output": "schema"
+    },
+    {
+      "path": "schema/manifest.schema.json",
+      "size": 6090,
+      "sha256": "bb3888745bde237cb83d253dfcae5a9b35dc655b883ebbec2e930e25d21a1769",
+      "mediaType": "application/schema+json",
+      "output": "schema"
+    },
+    {
+      "path": "schema/tables/business-capability.schema.json",
+      "size": 2718,
+      "sha256": "d12dacbddf24d1237a18736343e6f1618892a734af6e800c01a891f6724e41e1",
+      "mediaType": "application/schema+json",
+      "output": "schema"
+    },
+    {
+      "path": "schema/tables/constraint.schema.json",
+      "size": 2768,
+      "sha256": "a4a2487d50a6dace47a9bb9afc6c75bce25c4e1fb675cf05214b3175abf54a99",
+      "mediaType": "application/schema+json",
+      "output": "schema"
+    },
+    {
+      "path": "schema/tables/relationships.schema.json",
+      "size": 1189,
+      "sha256": "ec261b69534e35e8d8f129932ca88afa829312d8c399be5819b1499514d586c6",
+      "mediaType": "application/schema+json",
+      "output": "schema"
+    },
+    {
+      "path": "tables/business-capability.csv",
+      "size": 2096,
+      "sha256": "778c6dec78a4900210e572e82ee533578697b96188362bc95be088500b9e676e",
+      "mediaType": "text/csv",
+      "output": "tables"
+    },
+    {
+      "path": "tables/business-capability.json",
+      "size": 4053,
+      "sha256": "941b635a1423581653092b69ea5b995a7eccf19c20522be4b4d8d88493fced89",
+      "mediaType": "application/json",
+      "output": "tables"
+    },
+    {
+      "path": "tables/constraint.csv",
+      "size": 1420,
+      "sha256": "e9d844dc198503c6d2798c3e9dfb030d61b914887066c568e7c60f35388e8409",
+      "mediaType": "text/csv",
+      "output": "tables"
+    },
+    {
+      "path": "tables/constraint.json",
+      "size": 3013,
+      "sha256": "29eeb92bd9f2b3b024b83f16b9ef51d9bac38071c98dac06fc726f04983ac7f6",
+      "mediaType": "application/json",
+      "output": "tables"
+    },
+    {
+      "path": "tables/relationships.csv",
+      "size": 831,
+      "sha256": "4beeabd365b88101fd375f0575fa289ccce0c4f0fef0af95883a8b41a87ddaa9",
+      "mediaType": "text/csv",
+      "output": "tables"
+    },
+    {
+      "path": "tables/relationships.json",
+      "size": 1658,
+      "sha256": "5e1e0f9e154f98cefa73bd62769b613013ab47ed080e37445866116e4e27661d",
+      "mediaType": "application/json",
+      "output": "tables"
+    },
+    {
+      "path": "vocab/vocabulary.jsonld",
+      "size": 6188,
+      "sha256": "8508e34d7eddb28437b119cd8f7168f76e663b21b41640bfc93ba8ddb12e4525",
+      "mediaType": "application/ld+json",
+      "output": "vocab"
+    },
+    {
+      "path": "vocab/vocabulary.ttl",
+      "size": 4898,
+      "sha256": "614fd66beac621407333a050f26b48de6837981b87045ef67530e89663c6f635",
+      "mediaType": "text/turtle",
+      "output": "vocab"
+    }
+  ]
+}

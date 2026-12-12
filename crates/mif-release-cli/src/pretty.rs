@@ -149,7 +149,134 @@ pub fn render(document: &Value) -> String {
                 let _ = writeln!(out, "  {}", text(&loader["loader"]["name"]));
             }
         },
+        "load" => load(&mut out, &document["verb"], &document["document"]),
         _ => out.push_str(&serde_json::to_string_pretty(document).unwrap_or_default()),
     }
     out
+}
+
+fn counts(summary: &Value) -> String {
+    format!(
+        "{} to create, {} to update, {} to retire, {} unchanged",
+        text(&summary["create"]),
+        text(&summary["update"]),
+        text(&summary["retire"]),
+        text(&summary["unchanged"])
+    )
+}
+
+/// One line for an item of a plan or a result, or a difference.
+fn item(into: &mut String, lead: &Value, entry: &Value) {
+    let label: Vec<String> = ["notation", "attribute"]
+        .iter()
+        .filter_map(|field| entry.get(*field).map(text))
+        .collect();
+    let tail = entry
+        .get("outcome")
+        .or_else(|| entry.get("reason"))
+        .or_else(|| entry.get("detail"));
+    let _ = writeln!(
+        into,
+        "  {} {}{}{}",
+        text(lead),
+        text(&entry["id"]),
+        if label.is_empty() {
+            String::new()
+        } else {
+            format!(" ({})", label.join(", "))
+        },
+        tail.map_or_else(String::new, |tail| format!(": {}", text(tail)))
+    );
+}
+
+fn load(into: &mut String, verb: &Value, document: &Value) {
+    let release = text(&document["release"]["version"]);
+    let target = text(&document["target"]);
+    match verb.as_str().unwrap_or_default() {
+        "describe" => {
+            let _ = writeln!(
+                into,
+                "loader {} {}: {}\nreads: {}\nrecords the release version in: {}",
+                text(&document["loader"]["name"]),
+                text(&document["loader"]["version"]),
+                text(&document["summary"]),
+                document["reads"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .map(text)
+                    .collect::<Vec<_>>()
+                    .join(", "),
+                text(&document["recordsVersionIn"])
+            );
+            for variable in document["environment"].as_array().into_iter().flatten() {
+                let _ = writeln!(
+                    into,
+                    "  environment {}{}{}: {}",
+                    text(&variable["name"]),
+                    if variable["required"] == true {
+                        ", required"
+                    } else {
+                        ""
+                    },
+                    if variable["secret"] == true {
+                        ", secret"
+                    } else {
+                        ""
+                    },
+                    text(&variable["purpose"])
+                );
+            }
+        },
+        "plan" => {
+            let _ = writeln!(
+                into,
+                "plan for release {release} to {target} (holds {}): {}",
+                text(&document["targetRelease"]),
+                counts(&document["summary"])
+            );
+            for entry in document["items"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter(|entry| entry["action"] != "unchanged")
+            {
+                item(into, &entry["action"], entry);
+            }
+        },
+        "apply" => {
+            let _ = writeln!(
+                into,
+                "apply {} for release {release} to {target}: {}",
+                verdict(&document["ok"]),
+                counts(&document["summary"])
+                    .replace(" to ", " ")
+                    .replace("create", "created")
+                    .replace("update", "updated")
+                    .replace("retire", "retired")
+            );
+            for entry in document["items"].as_array().into_iter().flatten() {
+                item(into, &entry["action"], entry);
+            }
+            findings(into, &document["problems"]);
+        },
+        _ => {
+            let _ = writeln!(
+                into,
+                "drift for release {release} against {target} (holds {}): {}",
+                text(&document["targetRelease"]),
+                if document["inSync"] == true {
+                    "in sync".to_owned()
+                } else {
+                    format!(
+                        "{} difference(s)",
+                        document["differences"].as_array().map_or(0, Vec::len)
+                    )
+                }
+            );
+            for entry in document["differences"].as_array().into_iter().flatten() {
+                item(into, &entry["kind"], entry);
+            }
+        },
+    }
 }

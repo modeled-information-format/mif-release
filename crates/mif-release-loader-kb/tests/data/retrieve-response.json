@@ -1,0 +1,45 @@
+{
+  "retrievalResults": [
+    {
+      "content": { "type": "TEXT", "text": "# Ticket Sales\n\nNotation: PS.1\nType: business-capability\nStatus: accepted\n" },
+      "location": { "type": "CUSTOM", "customDocumentLocation": { "id": "12132760-98b9-5625-a402-9727301f6e95" } },
+      "metadata": {
+        "key": "12132760-98b9-5625-a402-9727301f6e95",
+        "release": "0.1.0",
+        "type": "business-capability",
+        "notation": "PS.1",
+        "status": "accepted",
+        "sha256": "7164d2244260ff47f4371e38b4a37e7536987486f5471be5e4d2c307101cdcda",
+        "x-amz-bedrock-kb-data-source-id": "DS00000001"
+      },
+      "score": 0.42
+    },
+    {
+      "content": { "type": "TEXT", "text": "A second chunk of the same document." },
+      "location": { "type": "CUSTOM", "customDocumentLocation": { "id": "12132760-98b9-5625-a402-9727301f6e95" } },
+      "metadata": {
+        "key": "12132760-98b9-5625-a402-9727301f6e95",
+        "release": "0.1.0",
+        "status": "accepted",
+        "sha256": "7164d2244260ff47f4371e38b4a37e7536987486f5471be5e4d2c307101cdcda"
+      },
+      "score": 0.4
+    },
+    {
+      "content": { "type": "TEXT", "text": "A document whose metadata holds no key attribute." },
+      "location": { "type": "CUSTOM", "customDocumentLocation": { "id": "2fb1765f-ff29-5858-873c-0e50e30c1bab" } },
+      "metadata": { "release": "0.2.0", "status": "retired" },
+      "score": 0.3
+    },
+    {
+      "content": { "type": "TEXT", "text": "A document of another data source of the same knowledge base." },
+      "location": { "type": "CUSTOM", "customDocumentLocation": { "id": "53b8ae17-8c3b-5e32-ab4f-04fe9fd3652e" } },
+      "metadata": {
+        "key": "53b8ae17-8c3b-5e32-ab4f-04fe9fd3652e",
+        "release": "0.0.9",
+        "x-amz-bedrock-kb-data-source-id": "DS99999999"
+      },
+      "score": 0.2
+    }
+  ]
+}

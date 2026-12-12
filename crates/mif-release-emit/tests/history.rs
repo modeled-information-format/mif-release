@@ -31,28 +31,6 @@ fn git(dir: &Path, arguments: &[&str]) {
     common::run("git", &all, dir).unwrap();
 }
 
-fn apply(step: &Value, vault: &Path) {
-    let name = step["step"].as_str().unwrap();
-    let overlay = common::repo().join("fixtures/history").join(name);
-    if overlay.is_dir() {
-        common::copy_tree(&overlay, vault);
-    }
-    for edit in step["edits"].as_array().into_iter().flatten() {
-        let file = vault.join(edit["file"].as_str().unwrap());
-        let mut text = std::fs::read_to_string(&file).unwrap();
-        for pair in edit["replace"].as_array().unwrap() {
-            let (from, to) = (pair[0].as_str().unwrap(), pair[1].as_str().unwrap());
-            assert!(
-                text.contains(from),
-                "{name}: {} does not contain {from:?}",
-                file.display()
-            );
-            text = text.replace(from, to);
-        }
-        std::fs::write(file, text).unwrap();
-    }
-}
-
 /// The changes as the steps file lists them: kind and consumers, sorted.
 fn brief(changes: &Value) -> Vec<(String, Vec<String>)> {
     let mut list: Vec<(String, Vec<String>)> = changes
@@ -110,7 +88,7 @@ fn the_fixture_history_yields_the_expected_level_and_consumers_at_every_step() {
     let mut report = Vec::new();
     for step in steps["steps"].as_array().unwrap() {
         let name = step["step"].as_str().unwrap();
-        apply(step, &vault);
+        common::apply_step(step, &vault);
         let list = mif_release_core::diff(&source, &Previous::NewestTag, &registry)
             .map_err(|error| format!("{name}: {error}"))
             .unwrap();

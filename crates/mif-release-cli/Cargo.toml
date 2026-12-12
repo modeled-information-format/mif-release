@@ -22,6 +22,12 @@ workspace = true
 mif-release-core.workspace = true
 mif-release-emit.workspace = true
 mif-release-loader.workspace = true
+mif-release-loader-opa.workspace = true
+mif-release-loader-site.workspace = true
+mif-release-loader-kb.workspace = true
 mif-problem.workspace = true
 clap.workspace = true
 serde_json.workspace = true
+
+[dev-dependencies]
+serde_norway.workspace = true

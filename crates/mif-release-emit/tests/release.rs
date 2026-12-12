@@ -36,6 +36,32 @@ fn the_fixture_release_matches_the_committed_expected_result() {
     );
 }
 
+/// The second committed release, which the loaders' tests carry after the
+/// first.
+#[test]
+fn the_next_fixture_release_matches_the_committed_expected_result_and_verifies() {
+    let out = common::scratch("golden-next");
+    common::build_next_fixture(&out);
+    let expected_dir = common::repo().join("fixtures/expected/release-next");
+    if std::env::var("UPDATE_EXPECTED").is_ok_and(|value| value == "1") {
+        let _ = std::fs::remove_dir_all(&expected_dir);
+        common::copy_tree(&out, &expected_dir);
+    }
+    let report = mif_release_core::verify(&out, &mif_release_emit::registry()).unwrap();
+    let (built, expected) = (common::files(&out), common::files(&expected_dir));
+    let _ = std::fs::remove_dir_all(&out);
+    assert_eq!(report["ok"], true, "{report:#}");
+    let differing: Vec<&String> = built
+        .keys()
+        .chain(expected.keys())
+        .filter(|path| built.get(*path) != expected.get(*path))
+        .collect();
+    assert!(
+        differing.is_empty(),
+        "the next fixture release differs from fixtures/expected/release-next in {differing:?}. If the change is meant, run the tests once with UPDATE_EXPECTED=1 and commit the result."
+    );
+}
+
 #[test]
 fn the_fixture_release_builds_twice_to_identical_bytes_and_verifies() {
     let (first, second) = (common::scratch("twice-a"), common::scratch("twice-b"));

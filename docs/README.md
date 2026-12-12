@@ -23,15 +23,16 @@ written in the build stage that implements what they describe.
 | [Example documents](reference/examples/) | One valid example of each document, checked in every test run |
 | [Quality gates and workflows](reference/gates.md) | The attested pipeline's workflows, as the template ships them |
 | [graph](reference/outputs/graph.md), [tables](reference/outputs/tables.md), [vocab](reference/outputs/vocab.md), [archimate](reference/outputs/archimate.md), [policy](reference/outputs/policy.md), [knowledge](reference/outputs/knowledge.md), [schema](reference/outputs/schema.md) | One page for each output |
-| One page for each loader | To come |
+| [tables](reference/loaders/tables.md), [opa](reference/loaders/opa.md), [site](reference/loaders/site.md), [kb](reference/loaders/kb.md) | One page for each loader |
 
 ## How-to
 
 | Page | Summary |
 |---|---|
 | [Add an output](how-to/add-an-output.md) | Add a new output form by copying the template module |
+| [Write a loader](how-to/write-a-loader.md) | Write a loader and hold it to the contract with the conformance kit |
 
-To come: write a loader; choose between an output and a loader;
+To come: choose between an output and a loader;
 adopt `mif-release` in a vault; write a profile for another ontology; verify a
 release as a consumer.
 
