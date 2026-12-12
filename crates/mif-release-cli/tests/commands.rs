@@ -549,7 +549,7 @@ fn check_reports_a_selected_type_with_no_records() {
 }
 
 #[test]
-fn check_reports_a_fault_two_outputs_share_once() {
+fn check_leaves_a_fault_in_a_mapping_to_the_output_that_owns_it() {
     let vault = scratch("shared-fault");
     copy_tree(&repo().join("fixtures/vault"), &vault);
     let profile = vault.join("release-profile.yaml");

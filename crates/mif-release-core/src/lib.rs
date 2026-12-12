@@ -53,18 +53,24 @@ pub fn check(source: &Source, outputs: &Outputs) -> Result<Value, CoreError> {
         source_repository: None,
     };
     let model = checked.into_model(identity)?;
-    // The schema output reads the tables mapping to describe each table,
-    // so a fault in that mapping fails both outputs with the same words.
-    // It is reported once.
-    let mut seen = std::collections::BTreeSet::new();
-    let findings: Vec<error::Finding> = model
+    // An output may read another output's mapping, as the schema output
+    // reads the tables mapping. A fault in that mapping belongs to the
+    // output that owns it. Where the owner reports the fault itself, the
+    // reader's copy is left out.
+    let failed: Vec<(&String, CoreError)> = model
         .profile
         .outputs
         .iter()
         // An output the build does not register is a finding of the read.
-        .filter_map(|(name, mapping)| outputs.get(name)?.emit(&model, mapping).err())
-        .map(|error| error::Finding::from(&error))
-        .filter(|finding| seen.insert(finding.detail.clone()))
+        .filter_map(|(name, mapping)| Some((name, outputs.get(name)?.emit(&model, mapping).err()?)))
+        .collect();
+    let owner_reports = |owner: &String| failed.iter().any(|(name, _)| *name == owner);
+    let findings: Vec<error::Finding> = failed
+        .iter()
+        .filter(|(name, error)| {
+            !matches!(error, CoreError::Output { output, .. } if output != *name && owner_reports(output))
+        })
+        .map(|(_, error)| error::Finding::from(error))
         .collect();
     if !findings.is_empty() {
         report["ok"] = Value::Bool(false);
