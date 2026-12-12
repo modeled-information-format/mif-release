@@ -49,7 +49,7 @@ jobs:
     steps:
       - name: Checkout repository
         # v4.2.2
-        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Resolve artifact name and version
         id: meta
         run: |
@@ -73,7 +73,7 @@ jobs:
     steps:
       - name: Checkout repository
         # v4.2.2
-        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Pack subject snapshot
         id: pack
         env:
@@ -90,12 +90,12 @@ jobs:
           echo "digest=sha256:${DIGEST}" >> "$GITHUB_OUTPUT"
       - name: Attest build provenance
         # v2.4.0
-        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
         with:
           subject-path: dist/${{ steps.pack.outputs.name }}
       - name: Upload subject artifact
         # v4.6.2
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: ${{ needs.meta.outputs.name }}-${{ needs.meta.outputs.version }}-subject
           path: dist/${{ steps.pack.outputs.name }}
@@ -144,7 +144,7 @@ jobs:
     steps:
       - name: Download subject artifact
         # v4.3.0
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: ${{ needs.meta.outputs.name }}-${{ needs.meta.outputs.version }}-subject
           path: subject

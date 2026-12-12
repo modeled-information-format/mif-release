@@ -33,7 +33,7 @@ jobs:
     permissions:
       contents: read
     uses: >-
-      modeled-information-format/.github/.github/workflows/pin-check.yml@f29366f7dbe223fcf14e8994483fec667faa3164
+      modeled-information-format/.github/.github/workflows/pin-check.yml@0d1d922afecafee20f87cd6784ed708c58c82c29
 
   # ---------------------------------------------------------------------------
   # Lint: count TODO/FIXME/HACK/XXX markers in YAML, shell, and Markdown.
@@ -45,7 +45,7 @@ jobs:
     steps:
       - name: Checkout repository
         # v4.2.2
-        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Check for TODO/FIXME markers (informational)
         run: |
@@ -68,4 +68,4 @@ jobs:
     permissions:
       contents: read
     uses: >-
-      modeled-information-format/.github/.github/workflows/reusable-actionlint.yml@f29366f7dbe223fcf14e8994483fec667faa3164
+      modeled-information-format/.github/.github/workflows/reusable-actionlint.yml@0d1d922afecafee20f87cd6784ed708c58c82c29
