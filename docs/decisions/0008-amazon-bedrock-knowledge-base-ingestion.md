@@ -32,7 +32,7 @@ under Current Limitations.
 
 ### Background and Problem Statement
 
-The knowledge base loader sends one document for each record to an AWS
+The knowledge base loader sends one document for each record to an
 Amazon Bedrock managed knowledge base. The build plan asks whether direct
 ingestion applies to a managed knowledge base's Custom data source, what
 its limits are, and what the metadata file format is for the Amazon S3
@@ -123,22 +123,42 @@ read through a summary of part of the page)
 
 ### Current Limitations
 
-1. **Direct ingestion on a managed knowledge base is not stated**: no page
-   read says that `IngestKnowledgeBaseDocuments` works, or does not work,
-   on a managed knowledge base's Custom data source. The managed pages do
-   not mention direct ingestion. The direct ingestion pages do not mention
-   managed knowledge bases beyond a recommendation banner. This can be
-   settled only by a run against a real knowledge base.
-2. **Documents per request conflict**: the API reference says the
-   `documents` array holds 1 to 10 items. The user guide and the quotas
-   page say 25 for the API.
-3. **Drift cannot read the version through the documents API**: Get and
-   List do not return metadata, so the release version stored on a document
-   cannot be read back that way.
+A first reading on 2026-12-12 left three points open. A second reading the
+same day, of pages and a source the first did not cover, settled two and
+narrowed the third.
 
-Also not stated on the pages read: the unit of the 5242880 limit, any
-per-chunk limit on metadata, and whether the filter operators under
-`managedSearchConfiguration` match those under `vectorSearchConfiguration`.
+1. **Direct ingestion on a managed knowledge base: stated, not yet run.**
+   The Custom connector page for managed knowledge bases
+   (`kb-managed-ds-custom.html`) says that after the custom data source is
+   set up, documents are added to it and ingested directly, and that a
+   custom data source needs no sync. It links to the direct ingestion
+   pages. The data source is created with type
+   `MANAGED_KNOWLEDGE_BASE_CONNECTOR` and connector type `CUSTOM`. One
+   sibling page (`kb-managed-connect-ds.html`) leaves `CUSTOM` out of its
+   list of connector types, so the documentation is not fully consistent.
+   Not stated: which `dataSourceType` a document carries for such a data
+   source. `CUSTOM` is the only value that fits. A run against a real
+   knowledge base confirms both.
+2. **Documents per request: settled at 10.** The API reference and the
+   service model the AWS SDK validates against
+   (`botocore/data/bedrock-agent/2023-06-05/service-2.json`, list
+   `KnowledgeBaseDocuments`, `max` 10) agree. The user guide and the quotas
+   page say 25. A client built on the SDK cannot send more than 10, so 10
+   is the limit that binds.
+3. **Reading the version back: a route exists.** Get and List return the
+   identifier, status, and update time, and no metadata or content; the
+   service model confirms `KnowledgeBaseDocumentDetail` has no such member.
+   The Retrieve API does return each result's metadata, and
+   `ManagedSearchConfiguration` takes a `filter` of type `RetrievalFilter`
+   with `numberOfResults` from 1 to 100
+   (`API_agent-runtime_ManagedSearchConfiguration.html`). For managed
+   knowledge bases `equals`, `in`, `notIn`, `greaterThan`, and `lessThan`
+   are supported; `startsWith` and `stringContains` are not
+   (`kb-test-config.html`). No page shows an example of a filter under
+   `managedSearchConfiguration`, so this too is confirmed by a real run.
+
+Still not stated on the pages read: the unit of the 5242880 limit, and any
+per-chunk limit on metadata. The design below does not depend on either.
 
 ## Decision Drivers
 
@@ -227,17 +247,33 @@ route is kept as well, not instead.
 
 Proposed:
 
-- The loader uses direct ingestion to a Custom data source, as in Option 1.
-- The `knowledge/` output is also laid out for the Amazon S3 route, with a
-  `.metadata.json` file beside each document, so a bucket can be synced
-  with no loader. The output's check rejects a metadata file over 10 KB.
-- Batch size is configuration, default 10.
-- The release version travels as a metadata attribute on every document.
-  `drift` reads it back through retrieval with a metadata filter, or from a
-  marker document. This is fixed when the loader is built.
-- Point 1 is settled only by a run against a real managed knowledge base.
-  That needs an AWS account and a knowledge base from an adopter. It is a
-  measure for version 1.0, not for the first build.
+- **Route.** The loader uses direct ingestion to a managed knowledge
+  base's Custom connector, as in Option 1. The `knowledge/` output is also
+  laid out for the Amazon S3 route, with a `.metadata.json` file beside
+  each document, so a bucket holding it can be synced with no loader. The
+  Amazon S3 route is documented for managed knowledge bases without
+  qualification, so an adopter has a working route even if direct
+  ingestion fails on a real run. The output's check rejects a metadata
+  file over 10 KB.
+- **Batches.** At most 10 documents for each request. The loader also
+  keeps a request under 6 MB and a document's text under 5242880 bytes,
+  which is within the limit whether it counts bytes or characters.
+- **Metadata.** Every document carries the permanent key, the release
+  version, and a checksum of its text and metadata, with the attributes
+  the profile names. A profile that names more than 47 attributes, or a
+  value past a documented limit, fails `check`, not `apply`.
+- **Plan and drift.** Presence and status come from List. The release
+  version and the checksum come from Retrieve with an `in` filter on the
+  permanent key, up to 100 keys for each request. Comparing checksums
+  makes `plan` exact: a record whose checksum matches is unchanged and is
+  not sent again.
+- **If the version cannot be read back.** `drift` then reports presence
+  and status only and says so in the document, and `plan` treats every
+  record as an update. Overwriting by identifier keeps that safe.
+- **What stays open.** The first run against a real managed knowledge
+  base confirms direct ingestion, the `dataSourceType` value, and the
+  filter. That run needs an AWS account and a knowledge base from an
+  adopter. It is a measure for version 1.0, not for the first build.
 
 ## Consequences
 
