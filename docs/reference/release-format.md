@@ -6,7 +6,7 @@ description: The layout of a release directory, its manifest, and its change lis
 
 # Release format
 
-Interface version: 0.1.0
+Interface version: 0.2.0
 
 A release is a directory with a fixed layout and a manifest. Consumers and
 loaders read only this. They never read the source vault.
@@ -15,6 +15,7 @@ loaders read only this. They never read the source vault.
 |---|---|
 | Manifest schema | `crates/mif-release-core/schemas/manifest.schema.json` |
 | Change list schema | `crates/mif-release-core/schemas/changes.schema.json` |
+| Index schema | `crates/mif-release-core/schemas/index.schema.json` |
 | Examples | `docs/reference/examples/manifest.json`, `docs/reference/examples/changes.json` |
 
 ## Layout
@@ -24,6 +25,7 @@ loaders read only this. They never read the source vault.
 | `manifest.json` | The release's identity and every other file with its size and checksum | The build |
 | `changes.json` | Each change since the previous release | The build |
 | `CHANGES.md` | The same list for people | The build |
+| `index.json` | The release model in brief: each type's contract, and every record and relationship | The build |
 | `graph/` | The canonical JSON-LD of every record | The `graph` output |
 | `tables/` | Flat tables as comma-separated values (CSV) and JSON | The `tables` output |
 | `vocab/` | The hierarchy as a Simple Knowledge Organization System (SKOS) vocabulary | The `vocab` output |
@@ -122,6 +124,36 @@ Each entry of `changes`:
 Each entry of `refusals` has a `kind`, a `summary`, and where known a `key`
 and a `notation`.
 
+## Index
+
+`index.json` holds the release model in brief. The next release is compared
+with it, so `diff` needs only the previous release directory, and a loader
+reads it to find every record without reading an output it does not load.
+
+| Field | Required | Meaning |
+|---|---|---|
+| `formatVersion` | Yes | The version of this interface. |
+| `version` | Yes | The release version. |
+| `types` | Yes | For each selected entity type: its `contract` attributes, the `statusAttribute`, and for a type with a hierarchy the `parentAttribute`. |
+| `outputs` | Yes | The outputs of the release, each with its `name` and `version`, as the manifest lists them. |
+| `records` | Yes | Every record, ordered by permanent key. |
+| `relationships` | Yes | Every relationship, each with its `type`, the permanent keys `from` and `to`, and whether it is a `binding`. |
+
+Each entry of `records`:
+
+| Field | Required | Meaning |
+|---|---|---|
+| `key` | Yes | The permanent key. |
+| `type` | Yes | The entity type. |
+| `notation` | Yes | The notation. |
+| `earlierNotations` | Yes | Earlier notations. |
+| `name` | Yes | The record's name. |
+| `status` | Yes | The release status. |
+| `parent` | Yes | The parent's permanent key, or null. |
+| `successors` | Yes | The permanent keys of the records that replace this one. |
+| `attributes` | Yes | The contract attributes, and any other attribute the profile gives a kind of change, as the source holds them. The status attribute holds the release status. |
+| `sha256` | Yes | The checksum of the record's whole projection. A record whose checksum changed and whose contract attributes did not is a `correction`. |
+
 ## Change kinds and levels
 
 These are the defaults. A profile may raise a level and may not lower one.
@@ -142,7 +174,7 @@ These are the defaults. A profile may raise a level and may not lower one.
 | `merged` | Two or more records were retired and name the same successor | Major |
 | `retired` | A record was retired from use | Major |
 | `contract-attribute-removed` | An attribute left a type's contract | Major |
-| `contract-attribute-renamed` | A contract attribute was renamed | Major |
+| `contract-attribute-renamed` | An attribute left a type's contract and another entered it with the same value on every record | Major |
 | `output-removed` | An output left the release | Major |
 | `output-reshaped` | An output's major version rose | Major |
 
@@ -151,6 +183,13 @@ These are the defaults. A profile may raise a level and may not lower one.
 | `key-changed` | A record kept its notation and has another permanent key |
 | `key-reused` | A permanent key now belongs to a record of another type, or to a record that replaces a retired one |
 | `record-removed` | A record in the previous release is missing from the source. A record is retired, never removed. |
+
+A record has at most one change of each kind for each attribute. A change to
+the notation alone is `attribute-changed` on `entity_id`; a move reports the
+new notation within it. A record whose only differences lie outside the
+contract has one `correction`. The bindings of a new record are part of its
+`record-added`. A first release lists no changes, and its `minimumVersion` is
+`0.0.0`.
 
 A change touches a consumer when it alters something the consumer's entry in
 the registry depends on. See the [Consumer registry](consumer-registry.md).
@@ -168,6 +207,11 @@ the registry depends on. See the [Consumer registry](consumer-registry.md).
 | A published release is never modified. A correction is a new release. |
 
 ## Versions of this interface
+
+| Version | What changed |
+|---|---|
+| 0.2.0 | `index.json` added to the layout. |
+| 0.1.0 | The first version. |
 
 | Change | Effect on `formatVersion` |
 |---|---|

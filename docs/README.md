@@ -22,11 +22,16 @@ written in the build stage that implements what they describe.
 | [Command line](reference/command-line.md) | Commands, options, output, and exit codes |
 | [Example documents](reference/examples/) | One valid example of each document, checked in every test run |
 | [Quality gates and workflows](reference/gates.md) | The attested pipeline's workflows, as the template ships them |
-| One page for each output and each loader | To come |
+| [graph](reference/outputs/graph.md), [tables](reference/outputs/tables.md), [vocab](reference/outputs/vocab.md), [archimate](reference/outputs/archimate.md), [policy](reference/outputs/policy.md), [schema](reference/outputs/schema.md) | One page for each output |
+| One page for each loader | To come |
 
 ## How-to
 
-To come: add an output; write a loader; choose between an output and a loader;
+| Page | Summary |
+|---|---|
+| [Add an output](how-to/add-an-output.md) | Add a new output form by copying the template module |
+
+To come: write a loader; choose between an output and a loader;
 adopt `mif-release` in a vault; write a profile for another ontology; verify a
 release as a consumer.
 

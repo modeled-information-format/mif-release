@@ -9,9 +9,10 @@ output, is declared in a profile. The first profile covers the
 `business-capability` and `constraint` entity types of the
 `enterprise-architecture` ontology.
 
-> **Status: in development.** The seven interfaces, the fixture, and the
-> conformance tests exist. The code behind them does not yet. The first
-> release of the tool will be numbered below 1.0.
+> **Status: in development.** `check`, `diff`, `build`, `verify`, and
+> `describe` work, with six outputs. The `knowledge` output and the loaders
+> are not written yet, so `load` reports that it is not implemented. The
+> first release of the tool will be numbered below 1.0.
 
 ## How it works
 
@@ -67,6 +68,13 @@ reimplemented here.
 just check        # format, lints, tests, documentation build, dependency checks, content scan
 just conformance  # the interface conformance tests, by interface
 ```
+
+Some tests check an output with an outside tool: `xmllint` with the ArchiMate
+exchange schema (`just fetch-xsd` fetches it into `target/`), `opa`, and
+`pyshacl` or `uvx` to run it. A test fails when its tool is missing. Set
+`MIF_RELEASE_ALLOW_MISSING_TOOLS=1` to pass those tests without the tool.
+
+To add an output, follow [Add an output](docs/how-to/add-an-output.md).
 
 The fixture vault in `fixtures/vault/` is invented. Nothing from a real vault
 may enter this repository; `just scan` is the gate for that.

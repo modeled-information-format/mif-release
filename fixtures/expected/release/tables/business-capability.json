@@ -1,0 +1,116 @@
+{
+  "release": "0.1.0",
+  "table": "business-capability",
+  "columns": [
+    "key",
+    "notation",
+    "name",
+    "level",
+    "parent",
+    "definition",
+    "outcome",
+    "tier",
+    "status"
+  ],
+  "rows": [
+    {
+      "key": "12132760-98b9-5625-a402-9727301f6e95",
+      "notation": "PS.1",
+      "name": "Ticket Sales",
+      "level": 2,
+      "parent": "8d0fcc26-f377-5435-b372-59bc98cbc609",
+      "definition": "Sell tickets for crossings at the quay and in advance.",
+      "outcome": "Each passenger holds a valid ticket before boarding.",
+      "tier": "core",
+      "status": "accepted"
+    },
+    {
+      "key": "2fb1765f-ff29-5858-873c-0e50e30c1bab",
+      "notation": "HM.2",
+      "name": "Tide Signalling",
+      "level": 2,
+      "parent": "5b7e9466-c2bb-5124-bba7-670de95a2b21",
+      "definition": "Show the state of the tide to approaching vessels.",
+      "outcome": "Masters know the depth at the harbour mouth before they enter.",
+      "tier": "enabling",
+      "status": "proposed"
+    },
+    {
+      "key": "5b7e9466-c2bb-5124-bba7-670de95a2b21",
+      "notation": "HM",
+      "name": "Harbour Maintenance",
+      "level": 1,
+      "parent": null,
+      "definition": "Keep berths, signals, and quay equipment fit for use.",
+      "outcome": "Berths and signals are available when a vessel needs them.",
+      "tier": "enabling",
+      "status": "proposed"
+    },
+    {
+      "key": "8d0fcc26-f377-5435-b372-59bc98cbc609",
+      "notation": "PS",
+      "name": "Passenger Services",
+      "level": 1,
+      "parent": null,
+      "definition": "Sell passage and look after passengers from booking to landing.",
+      "outcome": "Passengers travel with a valid fare and a safe boarding.",
+      "tier": "core",
+      "status": "accepted"
+    },
+    {
+      "key": "a09b61a5-3169-539d-bb14-4ce6fe559594",
+      "notation": "VO.1",
+      "name": "Crossing Scheduling",
+      "level": 2,
+      "parent": "abde7fd1-0c6d-58a3-b4d8-c2fb145da7cb",
+      "definition": "Plan and publish the timetable of crossings for each route.",
+      "outcome": "A published timetable for every route.",
+      "tier": "core",
+      "status": "accepted"
+    },
+    {
+      "key": "abde7fd1-0c6d-58a3-b4d8-c2fb145da7cb",
+      "notation": "VO",
+      "name": "Vessel Operations",
+      "level": 1,
+      "parent": null,
+      "definition": "Run ferry crossings safely and to timetable.",
+      "outcome": "Crossings depart and arrive as published.",
+      "tier": "core",
+      "status": "accepted"
+    },
+    {
+      "key": "b92f5daf-8738-51a4-acb9-d19a1fe42569",
+      "notation": "HM.1",
+      "name": "Berth Upkeep",
+      "level": 2,
+      "parent": "5b7e9466-c2bb-5124-bba7-670de95a2b21",
+      "definition": "Inspect and repair berths, fenders, and mooring points.",
+      "outcome": "Every berth passes its inspection.",
+      "tier": "enabling",
+      "status": "proposed"
+    },
+    {
+      "key": "dad01100-c2d0-5d5b-bdf4-0d5f3dbb4079",
+      "notation": "PS.2",
+      "name": "Boarding Control",
+      "level": 2,
+      "parent": "8d0fcc26-f377-5435-b372-59bc98cbc609",
+      "definition": "Count and admit passengers at the gangway.",
+      "outcome": "No vessel sails over its passenger limit.",
+      "tier": "enabling",
+      "status": "retiring"
+    },
+    {
+      "key": "fda9217c-d684-51ba-a667-b7f4a6281fc0",
+      "notation": "VO.2",
+      "name": "Vessel Crewing",
+      "level": 2,
+      "parent": "abde7fd1-0c6d-58a3-b4d8-c2fb145da7cb",
+      "definition": "Assign qualified crew to every crossing.",
+      "outcome": "Every crossing sails with a full, rested crew.",
+      "tier": "core",
+      "status": "accepted"
+    }
+  ]
+}

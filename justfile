@@ -47,3 +47,11 @@ msrv:
 # Fail if the repository holds content from a real vault (see scripts/scan-adopter-content.sh)
 scan:
     bash scripts/scan-adopter-content.sh
+
+# Fetch the ArchiMate exchange schema the tests validate against (not kept in the repository)
+fetch-xsd:
+    bash scripts/fetch-archimate-xsd.sh
+
+# Fail if adding the output NAME touched a file outside the four places
+check-output NAME BASE="HEAD":
+    bash scripts/check-output-addition.sh {{NAME}} {{BASE}}

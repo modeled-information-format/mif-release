@@ -157,8 +157,6 @@ fn the_fixture_profile_and_registry_validate() {
         &yaml(&vault.join("consumers.yaml")),
     )
     .unwrap();
-    let later = repo().join("fixtures/history/12-contract-attribute-removed/release-profile.yaml");
-    validate("profile.schema.json", &yaml(&later)).unwrap();
 }
 
 #[test]
@@ -306,7 +304,11 @@ fn the_fixture_history_covers_every_change_kind() {
         let dir = repo()
             .join("fixtures/history")
             .join(step["step"].as_str().unwrap());
-        assert!(dir.is_dir(), "{} has no directory", step["step"]);
+        assert!(
+            dir.is_dir() || step.get("edits").is_some(),
+            "{} has neither a directory nor edits",
+            step["step"]
+        );
         if step["expect"].get("refused").is_some() {
             refused = true;
             continue;
@@ -319,8 +321,8 @@ fn the_fixture_history_covers_every_change_kind() {
     let profile = schema("profile.schema.json").unwrap();
     for kind in profile["$defs"]["changeKind"]["enum"].as_array().unwrap() {
         let kind = kind.as_str().unwrap();
-        // A rename of a contract attribute and a plain attribute change are
-        // exercised by unit tests of the classifier, not by the history.
+        // A rename of a contract attribute, a plain attribute change, and a
+        // redefinition are exercised by tests/classify.rs, not by the history.
         if matches!(
             kind,
             "contract-attribute-renamed" | "attribute-changed" | "redefined"

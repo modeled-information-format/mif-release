@@ -1,0 +1,66 @@
+{
+  "release": "0.1.0",
+  "table": "constraint",
+  "columns": [
+    "key",
+    "notation",
+    "name",
+    "constraint_type",
+    "hardness",
+    "status",
+    "authority",
+    "exception_path"
+  ],
+  "rows": [
+    {
+      "key": "53b8ae17-8c3b-5e32-ab4f-04fe9fd3652e",
+      "notation": "C-003",
+      "name": "Fare display at the point of sale",
+      "constraint_type": "regulatory",
+      "hardness": "hard",
+      "status": "proposed",
+      "authority": "Invented Passenger Fares Order, article 2",
+      "exception_path": "None."
+    },
+    {
+      "key": "64a5548b-7f07-50bc-9878-81a825b97b9e",
+      "notation": "C-001",
+      "name": "Crew rest between duties",
+      "constraint_type": "regulatory",
+      "hardness": "hard",
+      "status": "accepted",
+      "authority": "Invented Harbour Safety Order, article 4",
+      "exception_path": "None; the order allows no exception."
+    },
+    {
+      "key": "70bb9b0e-095f-53b8-befc-6769dfe7bcf9",
+      "notation": "C-002",
+      "name": "Timetable publication lead time",
+      "constraint_type": "contractual",
+      "hardness": "firm",
+      "status": "accepted",
+      "authority": "Invented route concession, clause 9",
+      "exception_path": "Written consent of the harbour board."
+    },
+    {
+      "key": "9e7fe7ce-90ac-5cec-a8be-8ee5c6b375f8",
+      "notation": "C-005",
+      "name": "Fog signal interval",
+      "constraint_type": "technical-platform",
+      "hardness": "firm",
+      "status": "retired",
+      "authority": "Invented harbour bylaw 31",
+      "exception_path": "Harbour master's direction."
+    },
+    {
+      "key": "f3c1aa16-8c1c-510d-8f71-89f00d29e65b",
+      "notation": "C-004",
+      "name": "Paper passenger manifest retention",
+      "constraint_type": "organizational",
+      "hardness": "soft",
+      "status": "retired",
+      "authority": "Company standing instruction 12",
+      "exception_path": "Approval of the operations manager."
+    }
+  ]
+}

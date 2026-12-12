@@ -1,0 +1,74 @@
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+
+<https://example.org/brindlemoor/capabilities/capabilities> a skos:ConceptScheme ;
+    dct:title "capabilities" ;
+    owl:versionInfo "0.1.0" ;
+    skos:hasTopConcept <https://example.org/brindlemoor/capabilities/5b7e9466-c2bb-5124-bba7-670de95a2b21> ;
+    skos:hasTopConcept <https://example.org/brindlemoor/capabilities/8d0fcc26-f377-5435-b372-59bc98cbc609> ;
+    skos:hasTopConcept <https://example.org/brindlemoor/capabilities/abde7fd1-0c6d-58a3-b4d8-c2fb145da7cb> .
+
+<https://example.org/brindlemoor/capabilities/12132760-98b9-5625-a402-9727301f6e95> a skos:Concept ;
+    skos:prefLabel "Ticket Sales" ;
+    skos:notation "PS.1" ;
+    skos:definition "Sell tickets for crossings at the quay and in advance." ;
+    skos:inScheme <https://example.org/brindlemoor/capabilities/capabilities> ;
+    skos:broader <https://example.org/brindlemoor/capabilities/8d0fcc26-f377-5435-b372-59bc98cbc609> .
+
+<https://example.org/brindlemoor/capabilities/2fb1765f-ff29-5858-873c-0e50e30c1bab> a skos:Concept ;
+    skos:prefLabel "Tide Signalling" ;
+    skos:notation "HM.2" ;
+    skos:definition "Show the state of the tide to approaching vessels." ;
+    skos:inScheme <https://example.org/brindlemoor/capabilities/capabilities> ;
+    skos:broader <https://example.org/brindlemoor/capabilities/5b7e9466-c2bb-5124-bba7-670de95a2b21> .
+
+<https://example.org/brindlemoor/capabilities/5b7e9466-c2bb-5124-bba7-670de95a2b21> a skos:Concept ;
+    skos:prefLabel "Harbour Maintenance" ;
+    skos:notation "HM" ;
+    skos:definition "Keep berths, signals, and quay equipment fit for use." ;
+    skos:inScheme <https://example.org/brindlemoor/capabilities/capabilities> ;
+    skos:topConceptOf <https://example.org/brindlemoor/capabilities/capabilities> .
+
+<https://example.org/brindlemoor/capabilities/8d0fcc26-f377-5435-b372-59bc98cbc609> a skos:Concept ;
+    skos:prefLabel "Passenger Services" ;
+    skos:notation "PS" ;
+    skos:definition "Sell passage and look after passengers from booking to landing." ;
+    skos:inScheme <https://example.org/brindlemoor/capabilities/capabilities> ;
+    skos:topConceptOf <https://example.org/brindlemoor/capabilities/capabilities> .
+
+<https://example.org/brindlemoor/capabilities/a09b61a5-3169-539d-bb14-4ce6fe559594> a skos:Concept ;
+    skos:prefLabel "Crossing Scheduling" ;
+    skos:notation "VO.1" ;
+    skos:definition "Plan and publish the timetable of crossings for each route." ;
+    skos:inScheme <https://example.org/brindlemoor/capabilities/capabilities> ;
+    skos:broader <https://example.org/brindlemoor/capabilities/abde7fd1-0c6d-58a3-b4d8-c2fb145da7cb> .
+
+<https://example.org/brindlemoor/capabilities/abde7fd1-0c6d-58a3-b4d8-c2fb145da7cb> a skos:Concept ;
+    skos:prefLabel "Vessel Operations" ;
+    skos:notation "VO" ;
+    skos:definition "Run ferry crossings safely and to timetable." ;
+    skos:inScheme <https://example.org/brindlemoor/capabilities/capabilities> ;
+    skos:topConceptOf <https://example.org/brindlemoor/capabilities/capabilities> .
+
+<https://example.org/brindlemoor/capabilities/b92f5daf-8738-51a4-acb9-d19a1fe42569> a skos:Concept ;
+    skos:prefLabel "Berth Upkeep" ;
+    skos:notation "HM.1" ;
+    skos:definition "Inspect and repair berths, fenders, and mooring points." ;
+    skos:inScheme <https://example.org/brindlemoor/capabilities/capabilities> ;
+    skos:broader <https://example.org/brindlemoor/capabilities/5b7e9466-c2bb-5124-bba7-670de95a2b21> .
+
+<https://example.org/brindlemoor/capabilities/dad01100-c2d0-5d5b-bdf4-0d5f3dbb4079> a skos:Concept ;
+    skos:prefLabel "Boarding Control" ;
+    skos:notation "PS.2" ;
+    skos:hiddenLabel "VO.3" ;
+    skos:definition "Count and admit passengers at the gangway." ;
+    skos:inScheme <https://example.org/brindlemoor/capabilities/capabilities> ;
+    skos:broader <https://example.org/brindlemoor/capabilities/8d0fcc26-f377-5435-b372-59bc98cbc609> .
+
+<https://example.org/brindlemoor/capabilities/fda9217c-d684-51ba-a667-b7f4a6281fc0> a skos:Concept ;
+    skos:prefLabel "Vessel Crewing" ;
+    skos:notation "VO.2" ;
+    skos:definition "Assign qualified crew to every crossing." ;
+    skos:inScheme <https://example.org/brindlemoor/capabilities/capabilities> ;
+    skos:broader <https://example.org/brindlemoor/capabilities/abde7fd1-0c6d-58a3-b4d8-c2fb145da7cb> .

@@ -74,7 +74,28 @@ jobs:
         uses: dtolnay/rust-toolchain@fa04a1451ff1842e2626ccb99004d0195b455a88
         with:
           toolchain: stable
+      # The checks that need an outside tool run on Linux, where each tool is
+      # installed at a fixed version. On other systems those tests pass
+      # without the tool; every other test still runs.
+      - name: Install the tools the output checks use
+        if: runner.os == 'Linux'
+        env:
+          OPA_VERSION: v1.23.0
+          OPA_SHA256: 5a3fe2aee94c370a5cdf59acca2101e2a48ae17d2cf911d45f0af6cdd3fe4e6a
+          PYSHACL_VERSION: 0.40.2
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends libxml2-utils
+          curl -fsSL -o "$RUNNER_TEMP/opa" \
+            "https://github.com/open-policy-agent/opa/releases/download/${OPA_VERSION}/opa_linux_amd64_static"
+          echo "${OPA_SHA256}  $RUNNER_TEMP/opa" | sha256sum --check
+          sudo install -m 0755 "$RUNNER_TEMP/opa" /usr/local/bin/opa
+          pipx install "pyshacl==${PYSHACL_VERSION}"
+          bash scripts/fetch-archimate-xsd.sh
       - name: Run tests
+        env:
+          MIF_RELEASE_ALLOW_MISSING_TOOLS: ${{ runner.os == 'Linux' && '0' || '1' }}
         run: cargo test --workspace --all-features
 
   msrv:

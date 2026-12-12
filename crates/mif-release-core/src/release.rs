@@ -1,0 +1,652 @@
+//! A release directory: writing one, reading one, and verifying one.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
+
+use semver::Version;
+use serde_json::{Map, Value, json};
+
+use crate::changes::{ChangeList, classify, markdown};
+use crate::index::Index;
+use crate::model::{Identity, Model, SourceIdentity};
+use crate::output::{Outputs, name_of, version_of};
+use crate::source::{Checked, Source, read};
+use crate::text::{json_bytes, sha256};
+use crate::{CoreError, Finding};
+
+/// Where the previous release comes from.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Previous {
+    /// There is none: this is the first release.
+    Initial,
+    /// A directory that holds it.
+    Directory(PathBuf),
+    /// It is rebuilt from the newest release tag. With no release tag, this
+    /// is the first release.
+    NewestTag,
+}
+
+/// What `build` is asked to do.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BuildRequest {
+    /// The vault.
+    pub source: Source,
+    /// The version of the release to build.
+    pub version: String,
+    /// The directory to write. It must not exist or must be empty.
+    pub out: PathBuf,
+    /// Where the previous release comes from.
+    pub previous: Previous,
+    /// The commit the release is built from. `None` reads it from git.
+    pub identity: Option<SourceIdentity>,
+}
+
+/// One file of a release, before it is written.
+struct Pending {
+    path: String,
+    media_type: String,
+    output: Option<String>,
+    bytes: Vec<u8>,
+}
+
+/// A release, read into memory.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Release {
+    /// The manifest.
+    pub manifest: Value,
+    /// Every other file, by its path relative to the release root.
+    pub files: BTreeMap<String, Vec<u8>>,
+}
+
+impl Release {
+    /// Reads the release at `dir`.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`CoreError::Io`] if the directory or its manifest cannot be
+    /// read, and [`CoreError::Input`] if the manifest is not JSON.
+    pub fn open(dir: &Path) -> Result<Self, CoreError> {
+        let manifest_path = dir.join("manifest.json");
+        let text = std::fs::read_to_string(&manifest_path)
+            .map_err(|error| CoreError::io(&manifest_path, &error))?;
+        let manifest = serde_json::from_str(&text)
+            .map_err(|error| CoreError::input(&manifest_path, &error))?;
+        let mut files = BTreeMap::new();
+        collect(dir, dir, &mut files)?;
+        files.remove("manifest.json");
+        Ok(Self { manifest, files })
+    }
+
+    /// The release version the manifest states.
+    pub fn version(&self) -> &str {
+        self.manifest
+            .pointer("/release/version")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+    }
+
+    /// The bytes of one file.
+    pub fn file(&self, path: &str) -> Option<&[u8]> {
+        self.files.get(path).map(Vec::as_slice)
+    }
+
+    /// One file, parsed as JSON.
+    ///
+    /// # Errors
+    ///
+    /// Returns a finding if the file is missing or is not JSON.
+    pub fn json(&self, path: &str) -> Result<Value, Box<Finding>> {
+        let bytes = self
+            .file(path)
+            .ok_or_else(|| Finding::new("missing-file", format!("{path} is missing")).at(path))?;
+        serde_json::from_slice(bytes).map_err(|error| {
+            Box::new(
+                Finding::new("unreadable-file", format!("{path} is not JSON: {error}")).at(path),
+            )
+        })
+    }
+
+    /// The files of one output, each with its path relative to the output's
+    /// own directory.
+    pub fn files_of<'a>(&'a self, output: &str) -> impl Iterator<Item = (&'a str, &'a [u8])> {
+        let prefix = format!("{output}/");
+        self.files.iter().filter_map(move |(path, bytes)| {
+            Some((path.strip_prefix(prefix.as_str())?, bytes.as_slice()))
+        })
+    }
+
+    /// The release index, when the release holds a readable one.
+    pub fn index(&self) -> Option<Index> {
+        serde_json::from_slice(self.file("index.json")?).ok()
+    }
+}
+
+fn collect(root: &Path, dir: &Path, into: &mut BTreeMap<String, Vec<u8>>) -> Result<(), CoreError> {
+    let entries = std::fs::read_dir(dir).map_err(|error| CoreError::io(dir, &error))?;
+    for entry in entries {
+        let path = entry.map_err(|error| CoreError::io(dir, &error))?.path();
+        if path.is_dir() {
+            collect(root, &path, into)?;
+            continue;
+        }
+        let relative = path
+            .strip_prefix(root)
+            .unwrap_or(&path)
+            .components()
+            .map(|component| component.as_os_str().to_string_lossy().into_owned())
+            .collect::<Vec<_>>()
+            .join("/");
+        let bytes = std::fs::read(&path).map_err(|error| CoreError::io(&path, &error))?;
+        into.insert(relative, bytes);
+    }
+    Ok(())
+}
+
+/// Findings that stop a comparison. A registry that still names an attribute
+/// the profile has dropped is reported by `check`, and does not stop `diff`:
+/// `diff` is how the owner learns which consumers the drop affects.
+fn blocking(checked: &Checked) -> Option<CoreError> {
+    let findings: Vec<&Finding> = checked
+        .findings
+        .iter()
+        .filter(|finding| finding.slug() != "invalid-registry")
+        .collect();
+    findings.first().map(|first| CoreError::Findings {
+        command: "check",
+        count: findings.len(),
+        first: first.detail.clone(),
+    })
+}
+
+/// The index of the previous release.
+fn prior(
+    source: &Source,
+    previous: &Previous,
+    outputs: &Outputs,
+) -> Result<Option<Index>, CoreError> {
+    match previous {
+        Previous::Initial => Ok(None),
+        Previous::Directory(dir) => {
+            let release = Release::open(dir)?;
+            release.index().map(Some).ok_or_else(|| CoreError::Input {
+                path: dir.join("index.json").display().to_string(),
+                detail: "the previous release has no readable index".to_owned(),
+            })
+        },
+        Previous::NewestTag => {
+            let profile = crate::profile::Profile::load(&source.root.join(&source.profile))?;
+            let Some((tag, version)) =
+                crate::git::newest_tag(&source.root, &profile.release.tag_prefix)?
+            else {
+                return Ok(None);
+            };
+            let scratch = std::env::temp_dir().join(format!(
+                "mif-release-previous-{}-{}",
+                std::process::id(),
+                sha256(format!("{}{tag}", source.root.display()).as_bytes())
+                    .chars()
+                    .take(12)
+                    .collect::<String>()
+            ));
+            let result = crate::git::export(&source.root, &tag, &scratch).and_then(|root| {
+                let checked = read(
+                    &Source {
+                        root,
+                        profile: source.profile.clone(),
+                        consumers: source.consumers.clone(),
+                    },
+                    outputs,
+                )?;
+                blocking(&checked).map_or(Ok(()), Err)?;
+                Ok(Index::of(
+                    &checked.profile,
+                    &checked.records,
+                    &checked.relationships,
+                    &version.to_string(),
+                    outputs,
+                ))
+            });
+            // The scratch copy is removed whether or not the read worked.
+            let _ = std::fs::remove_dir_all(&scratch);
+            result.map(Some)
+        },
+    }
+}
+
+/// Compares the vault with the previous release.
+///
+/// # Errors
+///
+/// Returns an error if the vault or the previous release cannot be read, and
+/// [`CoreError::Findings`] if the vault does not pass `check`.
+pub fn compare(
+    source: &Source,
+    previous: &Previous,
+    outputs: &Outputs,
+    version: Option<&str>,
+) -> Result<(Checked, Index, ChangeList), CoreError> {
+    let checked = read(source, outputs)?;
+    blocking(&checked).map_or(Ok(()), Err)?;
+    let earlier = prior(source, previous, outputs)?;
+    let index = Index::of(
+        &checked.profile,
+        &checked.records,
+        &checked.relationships,
+        version.unwrap_or("0.0.0"),
+        outputs,
+    );
+    let list = classify(
+        earlier.as_ref(),
+        &index,
+        &checked.profile,
+        &checked.consumers,
+        version,
+    );
+    Ok((checked, index, list))
+}
+
+const fn refused(reason: &'static str, detail: String) -> CoreError {
+    CoreError::Refused { reason, detail }
+}
+
+/// Applies the version rules to the version a build was asked for.
+fn check_version(version: &Version, list: &ChangeList) -> Result<(), CoreError> {
+    if let Some(first) = list.refusals.first() {
+        return Err(refused(first.kind, first.summary.clone()));
+    }
+    let parse = |text: &Option<String>| text.as_deref().and_then(|text| Version::parse(text).ok());
+    if let Some(previous) = parse(&list.previous_version).filter(|previous| version <= previous) {
+        return Err(refused(
+            "version-too-low",
+            format!("{version} does not follow the previous release {previous}"),
+        ));
+    }
+    if let Some(minimum) = parse(&list.minimum_version).filter(|minimum| version < minimum) {
+        return Err(refused(
+            "version-too-low",
+            format!(
+                "{version} is lower than {minimum}, the lowest version these changes allow (level {})",
+                list.level
+            ),
+        ));
+    }
+    Ok(())
+}
+
+fn check_out(out: &Path) -> Result<(), CoreError> {
+    let occupied = match std::fs::read_dir(out) {
+        Ok(mut entries) => entries.next().is_some(),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => false,
+        Err(error) => return Err(CoreError::io(out, &error)),
+    };
+    if occupied {
+        return Err(refused(
+            "output-directory-not-empty",
+            format!("{} exists and is not empty", out.display()),
+        ));
+    }
+    Ok(())
+}
+
+/// Every file of the release except the manifest.
+fn pending(
+    model: &Model,
+    outputs: &Outputs,
+    index: &Index,
+    list: &ChangeList,
+) -> Result<Vec<Pending>, CoreError> {
+    let own = |path: &str, media_type: &str, bytes: Vec<u8>| Pending {
+        path: path.to_owned(),
+        media_type: media_type.to_owned(),
+        output: None,
+        bytes,
+    };
+    let mut files = vec![
+        own(
+            "changes.json",
+            "application/json",
+            json_bytes(&serde_json::to_value(list).unwrap_or(Value::Null)),
+        ),
+        own("CHANGES.md", "text/markdown", markdown(list).into_bytes()),
+        own(
+            "index.json",
+            "application/json",
+            json_bytes(&serde_json::to_value(index).unwrap_or(Value::Null)),
+        ),
+    ];
+    let mut paths = BTreeSet::new();
+    for (name, mapping) in &model.profile.outputs {
+        let output = outputs.get(name).ok_or_else(|| CoreError::Output {
+            output: name.clone(),
+            key: None,
+            attribute: None,
+            detail: "this build does not register the output".to_owned(),
+        })?;
+        for file in output.emit(model, mapping)? {
+            let safe = !file.path.is_empty()
+                && !file.path.starts_with('/')
+                && !file.path.contains('\\')
+                && file
+                    .path
+                    .split('/')
+                    .all(|part| !part.is_empty() && part != "." && part != "..");
+            let path = format!("{name}/{}", file.path);
+            if !safe || !paths.insert(path.clone()) {
+                return Err(CoreError::Output {
+                    output: name.clone(),
+                    key: None,
+                    attribute: None,
+                    detail: format!(
+                        "it wrote '{}', which is outside its directory or written twice",
+                        file.path
+                    ),
+                });
+            }
+            files.push(Pending {
+                path,
+                media_type: file.media_type,
+                output: Some(name.clone()),
+                bytes: file.bytes,
+            });
+        }
+    }
+    files.sort_by(|a, b| a.path.cmp(&b.path));
+    Ok(files)
+}
+
+fn manifest(model: &Model, outputs: &Outputs, files: &[Pending]) -> Value {
+    let mut release = Map::new();
+    release.insert("version".to_owned(), json!(model.identity.version));
+    release.insert(
+        "previousVersion".to_owned(),
+        json!(model.identity.previous_version),
+    );
+    release.insert("date".to_owned(), json!(model.identity.date));
+    release.insert(
+        "sourceCommit".to_owned(),
+        json!(model.identity.source_commit),
+    );
+    if let Some(repository) = &model.identity.source_repository {
+        release.insert("sourceRepository".to_owned(), json!(repository));
+    }
+    let mut listed: Vec<Value> = model
+        .profile
+        .outputs
+        .keys()
+        .filter_map(|name| outputs.get(name))
+        .map(|output| json!({ "name": name_of(output), "version": version_of(output) }))
+        .collect();
+    listed.sort_by_key(|output| output["name"].as_str().map(str::to_owned));
+    let files: Vec<Value> = files
+        .iter()
+        .map(|file| {
+            let mut entry = Map::new();
+            entry.insert("path".to_owned(), json!(file.path));
+            entry.insert("size".to_owned(), json!(file.bytes.len()));
+            entry.insert("sha256".to_owned(), json!(sha256(&file.bytes)));
+            entry.insert("mediaType".to_owned(), json!(file.media_type));
+            if let Some(output) = &file.output {
+                entry.insert("output".to_owned(), json!(output));
+            }
+            Value::Object(entry)
+        })
+        .collect();
+    json!({
+        "formatVersion": crate::interfaces::version_of("release-format").unwrap_or_default(),
+        "release": release,
+        "profile": {
+            "name": model.profile.name,
+            "version": model.profile.version,
+            "interfaceVersion": model.profile.interface_version,
+        },
+        "ontology": { "id": model.ontology.id, "version": model.ontology.version },
+        "tool": { "name": "mif-release", "version": env!("CARGO_PKG_VERSION") },
+        "counts": {
+            "records": model.record_counts(),
+            "relationships": model.relationship_counts(),
+        },
+        "outputs": listed,
+        "files": files,
+    })
+}
+
+/// Builds a release directory.
+///
+/// # Errors
+///
+/// Returns [`CoreError::Findings`] if the vault does not pass `check`,
+/// [`CoreError::Refused`] if the version rules or the output directory
+/// forbid the build, and an input or output error otherwise.
+pub fn build(request: &BuildRequest, outputs: &Outputs) -> Result<Value, CoreError> {
+    let version = Version::parse(&request.version)
+        .ok()
+        .filter(|version| version.pre.is_empty() && version.build.is_empty())
+        .ok_or_else(|| CoreError::Input {
+            path: "--version".to_owned(),
+            detail: format!(
+                "'{}' is not three numbers separated by full stops",
+                request.version
+            ),
+        })?;
+    let (checked, index, list) = compare(
+        &request.source,
+        &request.previous,
+        outputs,
+        Some(&request.version),
+    )?;
+    check_version(&version, &list)?;
+    check_out(&request.out)?;
+    let source = match &request.identity {
+        Some(identity) => identity.clone(),
+        None => crate::git::identity(&request.source.root)?,
+    };
+    let model = checked.into_model(Identity {
+        version: request.version.clone(),
+        previous_version: list.previous_version.clone(),
+        date: source.date,
+        source_commit: source.commit,
+        source_repository: source.repository,
+    })?;
+    let files = pending(&model, outputs, &index, &list)?;
+    let manifest_bytes = json_bytes(&manifest(&model, outputs, &files));
+    crate::schema::validate(
+        "manifest.schema.json",
+        &serde_json::from_slice(&manifest_bytes).unwrap_or(Value::Null),
+    )?;
+    for file in &files {
+        write(&request.out.join(&file.path), &file.bytes)?;
+    }
+    write(&request.out.join("manifest.json"), &manifest_bytes)?;
+    Ok(json!({
+        "version": request.version,
+        "directory": request.out.display().to_string(),
+        "manifestSha256": sha256(&manifest_bytes),
+        "files": files.len(),
+    }))
+}
+
+fn write(path: &Path, bytes: &[u8]) -> Result<(), CoreError> {
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent).map_err(|error| CoreError::io(parent, &error))?;
+    }
+    std::fs::write(path, bytes).map_err(|error| CoreError::io(path, &error))
+}
+
+fn check(name: &str, findings: &[Finding]) -> Value {
+    json!({ "name": name, "ok": findings.is_empty(), "findings": findings })
+}
+
+fn layout(release: &Release) -> Vec<Finding> {
+    let mut findings = Vec::new();
+    let invalid = |path: &str, schema: &str, value: &Value| {
+        crate::schema::validate(schema, value)
+            .err()
+            .map(|error| Finding::new("invalid-release-file", error.to_string()).at(path))
+    };
+    findings.extend(invalid(
+        "manifest.json",
+        "manifest.schema.json",
+        &release.manifest,
+    ));
+    for (path, schema) in [
+        ("changes.json", "changes.schema.json"),
+        ("index.json", "index.schema.json"),
+    ] {
+        match release.json(path) {
+            Ok(value) => {
+                findings.extend(invalid(path, schema, &value));
+                if value.get("version").and_then(Value::as_str) != Some(release.version()) {
+                    findings.push(
+                        Finding::new(
+                            "version-mismatch",
+                            format!(
+                                "{path} does not carry the release version {}",
+                                release.version()
+                            ),
+                        )
+                        .at(path),
+                    );
+                }
+            },
+            Err(finding) => findings.push(*finding),
+        }
+    }
+    let supported = crate::interfaces::version_of("release-format").unwrap_or_default();
+    let major = |version: &str| Version::parse(version).ok().map(|version| version.major);
+    let format = release
+        .manifest
+        .get("formatVersion")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    if major(format) != major(&supported) {
+        findings.push(
+            Finding::new(
+                "unsupported-format-version",
+                format!("the release follows format {format}; this build reads {supported}"),
+            )
+            .at("manifest.json"),
+        );
+    }
+    findings.extend(placement(release));
+    findings
+}
+
+/// Compares the files in the directory with the files the manifest lists:
+/// every file is listed, every listed file is there, and each sits in the
+/// directory of an output the manifest lists.
+fn placement(release: &Release) -> Vec<Finding> {
+    let mut findings = Vec::new();
+    let listed: BTreeMap<&str, &Value> = release
+        .manifest
+        .get("files")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|file| Some((file.get("path")?.as_str()?, file)))
+        .collect();
+    let outputs: BTreeSet<&str> = release
+        .manifest
+        .get("outputs")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|output| output.get("name")?.as_str())
+        .collect();
+    for path in release
+        .files
+        .keys()
+        .filter(|path| !listed.contains_key(path.as_str()))
+    {
+        findings.push(
+            Finding::new(
+                "unlisted-file",
+                format!("{path} is not listed in the manifest"),
+            )
+            .at(path),
+        );
+    }
+    for (path, file) in &listed {
+        if !release.files.contains_key(*path) {
+            findings.push(
+                Finding::new(
+                    "missing-file",
+                    format!("{path} is listed in the manifest and is missing"),
+                )
+                .at(*path),
+            );
+        }
+        let owner = file.get("output").and_then(Value::as_str);
+        let directory = path.split_once('/').map(|(directory, _)| directory);
+        if owner != directory || owner.is_some_and(|owner| !outputs.contains(owner)) {
+            findings.push(
+                Finding::new(
+                    "misplaced-file",
+                    format!("{path} is not in the directory of an output the manifest lists"),
+                )
+                .at(*path),
+            );
+        }
+    }
+    findings
+}
+
+fn checksums(release: &Release) -> Vec<Finding> {
+    let mut findings = Vec::new();
+    let files = release.manifest.get("files").and_then(Value::as_array);
+    for file in files.into_iter().flatten() {
+        let Some(path) = file.get("path").and_then(Value::as_str) else {
+            continue;
+        };
+        let Some(bytes) = release.file(path) else {
+            continue;
+        };
+        let size = file.get("size").and_then(Value::as_u64);
+        let sum = file.get("sha256").and_then(Value::as_str);
+        if size != u64::try_from(bytes.len()).ok() || sum != Some(sha256(bytes).as_str()) {
+            findings.push(
+                Finding::new(
+                    "checksum-mismatch",
+                    format!("{path} does not match the size and checksum in the manifest"),
+                )
+                .at(path),
+            );
+        }
+    }
+    findings
+}
+
+/// Verifies the release at `dir`, reading nothing else.
+///
+/// # Errors
+///
+/// Returns an error only if the directory or its manifest cannot be read.
+/// Everything else that is wrong is a finding in the returned document.
+pub fn verify(dir: &Path, outputs: &Outputs) -> Result<Value, CoreError> {
+    let release = Release::open(dir)?;
+    let manifest_path = dir.join("manifest.json");
+    let manifest_bytes =
+        std::fs::read(&manifest_path).map_err(|error| CoreError::io(&manifest_path, &error))?;
+    let mut checks = vec![
+        check("layout", &layout(&release)),
+        check("checksums", &checksums(&release)),
+    ];
+    let listed = release.manifest.get("outputs").and_then(Value::as_array);
+    for output in listed.into_iter().flatten() {
+        let name = output
+            .get("name")
+            .and_then(Value::as_str)
+            .unwrap_or_default();
+        // An output this build does not know is left alone, as the release
+        // format tells every reader to do.
+        if let Some(output) = outputs.get(name) {
+            checks.push(check(name, &output.verify(&release)));
+        }
+    }
+    let ok = checks.iter().all(|check| check["ok"] == true);
+    Ok(json!({
+        "ok": ok,
+        "version": release.version(),
+        "manifestSha256": sha256(&manifest_bytes),
+        "checks": checks,
+    }))
+}

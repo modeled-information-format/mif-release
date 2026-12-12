@@ -29,7 +29,9 @@ consumers:
     description: A retrieval assistant that answers crew questions from the model.
     owner: Knowledge services lead
     loader: kb
-    reads: [knowledge]
+    # It will read the knowledge output once that output exists; until then it
+    # is registered against the graph.
+    reads: [graph]
     statuses: [accepted, retiring]
     dependsOn:
       attributes:

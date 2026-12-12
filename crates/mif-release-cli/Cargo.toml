@@ -20,8 +20,8 @@ workspace = true
 
 [dependencies]
 mif-release-core.workspace = true
+mif-release-emit.workspace = true
+mif-release-loader.workspace = true
 mif-problem.workspace = true
-
-[dev-dependencies]
+clap.workspace = true
 serde_json.workspace = true
-

@@ -1,5 +1,7 @@
 # The fixture history. Each step is a directory of files laid over the state
 # the step before it left, starting from fixtures/vault, which is release 0.1.0.
+# A step may instead, or as well, list edits: text replaced in a file, so that
+# a step that changes the profile does not hold a second copy of it.
 # The classification tests replay the steps in order, tag each one, and compare
 # what diff reports with what is expected here. Each change kind appears at
 # least once. Below version 1.0 a major change raises the minor number, and the
@@ -40,7 +42,7 @@ steps:
         - kind: renamed
           consumers: [crew-assistant, harbour-handbook]
   - step: 04-moved
-    summary: "Tide Signalling moves from Harbour Maintenance to Vessel Operations. The permanent key stays; the notation changes and the old one is kept."
+    summary: "Tide Signalling moves from Harbour Maintenance to Vessel Operations. The permanent key stays; the notation changes and the old one is kept. The retired constraint that names it in its scope is edited to use the new notation, which is a correction: the binding itself, held by permanent key, does not change."
     version: 0.4.0
     expect:
       level: minor
@@ -48,6 +50,8 @@ steps:
       minimumVersion: 0.4.0
       changes:
         - kind: moved
+          consumers: []
+        - kind: correction
           consumers: []
   - step: 05-status-changed
     summary: "Harbour Maintenance goes from proposed to active."
@@ -127,11 +131,19 @@ steps:
           consumers: [crew-assistant, harbour-handbook, policy-checks]
   - step: 12-contract-attribute-removed
     summary: "The profile drops tier from the capability contract. A registered consumer depends on it."
+    edits:
+      - file: release-profile.yaml
+        replace:
+          - ["      - tier\n", ""]
+          - ["outcome, tier, status]", "outcome, status]"]
     version: 0.12.0
     expect:
       level: major
       breaking: true
       minimumVersion: 0.12.0
+      # The registry still names tier, so check fails and the build is
+      # stopped until the registry is brought up to date; diff still reports.
+      checkFails: true
       changes:
         - kind: contract-attribute-removed
           consumers: [harbour-handbook]

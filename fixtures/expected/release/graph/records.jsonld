@@ -1,0 +1,506 @@
+{
+  "@context": "https://mif-spec.dev/schema/context.jsonld",
+  "release": "0.1.0",
+  "@graph": [
+    {
+      "@context": "https://mif-spec.dev/schema/context.jsonld",
+      "@type": "Concept",
+      "@id": "urn:mif:12132760-98b9-5625-a402-9727301f6e95",
+      "conceptType": "semantic",
+      "created": "2026-03-02T09:00:00Z",
+      "modified": "2026-03-16T09:00:00Z",
+      "namespace": "_semantic/business-architecture/capabilities",
+      "title": "Ticket Sales",
+      "tags": [
+        "capability"
+      ],
+      "ontology": {
+        "id": "enterprise-architecture",
+        "version": "0.4.0"
+      },
+      "entity": {
+        "name": "Ticket Sales",
+        "entity_type": "business-capability",
+        "entity_id": "PS.1",
+        "level": 2,
+        "parent_id": "PS",
+        "definition": "Sell tickets for crossings at the quay and in advance.",
+        "outcome": "Each passenger holds a valid ticket before boarding.",
+        "tier": "core",
+        "status": "active",
+        "includes": [
+          "Quay ticket office",
+          "Advance booking"
+        ]
+      },
+      "timestamp": "2026-03-16T09:00:00Z",
+      "content": "# Ticket Sales\n\nSell tickets for crossings at the quay and in advance.\n\nOutcome: Each passenger holds a valid ticket before boarding."
+    },
+    {
+      "@context": "https://mif-spec.dev/schema/context.jsonld",
+      "@type": "Concept",
+      "@id": "urn:mif:2fb1765f-ff29-5858-873c-0e50e30c1bab",
+      "conceptType": "semantic",
+      "created": "2026-03-02T09:00:00Z",
+      "modified": "2026-03-16T09:00:00Z",
+      "namespace": "_semantic/business-architecture/capabilities",
+      "title": "Tide Signalling",
+      "tags": [
+        "capability"
+      ],
+      "ontology": {
+        "id": "enterprise-architecture",
+        "version": "0.4.0"
+      },
+      "entity": {
+        "name": "Tide Signalling",
+        "entity_type": "business-capability",
+        "entity_id": "HM.2",
+        "level": 2,
+        "parent_id": "HM",
+        "definition": "Show the state of the tide to approaching vessels.",
+        "outcome": "Masters know the depth at the harbour mouth before they enter.",
+        "tier": "enabling",
+        "status": "proposed",
+        "includes": [
+          "Tide boards",
+          "Signal lamps"
+        ]
+      },
+      "timestamp": "2026-03-16T09:00:00Z",
+      "content": "# Tide Signalling\n\nShow the state of the tide to approaching vessels.\n\nOutcome: Masters know the depth at the harbour mouth before they enter."
+    },
+    {
+      "@context": "https://mif-spec.dev/schema/context.jsonld",
+      "@type": "Concept",
+      "@id": "urn:mif:53b8ae17-8c3b-5e32-ab4f-04fe9fd3652e",
+      "conceptType": "semantic",
+      "created": "2026-03-09T09:00:00Z",
+      "modified": "2026-03-16T09:00:00Z",
+      "namespace": "_semantic/constraints",
+      "title": "Fare display at the point of sale",
+      "tags": [
+        "constraint"
+      ],
+      "ontology": {
+        "id": "enterprise-architecture",
+        "version": "0.4.0"
+      },
+      "entity": {
+        "name": "Fare display at the point of sale",
+        "entity_type": "constraint",
+        "entity_id": "C-003",
+        "statements": [
+          "The ticket office shall show the full fare, including harbour dues, before payment is taken."
+        ],
+        "constraint_type": "regulatory",
+        "hardness": "hard",
+        "status": "proposed",
+        "scope": [
+          "PS.1"
+        ],
+        "authority": "Invented Passenger Fares Order, article 2",
+        "exception_path": "None.",
+        "verification": [
+          "ticket office inspection"
+        ]
+      },
+      "timestamp": "2026-03-16T09:00:00Z",
+      "content": "# Fare display at the point of sale\n\nThe ticket office shall show the full fare, including harbour dues, before payment is taken.\n\nAuthority: Invented Passenger Fares Order, article 2"
+    },
+    {
+      "@context": "https://mif-spec.dev/schema/context.jsonld",
+      "@type": "Concept",
+      "@id": "urn:mif:5b7e9466-c2bb-5124-bba7-670de95a2b21",
+      "conceptType": "semantic",
+      "created": "2026-03-02T09:00:00Z",
+      "modified": "2026-03-16T09:00:00Z",
+      "namespace": "_semantic/business-architecture/capabilities",
+      "title": "Harbour Maintenance",
+      "tags": [
+        "capability"
+      ],
+      "ontology": {
+        "id": "enterprise-architecture",
+        "version": "0.4.0"
+      },
+      "entity": {
+        "name": "Harbour Maintenance",
+        "entity_type": "business-capability",
+        "entity_id": "HM",
+        "level": 1,
+        "definition": "Keep berths, signals, and quay equipment fit for use.",
+        "outcome": "Berths and signals are available when a vessel needs them.",
+        "tier": "enabling",
+        "status": "proposed",
+        "includes": [
+          "Berth upkeep",
+          "Tide signalling"
+        ]
+      },
+      "timestamp": "2026-03-16T09:00:00Z",
+      "content": "# Harbour Maintenance\n\nKeep berths, signals, and quay equipment fit for use.\n\nOutcome: Berths and signals are available when a vessel needs them."
+    },
+    {
+      "@context": "https://mif-spec.dev/schema/context.jsonld",
+      "@type": "Concept",
+      "@id": "urn:mif:64a5548b-7f07-50bc-9878-81a825b97b9e",
+      "conceptType": "semantic",
+      "created": "2026-03-09T09:00:00Z",
+      "modified": "2026-03-16T09:00:00Z",
+      "namespace": "_semantic/constraints",
+      "title": "Crew rest between duties",
+      "tags": [
+        "constraint"
+      ],
+      "ontology": {
+        "id": "enterprise-architecture",
+        "version": "0.4.0"
+      },
+      "entity": {
+        "name": "Crew rest between duties",
+        "entity_type": "constraint",
+        "entity_id": "C-001",
+        "statements": [
+          "The roster shall give each crew member at least eleven hours of rest between duties."
+        ],
+        "constraint_type": "regulatory",
+        "hardness": "hard",
+        "status": "active",
+        "scope": [
+          "VO.2"
+        ],
+        "authority": "Invented Harbour Safety Order, article 4",
+        "exception_path": "None; the order allows no exception.",
+        "verification": [
+          "roster review"
+        ]
+      },
+      "timestamp": "2026-03-16T09:00:00Z",
+      "content": "# Crew rest between duties\n\nThe roster shall give each crew member at least eleven hours of rest between duties.\n\nAuthority: Invented Harbour Safety Order, article 4"
+    },
+    {
+      "@context": "https://mif-spec.dev/schema/context.jsonld",
+      "@type": "Concept",
+      "@id": "urn:mif:70bb9b0e-095f-53b8-befc-6769dfe7bcf9",
+      "conceptType": "semantic",
+      "created": "2026-03-09T09:00:00Z",
+      "modified": "2026-03-16T09:00:00Z",
+      "namespace": "_semantic/constraints",
+      "title": "Timetable publication lead time",
+      "tags": [
+        "constraint"
+      ],
+      "ontology": {
+        "id": "enterprise-architecture",
+        "version": "0.4.0"
+      },
+      "entity": {
+        "name": "Timetable publication lead time",
+        "entity_type": "constraint",
+        "entity_id": "C-002",
+        "statements": [
+          "When a timetable changes, the operator shall publish the change at least fourteen days before it takes effect."
+        ],
+        "constraint_type": "contractual",
+        "hardness": "firm",
+        "status": "active",
+        "scope": [
+          "VO.1",
+          "PS.1"
+        ],
+        "authority": "Invented route concession, clause 9",
+        "exception_path": "Written consent of the harbour board.",
+        "verification": [
+          "timetable release check"
+        ]
+      },
+      "timestamp": "2026-03-16T09:00:00Z",
+      "content": "# Timetable publication lead time\n\nWhen a timetable changes, the operator shall publish the change at least fourteen days before it takes effect.\n\nAuthority: Invented route concession, clause 9"
+    },
+    {
+      "@context": "https://mif-spec.dev/schema/context.jsonld",
+      "@type": "Concept",
+      "@id": "urn:mif:8d0fcc26-f377-5435-b372-59bc98cbc609",
+      "conceptType": "semantic",
+      "created": "2026-03-02T09:00:00Z",
+      "modified": "2026-03-16T09:00:00Z",
+      "namespace": "_semantic/business-architecture/capabilities",
+      "title": "Passenger Services",
+      "tags": [
+        "capability"
+      ],
+      "ontology": {
+        "id": "enterprise-architecture",
+        "version": "0.4.0"
+      },
+      "entity": {
+        "name": "Passenger Services",
+        "entity_type": "business-capability",
+        "entity_id": "PS",
+        "level": 1,
+        "definition": "Sell passage and look after passengers from booking to landing.",
+        "outcome": "Passengers travel with a valid fare and a safe boarding.",
+        "tier": "core",
+        "status": "active",
+        "includes": [
+          "Ticket sales",
+          "Boarding control"
+        ]
+      },
+      "timestamp": "2026-03-16T09:00:00Z",
+      "content": "# Passenger Services\n\nSell passage and look after passengers from booking to landing.\n\nOutcome: Passengers travel with a valid fare and a safe boarding."
+    },
+    {
+      "@context": "https://mif-spec.dev/schema/context.jsonld",
+      "@type": "Concept",
+      "@id": "urn:mif:9e7fe7ce-90ac-5cec-a8be-8ee5c6b375f8",
+      "conceptType": "semantic",
+      "created": "2026-03-09T09:00:00Z",
+      "modified": "2026-03-16T09:00:00Z",
+      "namespace": "_semantic/constraints",
+      "title": "Fog signal interval",
+      "tags": [
+        "constraint"
+      ],
+      "ontology": {
+        "id": "enterprise-architecture",
+        "version": "0.4.0"
+      },
+      "entity": {
+        "name": "Fog signal interval",
+        "entity_type": "constraint",
+        "entity_id": "C-005",
+        "statements": [
+          "While visibility is below two hundred metres, the harbour signal shall sound at intervals of no more than two minutes."
+        ],
+        "constraint_type": "technical-platform",
+        "hardness": "firm",
+        "status": "retired",
+        "scope": [
+          "HM.2"
+        ],
+        "authority": "Invented harbour bylaw 31",
+        "exception_path": "Harbour master's direction.",
+        "verification": [
+          "signal log review"
+        ]
+      },
+      "timestamp": "2026-03-16T09:00:00Z",
+      "content": "# Fog signal interval\n\nWhile visibility is below two hundred metres, the harbour signal shall sound at intervals of no more than two minutes.\n\nAuthority: Invented harbour bylaw 31"
+    },
+    {
+      "@context": "https://mif-spec.dev/schema/context.jsonld",
+      "@type": "Concept",
+      "@id": "urn:mif:a09b61a5-3169-539d-bb14-4ce6fe559594",
+      "conceptType": "semantic",
+      "created": "2026-03-02T09:00:00Z",
+      "modified": "2026-03-16T09:00:00Z",
+      "namespace": "_semantic/business-architecture/capabilities",
+      "title": "Crossing Scheduling",
+      "tags": [
+        "capability"
+      ],
+      "ontology": {
+        "id": "enterprise-architecture",
+        "version": "0.4.0"
+      },
+      "entity": {
+        "name": "Crossing Scheduling",
+        "entity_type": "business-capability",
+        "entity_id": "VO.1",
+        "level": 2,
+        "parent_id": "VO",
+        "definition": "Plan and publish the timetable of crossings for each route.",
+        "outcome": "A published timetable for every route.",
+        "tier": "core",
+        "status": "active",
+        "includes": [
+          "Seasonal timetables",
+          "Tide-dependent departures"
+        ]
+      },
+      "timestamp": "2026-03-16T09:00:00Z",
+      "content": "# Crossing Scheduling\n\nPlan and publish the timetable of crossings for each route.\n\nOutcome: A published timetable for every route."
+    },
+    {
+      "@context": "https://mif-spec.dev/schema/context.jsonld",
+      "@type": "Concept",
+      "@id": "urn:mif:abde7fd1-0c6d-58a3-b4d8-c2fb145da7cb",
+      "conceptType": "semantic",
+      "created": "2026-03-02T09:00:00Z",
+      "modified": "2026-03-16T09:00:00Z",
+      "namespace": "_semantic/business-architecture/capabilities",
+      "title": "Vessel Operations",
+      "tags": [
+        "capability"
+      ],
+      "ontology": {
+        "id": "enterprise-architecture",
+        "version": "0.4.0"
+      },
+      "entity": {
+        "name": "Vessel Operations",
+        "entity_type": "business-capability",
+        "entity_id": "VO",
+        "level": 1,
+        "definition": "Run ferry crossings safely and to timetable.",
+        "outcome": "Crossings depart and arrive as published.",
+        "tier": "core",
+        "status": "active",
+        "includes": [
+          "Crossing scheduling",
+          "Vessel crewing"
+        ]
+      },
+      "timestamp": "2026-03-16T09:00:00Z",
+      "content": "# Vessel Operations\n\nRun ferry crossings safely and to timetable.\n\nOutcome: Crossings depart and arrive as published."
+    },
+    {
+      "@context": "https://mif-spec.dev/schema/context.jsonld",
+      "@type": "Concept",
+      "@id": "urn:mif:b92f5daf-8738-51a4-acb9-d19a1fe42569",
+      "conceptType": "semantic",
+      "created": "2026-03-02T09:00:00Z",
+      "modified": "2026-03-16T09:00:00Z",
+      "namespace": "_semantic/business-architecture/capabilities",
+      "title": "Berth Upkeep",
+      "tags": [
+        "capability"
+      ],
+      "ontology": {
+        "id": "enterprise-architecture",
+        "version": "0.4.0"
+      },
+      "entity": {
+        "name": "Berth Upkeep",
+        "entity_type": "business-capability",
+        "entity_id": "HM.1",
+        "level": 2,
+        "parent_id": "HM",
+        "definition": "Inspect and repair berths, fenders, and mooring points.",
+        "outcome": "Every berth passes its inspection.",
+        "tier": "enabling",
+        "status": "proposed",
+        "includes": [
+          "Fender inspection",
+          "Mooring point repair"
+        ]
+      },
+      "timestamp": "2026-03-16T09:00:00Z",
+      "content": "# Berth Upkeep\n\nInspect and repair berths, fenders, and mooring points.\n\nOutcome: Every berth passes its inspection."
+    },
+    {
+      "@context": "https://mif-spec.dev/schema/context.jsonld",
+      "@type": "Concept",
+      "@id": "urn:mif:dad01100-c2d0-5d5b-bdf4-0d5f3dbb4079",
+      "conceptType": "semantic",
+      "created": "2026-03-02T09:00:00Z",
+      "modified": "2026-03-16T09:00:00Z",
+      "namespace": "_semantic/business-architecture/capabilities",
+      "title": "Boarding Control",
+      "tags": [
+        "capability"
+      ],
+      "ontology": {
+        "id": "enterprise-architecture",
+        "version": "0.4.0"
+      },
+      "entity": {
+        "name": "Boarding Control",
+        "entity_type": "business-capability",
+        "entity_id": "PS.2",
+        "level": 2,
+        "parent_id": "PS",
+        "definition": "Count and admit passengers at the gangway.",
+        "outcome": "No vessel sails over its passenger limit.",
+        "tier": "enabling",
+        "status": "retiring",
+        "includes": [
+          "Gangway count",
+          "Passenger limit checks"
+        ],
+        "former_ids": [
+          "VO.3"
+        ]
+      },
+      "timestamp": "2026-03-16T09:00:00Z",
+      "content": "# Boarding Control\n\nCount and admit passengers at the gangway.\n\nOutcome: No vessel sails over its passenger limit."
+    },
+    {
+      "@context": "https://mif-spec.dev/schema/context.jsonld",
+      "@type": "Concept",
+      "@id": "urn:mif:f3c1aa16-8c1c-510d-8f71-89f00d29e65b",
+      "conceptType": "semantic",
+      "created": "2026-03-09T09:00:00Z",
+      "modified": "2026-03-16T09:00:00Z",
+      "namespace": "_semantic/constraints",
+      "title": "Paper passenger manifest retention",
+      "tags": [
+        "constraint"
+      ],
+      "ontology": {
+        "id": "enterprise-architecture",
+        "version": "0.4.0"
+      },
+      "entity": {
+        "name": "Paper passenger manifest retention",
+        "entity_type": "constraint",
+        "entity_id": "C-004",
+        "statements": [
+          "The purser shall keep the paper passenger manifest for ninety days after each crossing."
+        ],
+        "constraint_type": "organizational",
+        "hardness": "soft",
+        "status": "superseded",
+        "scope": [
+          "PS.2"
+        ],
+        "authority": "Company standing instruction 12",
+        "exception_path": "Approval of the operations manager.",
+        "verification": [
+          "records audit"
+        ],
+        "successors": [
+          "C-002"
+        ]
+      },
+      "timestamp": "2026-03-16T09:00:00Z",
+      "content": "# Paper passenger manifest retention\n\nThe purser shall keep the paper passenger manifest for ninety days after each crossing.\n\nAuthority: Company standing instruction 12"
+    },
+    {
+      "@context": "https://mif-spec.dev/schema/context.jsonld",
+      "@type": "Concept",
+      "@id": "urn:mif:fda9217c-d684-51ba-a667-b7f4a6281fc0",
+      "conceptType": "semantic",
+      "created": "2026-03-02T09:00:00Z",
+      "modified": "2026-03-16T09:00:00Z",
+      "namespace": "_semantic/business-architecture/capabilities",
+      "title": "Vessel Crewing",
+      "tags": [
+        "capability"
+      ],
+      "ontology": {
+        "id": "enterprise-architecture",
+        "version": "0.4.0"
+      },
+      "entity": {
+        "name": "Vessel Crewing",
+        "entity_type": "business-capability",
+        "entity_id": "VO.2",
+        "level": 2,
+        "parent_id": "VO",
+        "definition": "Assign qualified crew to every crossing.",
+        "outcome": "Every crossing sails with a full, rested crew.",
+        "tier": "core",
+        "status": "active",
+        "includes": [
+          "Crew rosters",
+          "Qualification tracking"
+        ]
+      },
+      "timestamp": "2026-03-16T09:00:00Z",
+      "content": "# Vessel Crewing\n\nAssign qualified crew to every crossing.\n\nOutcome: Every crossing sails with a full, rested crew."
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+//! The `pretty` form of each command's document: the same content as the
+//! JSON, as text for a person.
+
+use std::fmt::Write as _;
+
+use serde_json::Value;
+
+fn text(value: &Value) -> String {
+    match value {
+        Value::String(text) => text.clone(),
+        Value::Null => "none".to_owned(),
+        other => other.to_string(),
+    }
+}
+
+fn findings(into: &mut String, findings: &Value) {
+    for finding in findings.as_array().into_iter().flatten() {
+        let place: Vec<String> = ["path", "key", "attribute"]
+            .iter()
+            .filter_map(|field| finding.get(*field).map(text))
+            .collect();
+        let _ = writeln!(
+            into,
+            "  - {}: {}{}",
+            text(&finding["title"]),
+            text(&finding["detail"]),
+            if place.is_empty() {
+                String::new()
+            } else {
+                format!(" [{}]", place.join(", "))
+            }
+        );
+    }
+}
+
+fn verdict(ok: &Value) -> &'static str {
+    if ok == true { "ok" } else { "FAILED" }
+}
+
+fn changes(into: &mut String, list: &Value) {
+    let _ = writeln!(
+        into,
+        "compared with {}: level {}{}; lowest next version {}",
+        text(&list["previousVersion"]),
+        text(&list["level"]),
+        if list["breaking"] == true {
+            ", breaking"
+        } else {
+            ""
+        },
+        text(&list["minimumVersion"])
+    );
+    for change in list["changes"].as_array().into_iter().flatten() {
+        let consumers: Vec<String> = change["consumers"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(text)
+            .collect();
+        let _ = writeln!(
+            into,
+            "  - {} ({}): {}{}",
+            text(&change["kind"]),
+            text(&change["level"]),
+            text(&change["summary"]),
+            if consumers.is_empty() {
+                String::new()
+            } else {
+                format!(" Affects: {}.", consumers.join(", "))
+            }
+        );
+    }
+    for refusal in list["refusals"].as_array().into_iter().flatten() {
+        let _ = writeln!(
+            into,
+            "  - REFUSED {}: {}",
+            text(&refusal["kind"]),
+            text(&refusal["summary"])
+        );
+    }
+}
+
+/// Renders a command's document as text.
+pub fn render(document: &Value) -> String {
+    let mut out = String::new();
+    match document["command"].as_str().unwrap_or_default() {
+        "check" => {
+            let _ = writeln!(
+                out,
+                "check {}: profile {}",
+                verdict(&document["ok"]),
+                text(&document["profile"])
+            );
+            for (entity_type, count) in document["records"].as_object().into_iter().flatten() {
+                let _ = writeln!(out, "  {count} {entity_type}");
+            }
+            findings(&mut out, &document["findings"]);
+        },
+        "diff" => changes(&mut out, &document["changes"]),
+        "build" => {
+            let _ = writeln!(
+                out,
+                "built {} in {}: {} files, manifest sha256 {}",
+                text(&document["version"]),
+                text(&document["directory"]),
+                text(&document["files"]),
+                text(&document["manifestSha256"])
+            );
+        },
+        "verify" => {
+            let _ = writeln!(
+                out,
+                "verify {}: release {}, manifest sha256 {}",
+                verdict(&document["ok"]),
+                text(&document["version"]),
+                text(&document["manifestSha256"])
+            );
+            for check in document["checks"].as_array().into_iter().flatten() {
+                let _ = writeln!(out, "  {}: {}", text(&check["name"]), verdict(&check["ok"]));
+                findings(&mut out, &check["findings"]);
+            }
+        },
+        "describe" => {
+            let _ = writeln!(
+                out,
+                "mif-release {}\ninterfaces:",
+                text(&document["tool"]["version"])
+            );
+            for interface in document["interfaces"].as_array().into_iter().flatten() {
+                let _ = writeln!(
+                    out,
+                    "  {} {}",
+                    text(&interface["name"]),
+                    text(&interface["version"])
+                );
+            }
+            out.push_str("outputs:\n");
+            for output in document["outputs"].as_array().into_iter().flatten() {
+                let _ = writeln!(
+                    out,
+                    "  {} {}: {}",
+                    text(&output["name"]),
+                    text(&output["version"]),
+                    text(&output["summary"])
+                );
+            }
+            out.push_str("loaders:\n");
+            for loader in document["loaders"].as_array().into_iter().flatten() {
+                let _ = writeln!(out, "  {}", text(&loader["loader"]["name"]));
+            }
+        },
+        _ => out.push_str(&serde_json::to_string_pretty(document).unwrap_or_default()),
+    }
+    out
+}

@@ -28,6 +28,10 @@ pub const SCHEMAS: &[(&str, &str)] = &[
         include_str!("../schemas/changes.schema.json"),
     ),
     (
+        "index.schema.json",
+        include_str!("../schemas/index.schema.json"),
+    ),
+    (
         "output-descriptor.schema.json",
         include_str!("../schemas/output-descriptor.schema.json"),
     ),

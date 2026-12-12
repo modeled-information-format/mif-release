@@ -1,0 +1,208 @@
+{
+  "formatVersion": "0.2.0",
+  "release": {
+    "version": "0.1.0",
+    "previousVersion": null,
+    "date": "2026-03-16T09:00:00Z",
+    "sourceCommit": "1111111111111111111111111111111111111111"
+  },
+  "profile": {
+    "name": "enterprise-architecture",
+    "version": "0.1.0",
+    "interfaceVersion": "0.1.0"
+  },
+  "ontology": {
+    "id": "enterprise-architecture",
+    "version": "0.4.0"
+  },
+  "tool": {
+    "name": "mif-release",
+    "version": "0.1.0"
+  },
+  "counts": {
+    "records": {
+      "business-capability": {
+        "total": 9,
+        "proposed": 3,
+        "accepted": 5,
+        "retiring": 1,
+        "retired": 0
+      },
+      "constraint": {
+        "total": 5,
+        "proposed": 1,
+        "accepted": 2,
+        "retiring": 0,
+        "retired": 2
+      }
+    },
+    "relationships": {
+      "constrains": 6
+    }
+  },
+  "outputs": [
+    {
+      "name": "archimate",
+      "version": "0.1.0"
+    },
+    {
+      "name": "graph",
+      "version": "0.1.0"
+    },
+    {
+      "name": "policy",
+      "version": "0.1.0"
+    },
+    {
+      "name": "schema",
+      "version": "0.1.0"
+    },
+    {
+      "name": "tables",
+      "version": "0.1.0"
+    },
+    {
+      "name": "vocab",
+      "version": "0.1.0"
+    }
+  ],
+  "files": [
+    {
+      "path": "CHANGES.md",
+      "size": 47,
+      "sha256": "0cd20dd02375476057dee4a7d67f9c14a2facc004e16ba0d671ef36ba9bacd02",
+      "mediaType": "text/markdown"
+    },
+    {
+      "path": "archimate/model.xml",
+      "size": 10519,
+      "sha256": "eff6065c558cf2926d37d1809d519c786d607467edb0b035d46c61a4eb665a37",
+      "mediaType": "application/xml",
+      "output": "archimate"
+    },
+    {
+      "path": "changes.json",
+      "size": 187,
+      "sha256": "92e7f7644559c20d6e1ac056de933dc50ffcd944e519d3d98d8d193bf576398e",
+      "mediaType": "application/json"
+    },
+    {
+      "path": "graph/records.jsonld",
+      "size": 17838,
+      "sha256": "3338f723562e6fc794bab992d43c0990753c484962af4cde743097f344c2c2cf",
+      "mediaType": "application/ld+json",
+      "output": "graph"
+    },
+    {
+      "path": "index.json",
+      "size": 13494,
+      "sha256": "d0f2e808e8090a4086232144d5b994f8b515f83cc9cbcacf2eb49ca4c32ddd0c",
+      "mediaType": "application/json"
+    },
+    {
+      "path": "policy/data.json",
+      "size": 6308,
+      "sha256": "2bf3525e83ce515cb7349110114c79c786ec9b95d28927dd3fbfcb979b504d06",
+      "mediaType": "application/json",
+      "output": "policy"
+    },
+    {
+      "path": "schema/changes.schema.json",
+      "size": 5943,
+      "sha256": "cd6e40871070479e7e02ea48a628f8d818e3b2ccdd7d1111c3d6710cae47555a",
+      "mediaType": "application/schema+json",
+      "output": "schema"
+    },
+    {
+      "path": "schema/index.schema.json",
+      "size": 5023,
+      "sha256": "677391227e90ad09704aa4fe70964f733193ca477bc586180ca1993d7cf92278",
+      "mediaType": "application/schema+json",
+      "output": "schema"
+    },
+    {
+      "path": "schema/manifest.schema.json",
+      "size": 6090,
+      "sha256": "bb3888745bde237cb83d253dfcae5a9b35dc655b883ebbec2e930e25d21a1769",
+      "mediaType": "application/schema+json",
+      "output": "schema"
+    },
+    {
+      "path": "schema/tables/business-capability.schema.json",
+      "size": 2718,
+      "sha256": "539e49ea97b50fd43d0a29f6dd45355ba951c64b8220820e04b7d1771b15448c",
+      "mediaType": "application/schema+json",
+      "output": "schema"
+    },
+    {
+      "path": "schema/tables/constraint.schema.json",
+      "size": 2768,
+      "sha256": "0a03a76f8d3366178b61019a398575579a7e64a01c83f73688a011566e7187d1",
+      "mediaType": "application/schema+json",
+      "output": "schema"
+    },
+    {
+      "path": "schema/tables/relationships.schema.json",
+      "size": 1189,
+      "sha256": "2231bf5c69c8a00292527a2d15afded1fcee893dfcaf7b960754a311e96a7697",
+      "mediaType": "application/schema+json",
+      "output": "schema"
+    },
+    {
+      "path": "tables/business-capability.csv",
+      "size": 1882,
+      "sha256": "ece9bbcbb111c505684fc4dd2747dce5c15f07be0944dd477af8a298f4db56a6",
+      "mediaType": "text/csv",
+      "output": "tables"
+    },
+    {
+      "path": "tables/business-capability.json",
+      "size": 3659,
+      "sha256": "953350492264f8471e8db81518e222950d086eaec2c528211e64a152f237364a",
+      "mediaType": "application/json",
+      "output": "tables"
+    },
+    {
+      "path": "tables/constraint.csv",
+      "size": 900,
+      "sha256": "8f50164f299d84117c78e4b194d5fc50caee28a35e64ae04f2dd4ec7646d3340",
+      "mediaType": "text/csv",
+      "output": "tables"
+    },
+    {
+      "path": "tables/constraint.json",
+      "size": 1950,
+      "sha256": "97b2d067ce6daef1dbacd9d3ea5d84390a07ebbc3e7609f9d25ba85743f7df41",
+      "mediaType": "application/json",
+      "output": "tables"
+    },
+    {
+      "path": "tables/relationships.csv",
+      "size": 561,
+      "sha256": "df06042486f57ec158f67f7ee5b9cb07485a37e062d4529e4b6a5349cc65950d",
+      "mediaType": "text/csv",
+      "output": "tables"
+    },
+    {
+      "path": "tables/relationships.json",
+      "size": 1151,
+      "sha256": "92c25cec2fc59d0c442286046bece510e4e91f7539f9fad3cbed018f317f75e2",
+      "mediaType": "application/json",
+      "output": "tables"
+    },
+    {
+      "path": "vocab/vocabulary.jsonld",
+      "size": 5595,
+      "sha256": "df234d2d27fbb21d6229643e18d9b629f3ef2b99ba11a7840f7fd50d2a70933c",
+      "mediaType": "application/ld+json",
+      "output": "vocab"
+    },
+    {
+      "path": "vocab/vocabulary.ttl",
+      "size": 4436,
+      "sha256": "6a4fd8d0372cb6a3f17534a10a77781d0ba57029ed0014f3dc38d4d80214b07c",
+      "mediaType": "text/turtle",
+      "output": "vocab"
+    }
+  ]
+}

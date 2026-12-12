@@ -1,18 +1,21 @@
-//! The output contract of `mif-release`.
+//! The outputs of `mif-release`, their registry, and the output conformance
+//! kit.
 //!
-//! An output is one form of a release: one part of the release directory,
-//! written by one module. At this stage of the build only the contract's
-//! document exists (`output-descriptor.schema.json` and
-//! `docs/reference/output-contract.md`). The trait, the registry, the
-//! conformance kit, the template module, and the outputs are written in the
-//! stages that follow, each against that document.
+//! Every output here is built to the output contract
+//! (`docs/reference/output-contract.md`) from the template in
+//! [`outputs::template`]. Adding one touches four places: a new module, one
+//! line in the list in [`outputs`], a section in the fixture profile, and a
+//! reference page. The guide is `docs/how-to/add-an-output.md`.
+
+pub mod kit;
+pub mod outputs;
+mod support;
 
 use serde_json::Value;
 
-/// Returns the descriptor of every registered output, in registry order.
-///
-/// Empty until the output kit stage registers the first output.
-#[must_use]
-pub const fn registered_outputs() -> Vec<Value> {
-    Vec::new()
+pub use outputs::registry;
+
+/// The descriptor of every registered output.
+pub fn registered_outputs() -> Vec<Value> {
+    registry().descriptors()
 }

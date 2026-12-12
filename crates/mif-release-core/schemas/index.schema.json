@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://modeled-information-format.github.io/mif-release/schema/index.schema.json",
+  "title": "Release index",
+  "description": "index.json at the root of a release directory. The release model in brief: the contract of each type, the outputs, and every record and relationship. The next release is compared with this file, and a loader reads it to find every record.",
+  "x-interface": "release-format",
+  "x-interface-version": "0.2.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formatVersion",
+    "version",
+    "types",
+    "outputs",
+    "records",
+    "relationships"
+  ],
+  "properties": {
+    "formatVersion": {
+      "$ref": "#/$defs/semver"
+    },
+    "version": {
+      "description": "The release version.",
+      "$ref": "#/$defs/semver"
+    },
+    "types": {
+      "description": "The contract of each selected entity type.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contract",
+          "statusAttribute"
+        ],
+        "properties": {
+          "contract": {
+            "description": "The contract attributes.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "statusAttribute": {
+            "description": "The attribute that holds the status in the source.",
+            "type": "string"
+          },
+          "parentAttribute": {
+            "description": "The attribute that names the parent, for a type with a hierarchy.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "outputs": {
+      "description": "The outputs of the release, as the manifest lists them.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "version"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "$ref": "#/$defs/semver"
+          }
+        }
+      }
+    },
+    "records": {
+      "description": "Every record, ordered by permanent key.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/record"
+      }
+    },
+    "relationships": {
+      "description": "Every relationship, ordered by type, then each end.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "from",
+          "to",
+          "binding"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "from": {
+            "$ref": "#/$defs/key"
+          },
+          "to": {
+            "$ref": "#/$defs/key"
+          },
+          "binding": {
+            "description": "True when the relationship binds a rule to what it governs.",
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "key": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "type",
+        "notation",
+        "earlierNotations",
+        "name",
+        "status",
+        "parent",
+        "successors",
+        "attributes",
+        "sha256"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/key"
+        },
+        "type": {
+          "type": "string"
+        },
+        "notation": {
+          "type": "string"
+        },
+        "earlierNotations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "name": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "proposed",
+            "accepted",
+            "retiring",
+            "retired"
+          ]
+        },
+        "parent": {
+          "description": "The parent's permanent key, or null.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/key"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "successors": {
+          "description": "The permanent keys of the records that replace this one.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/key"
+          }
+        },
+        "attributes": {
+          "description": "The contract attributes, and any other attribute the profile gives a kind of change. The status attribute holds the release status.",
+          "type": "object"
+        },
+        "sha256": {
+          "description": "The checksum of the record's whole projection.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

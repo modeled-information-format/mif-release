@@ -17,10 +17,9 @@ code, and reports errors as problem details.
 | Output schema | `crates/mif-release-core/schemas/cli-output.schema.json` |
 | Examples | `docs/reference/examples/cli-check.json`, `docs/reference/examples/cli-verify.json` |
 
-The command definitions are the source of this page. A test compares them with
-the binary's own argument definitions, so the two cannot drift. From the
-release core stage on, the tables under Commands are generated from the
-binary.
+The command definitions are the source of this page. The binary builds its argument parser
+from them, and a test compares them with this page and with the binary's own
+help, so the three cannot drift.
 
 The definitions file has four parts: the `binary` name, the `globalOptions`,
 the `commands`, and the `exitCodes`. Each command has a `name`, a `summary`,
@@ -33,7 +32,7 @@ and a `meaning`.
 
 | Option | Values | Meaning |
 |---|---|---|
-| `--format` | `pretty`, `json` | Output form. Defaults to `pretty` on a terminal and `json` otherwise. |
+| `--format FORMAT` | `pretty`, `json` | Output form. Defaults to `pretty` on a terminal and `json` otherwise. |
 
 ## Commands
 
@@ -61,6 +60,12 @@ release may take.
 | `--consumers FILE` | `consumers.yaml` | The consumer registry. |
 | `--previous DIR` | | A directory holding the previous release. Without it, the previous release is rebuilt from the newest release tag. |
 
+With no release tag and no `--previous`, the release is the first. `diff`
+prints the list and exits with code 3 when it holds a refusal. A registry
+that still names an attribute the profile has dropped does not stop `diff`,
+which is how the owner learns which consumers the drop affects; it does stop
+`build`, through `check`.
+
 ### `build`
 
 Build a release directory for a given version. Refuses a version lower than
@@ -74,6 +79,9 @@ Build a release directory for a given version. Refuses a version lower than
 | `--previous DIR` | | A directory holding the previous release. |
 | `--version VERSION` | Required | The version of the release to build. |
 | `--out DIR` | Required | The directory to write. It must not exist or must be empty. |
+
+`build` reads the source commit and its date from git, so the source must be
+a git repository with its changes committed.
 
 ### `verify`
 

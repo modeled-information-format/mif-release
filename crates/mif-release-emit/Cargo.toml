@@ -15,8 +15,13 @@ categories = ["data-structures"]
 workspace = true
 
 [dependencies]
+mif-release-core.workspace = true
+mif-problem.workspace = true
+mif-frontmatter.workspace = true
+mif-schema.workspace = true
+jsonschema.workspace = true
+roxmltree.workspace = true
 serde_json.workspace = true
 
 [dev-dependencies]
 serde_norway.workspace = true
-

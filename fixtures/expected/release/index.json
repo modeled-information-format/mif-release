@@ -1,0 +1,444 @@
+{
+  "formatVersion": "0.2.0",
+  "version": "0.1.0",
+  "types": {
+    "business-capability": {
+      "contract": [
+        "name",
+        "level",
+        "parent_id",
+        "definition",
+        "outcome",
+        "tier",
+        "status",
+        "includes"
+      ],
+      "statusAttribute": "status",
+      "parentAttribute": "parent_id"
+    },
+    "constraint": {
+      "contract": [
+        "name",
+        "statements",
+        "constraint_type",
+        "hardness",
+        "status",
+        "authority",
+        "exception_path",
+        "verification"
+      ],
+      "statusAttribute": "status"
+    }
+  },
+  "outputs": [
+    {
+      "name": "archimate",
+      "version": "0.1.0"
+    },
+    {
+      "name": "graph",
+      "version": "0.1.0"
+    },
+    {
+      "name": "policy",
+      "version": "0.1.0"
+    },
+    {
+      "name": "schema",
+      "version": "0.1.0"
+    },
+    {
+      "name": "tables",
+      "version": "0.1.0"
+    },
+    {
+      "name": "vocab",
+      "version": "0.1.0"
+    }
+  ],
+  "records": [
+    {
+      "key": "12132760-98b9-5625-a402-9727301f6e95",
+      "type": "business-capability",
+      "notation": "PS.1",
+      "earlierNotations": [],
+      "name": "Ticket Sales",
+      "status": "accepted",
+      "parent": "8d0fcc26-f377-5435-b372-59bc98cbc609",
+      "successors": [],
+      "attributes": {
+        "name": "Ticket Sales",
+        "level": 2,
+        "parent_id": "PS",
+        "definition": "Sell tickets for crossings at the quay and in advance.",
+        "outcome": "Each passenger holds a valid ticket before boarding.",
+        "tier": "core",
+        "status": "accepted",
+        "includes": [
+          "Quay ticket office",
+          "Advance booking"
+        ]
+      },
+      "sha256": "404ba5a347b91490b6dcde5a0ef87ae26f68d33582d91d9679aeb9a810e4c328"
+    },
+    {
+      "key": "2fb1765f-ff29-5858-873c-0e50e30c1bab",
+      "type": "business-capability",
+      "notation": "HM.2",
+      "earlierNotations": [],
+      "name": "Tide Signalling",
+      "status": "proposed",
+      "parent": "5b7e9466-c2bb-5124-bba7-670de95a2b21",
+      "successors": [],
+      "attributes": {
+        "name": "Tide Signalling",
+        "level": 2,
+        "parent_id": "HM",
+        "definition": "Show the state of the tide to approaching vessels.",
+        "outcome": "Masters know the depth at the harbour mouth before they enter.",
+        "tier": "enabling",
+        "status": "proposed",
+        "includes": [
+          "Tide boards",
+          "Signal lamps"
+        ]
+      },
+      "sha256": "d9fbcdd0e9a3847c975b4eed98954412527a1de3d9aec79d31fd56a06216d1c3"
+    },
+    {
+      "key": "53b8ae17-8c3b-5e32-ab4f-04fe9fd3652e",
+      "type": "constraint",
+      "notation": "C-003",
+      "earlierNotations": [],
+      "name": "Fare display at the point of sale",
+      "status": "proposed",
+      "parent": null,
+      "successors": [],
+      "attributes": {
+        "name": "Fare display at the point of sale",
+        "statements": [
+          "The ticket office shall show the full fare, including harbour dues, before payment is taken."
+        ],
+        "constraint_type": "regulatory",
+        "hardness": "hard",
+        "status": "proposed",
+        "authority": "Invented Passenger Fares Order, article 2",
+        "exception_path": "None.",
+        "verification": [
+          "ticket office inspection"
+        ]
+      },
+      "sha256": "057047d0779ca05ebf77bf9169b892ff6d2c3674b7680f1116fb43a9026c8826"
+    },
+    {
+      "key": "5b7e9466-c2bb-5124-bba7-670de95a2b21",
+      "type": "business-capability",
+      "notation": "HM",
+      "earlierNotations": [],
+      "name": "Harbour Maintenance",
+      "status": "proposed",
+      "parent": null,
+      "successors": [],
+      "attributes": {
+        "name": "Harbour Maintenance",
+        "level": 1,
+        "parent_id": null,
+        "definition": "Keep berths, signals, and quay equipment fit for use.",
+        "outcome": "Berths and signals are available when a vessel needs them.",
+        "tier": "enabling",
+        "status": "proposed",
+        "includes": [
+          "Berth upkeep",
+          "Tide signalling"
+        ]
+      },
+      "sha256": "c0ef142897e5d420e48149ef38026c40d16a0ab86ed0a865b4fd580d90e31e8a"
+    },
+    {
+      "key": "64a5548b-7f07-50bc-9878-81a825b97b9e",
+      "type": "constraint",
+      "notation": "C-001",
+      "earlierNotations": [],
+      "name": "Crew rest between duties",
+      "status": "accepted",
+      "parent": null,
+      "successors": [],
+      "attributes": {
+        "name": "Crew rest between duties",
+        "statements": [
+          "The roster shall give each crew member at least eleven hours of rest between duties."
+        ],
+        "constraint_type": "regulatory",
+        "hardness": "hard",
+        "status": "accepted",
+        "authority": "Invented Harbour Safety Order, article 4",
+        "exception_path": "None; the order allows no exception.",
+        "verification": [
+          "roster review"
+        ]
+      },
+      "sha256": "13619ef4265ef4dc5c151652dc599f2ec60aab85b00d97b937a0884cb41fe871"
+    },
+    {
+      "key": "70bb9b0e-095f-53b8-befc-6769dfe7bcf9",
+      "type": "constraint",
+      "notation": "C-002",
+      "earlierNotations": [],
+      "name": "Timetable publication lead time",
+      "status": "accepted",
+      "parent": null,
+      "successors": [],
+      "attributes": {
+        "name": "Timetable publication lead time",
+        "statements": [
+          "When a timetable changes, the operator shall publish the change at least fourteen days before it takes effect."
+        ],
+        "constraint_type": "contractual",
+        "hardness": "firm",
+        "status": "accepted",
+        "authority": "Invented route concession, clause 9",
+        "exception_path": "Written consent of the harbour board.",
+        "verification": [
+          "timetable release check"
+        ]
+      },
+      "sha256": "dd64cbb22afea4e4fdab12bba887fe58efeaf7c343edff9019d81f3a6133dea3"
+    },
+    {
+      "key": "8d0fcc26-f377-5435-b372-59bc98cbc609",
+      "type": "business-capability",
+      "notation": "PS",
+      "earlierNotations": [],
+      "name": "Passenger Services",
+      "status": "accepted",
+      "parent": null,
+      "successors": [],
+      "attributes": {
+        "name": "Passenger Services",
+        "level": 1,
+        "parent_id": null,
+        "definition": "Sell passage and look after passengers from booking to landing.",
+        "outcome": "Passengers travel with a valid fare and a safe boarding.",
+        "tier": "core",
+        "status": "accepted",
+        "includes": [
+          "Ticket sales",
+          "Boarding control"
+        ]
+      },
+      "sha256": "28a6666061d32659260454a76d829651e1cb330ba143ed84ea0007ae0581c3cf"
+    },
+    {
+      "key": "9e7fe7ce-90ac-5cec-a8be-8ee5c6b375f8",
+      "type": "constraint",
+      "notation": "C-005",
+      "earlierNotations": [],
+      "name": "Fog signal interval",
+      "status": "retired",
+      "parent": null,
+      "successors": [],
+      "attributes": {
+        "name": "Fog signal interval",
+        "statements": [
+          "While visibility is below two hundred metres, the harbour signal shall sound at intervals of no more than two minutes."
+        ],
+        "constraint_type": "technical-platform",
+        "hardness": "firm",
+        "status": "retired",
+        "authority": "Invented harbour bylaw 31",
+        "exception_path": "Harbour master's direction.",
+        "verification": [
+          "signal log review"
+        ]
+      },
+      "sha256": "96c1ea527a6cc82a32a1db46c38bb07f9a6906b597d3c21e3467925aaaba5445"
+    },
+    {
+      "key": "a09b61a5-3169-539d-bb14-4ce6fe559594",
+      "type": "business-capability",
+      "notation": "VO.1",
+      "earlierNotations": [],
+      "name": "Crossing Scheduling",
+      "status": "accepted",
+      "parent": "abde7fd1-0c6d-58a3-b4d8-c2fb145da7cb",
+      "successors": [],
+      "attributes": {
+        "name": "Crossing Scheduling",
+        "level": 2,
+        "parent_id": "VO",
+        "definition": "Plan and publish the timetable of crossings for each route.",
+        "outcome": "A published timetable for every route.",
+        "tier": "core",
+        "status": "accepted",
+        "includes": [
+          "Seasonal timetables",
+          "Tide-dependent departures"
+        ]
+      },
+      "sha256": "05983d4c65e3535a54a3b9ffeb974fc275ff05dd490845b6dcdeedbe8f54d1f9"
+    },
+    {
+      "key": "abde7fd1-0c6d-58a3-b4d8-c2fb145da7cb",
+      "type": "business-capability",
+      "notation": "VO",
+      "earlierNotations": [],
+      "name": "Vessel Operations",
+      "status": "accepted",
+      "parent": null,
+      "successors": [],
+      "attributes": {
+        "name": "Vessel Operations",
+        "level": 1,
+        "parent_id": null,
+        "definition": "Run ferry crossings safely and to timetable.",
+        "outcome": "Crossings depart and arrive as published.",
+        "tier": "core",
+        "status": "accepted",
+        "includes": [
+          "Crossing scheduling",
+          "Vessel crewing"
+        ]
+      },
+      "sha256": "d1359d33b9d5aff715693c9c4a8d3dba8bd611b2aaaea27bf79792a61ff12960"
+    },
+    {
+      "key": "b92f5daf-8738-51a4-acb9-d19a1fe42569",
+      "type": "business-capability",
+      "notation": "HM.1",
+      "earlierNotations": [],
+      "name": "Berth Upkeep",
+      "status": "proposed",
+      "parent": "5b7e9466-c2bb-5124-bba7-670de95a2b21",
+      "successors": [],
+      "attributes": {
+        "name": "Berth Upkeep",
+        "level": 2,
+        "parent_id": "HM",
+        "definition": "Inspect and repair berths, fenders, and mooring points.",
+        "outcome": "Every berth passes its inspection.",
+        "tier": "enabling",
+        "status": "proposed",
+        "includes": [
+          "Fender inspection",
+          "Mooring point repair"
+        ]
+      },
+      "sha256": "439a4b98f1cde7f3e54575d13d6173be23e98f23a69956e7b44b36fb571a68d1"
+    },
+    {
+      "key": "dad01100-c2d0-5d5b-bdf4-0d5f3dbb4079",
+      "type": "business-capability",
+      "notation": "PS.2",
+      "earlierNotations": [
+        "VO.3"
+      ],
+      "name": "Boarding Control",
+      "status": "retiring",
+      "parent": "8d0fcc26-f377-5435-b372-59bc98cbc609",
+      "successors": [],
+      "attributes": {
+        "name": "Boarding Control",
+        "level": 2,
+        "parent_id": "PS",
+        "definition": "Count and admit passengers at the gangway.",
+        "outcome": "No vessel sails over its passenger limit.",
+        "tier": "enabling",
+        "status": "retiring",
+        "includes": [
+          "Gangway count",
+          "Passenger limit checks"
+        ]
+      },
+      "sha256": "3a831634e4a33f1d24b24c4ac62d9f98da078bc8f5d8c2e66ead754a2604e8c4"
+    },
+    {
+      "key": "f3c1aa16-8c1c-510d-8f71-89f00d29e65b",
+      "type": "constraint",
+      "notation": "C-004",
+      "earlierNotations": [],
+      "name": "Paper passenger manifest retention",
+      "status": "retired",
+      "parent": null,
+      "successors": [
+        "70bb9b0e-095f-53b8-befc-6769dfe7bcf9"
+      ],
+      "attributes": {
+        "name": "Paper passenger manifest retention",
+        "statements": [
+          "The purser shall keep the paper passenger manifest for ninety days after each crossing."
+        ],
+        "constraint_type": "organizational",
+        "hardness": "soft",
+        "status": "retired",
+        "authority": "Company standing instruction 12",
+        "exception_path": "Approval of the operations manager.",
+        "verification": [
+          "records audit"
+        ]
+      },
+      "sha256": "7d604c5543f66c3bd6ec35e911e3c61cef56db142fb3335a51a93dd4c4e9c872"
+    },
+    {
+      "key": "fda9217c-d684-51ba-a667-b7f4a6281fc0",
+      "type": "business-capability",
+      "notation": "VO.2",
+      "earlierNotations": [],
+      "name": "Vessel Crewing",
+      "status": "accepted",
+      "parent": "abde7fd1-0c6d-58a3-b4d8-c2fb145da7cb",
+      "successors": [],
+      "attributes": {
+        "name": "Vessel Crewing",
+        "level": 2,
+        "parent_id": "VO",
+        "definition": "Assign qualified crew to every crossing.",
+        "outcome": "Every crossing sails with a full, rested crew.",
+        "tier": "core",
+        "status": "accepted",
+        "includes": [
+          "Crew rosters",
+          "Qualification tracking"
+        ]
+      },
+      "sha256": "25a12df41d0321300ca87afd209768605ece21931439fe3698efc150f3d71280"
+    }
+  ],
+  "relationships": [
+    {
+      "type": "constrains",
+      "from": "53b8ae17-8c3b-5e32-ab4f-04fe9fd3652e",
+      "to": "12132760-98b9-5625-a402-9727301f6e95",
+      "binding": true
+    },
+    {
+      "type": "constrains",
+      "from": "64a5548b-7f07-50bc-9878-81a825b97b9e",
+      "to": "fda9217c-d684-51ba-a667-b7f4a6281fc0",
+      "binding": true
+    },
+    {
+      "type": "constrains",
+      "from": "70bb9b0e-095f-53b8-befc-6769dfe7bcf9",
+      "to": "12132760-98b9-5625-a402-9727301f6e95",
+      "binding": true
+    },
+    {
+      "type": "constrains",
+      "from": "70bb9b0e-095f-53b8-befc-6769dfe7bcf9",
+      "to": "a09b61a5-3169-539d-bb14-4ce6fe559594",
+      "binding": true
+    },
+    {
+      "type": "constrains",
+      "from": "9e7fe7ce-90ac-5cec-a8be-8ee5c6b375f8",
+      "to": "2fb1765f-ff29-5858-873c-0e50e30c1bab",
+      "binding": true
+    },
+    {
+      "type": "constrains",
+      "from": "f3c1aa16-8c1c-510d-8f71-89f00d29e65b",
+      "to": "dad01100-c2d0-5d5b-bdf4-0d5f3dbb4079",
+      "binding": true
+    }
+  ]
+}

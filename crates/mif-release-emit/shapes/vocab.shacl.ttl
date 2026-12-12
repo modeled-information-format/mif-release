@@ -1,0 +1,52 @@
+# The constraints every vocabulary the vocab output writes must meet.
+# `mif-release verify` applies the same constraints in code; the test suite
+# runs this file with a SHACL engine against vocabulary.ttl.
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix mifr: <https://modeled-information-format.github.io/mif-release/shapes/vocab#> .
+
+mifr:SchemeShape a sh:NodeShape ;
+    sh:targetClass skos:ConceptScheme ;
+    sh:property [
+        sh:path owl:versionInfo ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+    ] .
+
+mifr:ConceptShape a sh:NodeShape ;
+    sh:targetClass skos:Concept ;
+    sh:property [
+        sh:path skos:prefLabel ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:minLength 1 ;
+    ] ;
+    sh:property [
+        sh:path skos:notation ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:minLength 1 ;
+    ] ;
+    sh:property [
+        sh:path skos:inScheme ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class skos:ConceptScheme ;
+    ] ;
+    sh:property [
+        sh:path skos:broader ;
+        sh:maxCount 1 ;
+        sh:class skos:Concept ;
+    ] ;
+    sh:property [
+        sh:path skos:topConceptOf ;
+        sh:maxCount 1 ;
+        sh:class skos:ConceptScheme ;
+    ] ;
+    sh:xone (
+        [ sh:property [ sh:path skos:broader ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path skos:topConceptOf ; sh:minCount 1 ] ]
+    ) .

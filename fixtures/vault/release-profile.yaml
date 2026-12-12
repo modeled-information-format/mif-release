@@ -114,10 +114,6 @@ outputs:
   policy:
     roots: [brindlemoor/model]
     statuses: [accepted, retiring]
-  knowledge:
-    metadata:
-      business-capability: [notation, status, parent, tier]
-      constraint: [notation, status, constraint_type, hardness, bound]
   schema: {}
 
 changeRules:

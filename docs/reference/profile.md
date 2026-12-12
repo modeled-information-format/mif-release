@@ -163,7 +163,6 @@ outputs:
   vocab: { ... }
   archimate: { ... }
   policy: { ... }
-  knowledge: { ... }
   schema: {}
 ```
 

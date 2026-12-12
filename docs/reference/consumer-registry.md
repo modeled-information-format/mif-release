@@ -51,9 +51,11 @@ and no change is raised to major on a consumer's account.
 
 ## How a change is matched to consumers
 
-A change touches a consumer only when the record is one the consumer takes:
-its release status, before or after the change, is in the consumer's
-`statuses`.
+A change touches a consumer only when the record is one the consumer takes.
+A consumer takes a record when two things hold. The record's release status,
+before or after the change, is in the consumer's `statuses`. And the consumer
+depends on the record's type: its `attributes` or `values` name the type, or
+its `relationships` name a relationship type that starts or ends at it.
 
 | Kind of change | Consumers named | Raised to major when |
 |---|---|---|
@@ -67,7 +69,11 @@ its release status, before or after the change, is in the consumer's
 | `output-removed`, `output-reshaped` | Those whose `reads` list the output | Already major |
 
 A status change that takes a record out of a consumer's `statuses` is, for
-that consumer, a removal: it is major and names the consumer.
+a consumer that depends on the record's type, a removal: it is major and
+names the consumer.
+
+A binding change is matched on the record the binding starts at: its status
+after the change for a binding added, and before it for a binding removed.
 
 ## Example
 
