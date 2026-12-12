@@ -1,0 +1,71 @@
+---
+name: CI
+
+# Continuous integration: runs on every push and pull_request to main.
+# Includes a mandatory pin-check job that fails if any workflow uses a
+# non-SHA action reference — enforcing the supply-chain security invariant
+# that every action must be pinned to a full 40-char commit SHA.
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Pin check — every `uses:` in this repo MUST be pinned to a full 40-char
+  # commit SHA; tag/branch refs are rejected. Per CLAUDE.md §2/§3 (consume the
+  # central reusables, never reinvent them) this is a THIN CALLER of the org's
+  # central `pin-check.yml` reusable, not an inline re-implementation. The
+  # reusable is itself pinned by the central `.github` repo's commit SHA.
+  # ---------------------------------------------------------------------------
+  # modeled-information-format/.github main @ f29366f
+  pin-check:
+    permissions:
+      contents: read
+    uses: >-
+      modeled-information-format/.github/.github/workflows/pin-check.yml@f29366f7dbe223fcf14e8994483fec667faa3164
+
+  # ---------------------------------------------------------------------------
+  # Lint: basic shell/YAML linting placeholder.
+  # Replace or extend with your project's linter.
+  # ---------------------------------------------------------------------------
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        # v4.2.2
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+
+      - name: Check for TODO/FIXME markers (informational)
+        run: |
+          set -euo pipefail
+          count=$(grep -rn "TODO\|FIXME\|HACK\|XXX" \
+            --include="*.yml" --include="*.yaml" \
+            --include="*.sh" --include="*.md" \
+            . 2>/dev/null | wc -l || true)
+          echo "Found ${count} TODO/FIXME/HACK/XXX marker(s) (informational only)."
+
+  # ---------------------------------------------------------------------------
+  # Validate: verify workflow YAML is well-formed.
+  # Requires actionlint to be installed, or skips gracefully if absent.
+  # ---------------------------------------------------------------------------
+  # Thin caller of the central reusable-actionlint — the verified, pinned
+  # actionlint download lives in the reusable (consume the central reusables,
+  # never reinvent them). Pinned by the .github repo's commit SHA.
+  # modeled-information-format/.github main @ f29366f
+  validate-workflows:
+    permissions:
+      contents: read
+    uses: >-
+      modeled-information-format/.github/.github/workflows/reusable-actionlint.yml@f29366f7dbe223fcf14e8994483fec667faa3164
