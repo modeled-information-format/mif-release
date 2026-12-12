@@ -63,3 +63,7 @@ demo:
 # Run the adopter release workflow's steps on this machine, without attestation or publishing
 adopter-dry-run:
     bash scripts/adopter-dry-run.sh
+
+# Print the evidence for each first-build measure
+acceptance:
+    bash scripts/acceptance.sh
