@@ -9,13 +9,15 @@ output, is declared in a profile. The first profile covers the
 `business-capability` and `constraint` entity types of the
 `enterprise-architecture` ontology.
 
-> **Status: first build accepted on 2026-12-12; not yet released.** Every command works on the
-> invented fixture: `check`, `diff`, `build`, `verify`, `load`, and
-> `describe`, with seven outputs and four loaders. Not yet done: the tool
-> has no published release, its release workflow has not yet run on GitHub
-> (the CI, Rust, and quality-gate workflows have, and pass), and the
-> Amazon Bedrock knowledge base loader has not been run against a real
-> knowledge base. The first release will be numbered below 1.0.
+> **Status: version 0.1.0, released on 2026-12-12.** Every command works on
+> the invented fixture: `check`, `diff`, `build`, `verify`, `load`, and
+> `describe`, with seven outputs and four loaders. The release holds a Linux
+> x86-64 binary, its checksums, and a CycloneDX bill of materials, and the
+> binary's attestation verifies; see
+> [Verifying a release of the tool](#verifying-a-release-of-the-tool). Not yet done: the
+> reusable workflow a vault calls to release itself has not run on GitHub,
+> and the Amazon Bedrock knowledge base loader has not been run against a
+> real knowledge base.
 
 ## How it works
 

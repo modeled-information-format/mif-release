@@ -13,9 +13,11 @@ command line, `gh`, signed in, and `jq` for the reading steps.
 Below, `OWNER/VAULT` is the vault's repository, `vault` is the name its
 archives start with, and `0.2.0` is the release.
 
-> No release of a vault and no release of `mif-release` is published yet, so
-> the `gh` commands in steps 1 and 2 could not be run for this guide. Every
-> other command was run on a release built from the fixture vault.
+> No release of a vault is published yet, so the `gh` commands in steps 1 and
+> 2 were not run on a vault's release. The same two commands, download and
+> `gh attestation verify`, were run on `mif-release`'s own release 0.1.0 and
+> passed. Every other command was run on a release built from the fixture
+> vault.
 
 ## 1. Get the release archive and check its attestation
 

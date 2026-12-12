@@ -20,6 +20,6 @@ jobs:
       attestations: write
     # Pin the workflow to a commit of mif-release, and name the tool version
     # that commit belongs to.
-    uses: modeled-information-format/mif-release/.github/workflows/adopter-release.yml@0000000000000000000000000000000000000000
+    uses: modeled-information-format/mif-release/.github/workflows/adopter-release.yml@1fed4700e04b85aad0e33c6d88796bdfdb824e5f
     with:
       tool-version: 0.1.0
