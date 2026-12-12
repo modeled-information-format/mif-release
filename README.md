@@ -9,11 +9,11 @@ output, is declared in a profile. The first profile covers the
 `business-capability` and `constraint` entity types of the
 `enterprise-architecture` ontology.
 
-> **Status: in development, not yet released.** Every command works on the
+> **Status: first build accepted on 2026-12-12; not yet released.** Every command works on the
 > invented fixture: `check`, `diff`, `build`, `verify`, `load`, and
 > `describe`, with seven outputs and four loaders. Not yet done: the tool
-> has no published release, its Rust and release workflows have not yet run
-> on GitHub (the CI and quality-gate workflows have, and pass), and the
+> has no published release, its release workflow has not yet run on GitHub
+> (the CI, Rust, and quality-gate workflows have, and pass), and the
 > Amazon Bedrock knowledge base loader has not been run against a real
 > knowledge base. The first release will be numbered below 1.0.
 
