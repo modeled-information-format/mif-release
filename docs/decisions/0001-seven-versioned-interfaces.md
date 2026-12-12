@@ -210,10 +210,10 @@ Mitigations:
 
 | Finding | Files | Lines | Assessment |
 |---------|-------|-------|------------|
-| Ontology header comment names `entity_id` as the stable identifier | `repos/ontologies/ontologies/enterprise-architecture.ontology.yaml` | 15-17 | corrected 2026-12-12: the comment names the document `id`, citing the MIF specification, section 4.1. Committed on the local branch `docs/stable-identifier-comment` of the ontologies repository, not yet pushed; the fixture copy here is corrected too |
+| Ontology header comment names `entity_id` as the stable identifier | `repos/ontologies/ontologies/enterprise-architecture.ontology.yaml` | 15-17 | corrected 2026-12-12: the comment names the document `id`, citing the MIF specification, section 4.1. Merged into the ontologies repository as pull request 122 (commit `30199f1`); the fixture copy here is corrected too |
 | Seven interfaces implemented, each with a schema, a page, a version, and a test named for it | `scripts/acceptance.sh`, measure 1 | - | done 2026-12-12; 14 tests pass |
 
 **Summary:** Founding decisions recorded. The interfaces are written in the
 build's interface stage.
 
-**Action Required:** Push the ontologies branch and open its pull request, on the owner's go-ahead.
+**Action Required:** None.
