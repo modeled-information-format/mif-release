@@ -13,9 +13,11 @@
 # hardness and scope an obligation does not.
 #
 # Attributes live in the document's `entity` block beside `name`, `entity_type`, and
-# `entity_id`; the stable identifier of a capability, value stream, or constraint is
-# its `entity_id`. An organization's practice ontology extends this one and adds only
-# its own: identifier conventions, local record types, and namespaces.
+# `entity_id`. The stable identifier of a capability, value stream, or constraint is
+# the document's `id` (MIF specification, section 4.1), which never changes. Its
+# `entity_id` is unique within the model and is a notation: it may be renumbered.
+# An organization's practice ontology extends this one and adds only its own:
+# identifier conventions, local record types, and namespaces.
 ontology:
   id: enterprise-architecture
   version: "0.4.0"
