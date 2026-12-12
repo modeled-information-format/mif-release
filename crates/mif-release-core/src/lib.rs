@@ -53,7 +53,9 @@ pub fn check(source: &Source, outputs: &Outputs) -> Result<Value, CoreError> {
         source_repository: None,
     };
     let model = checked.into_model(identity)?;
-    // Two outputs that read the same mapping report the same fault once.
+    // The schema output reads the tables mapping to describe each table,
+    // so a fault in that mapping fails both outputs with the same words.
+    // It is reported once.
     let mut seen = std::collections::BTreeSet::new();
     let findings: Vec<error::Finding> = model
         .profile

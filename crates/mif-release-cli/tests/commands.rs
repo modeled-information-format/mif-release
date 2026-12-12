@@ -547,3 +547,34 @@ fn check_reports_a_selected_type_with_no_records() {
         "{kinds:?}"
     );
 }
+
+#[test]
+fn check_reports_a_fault_two_outputs_share_once() {
+    let vault = scratch("shared-fault");
+    copy_tree(&repo().join("fixtures/vault"), &vault);
+    let profile = vault.join("release-profile.yaml");
+    let text = std::fs::read_to_string(&profile).unwrap();
+    let from = "outcome, tier, status]";
+    assert!(
+        text.contains(from),
+        "the fixture profile no longer holds '{from}'"
+    );
+    std::fs::write(
+        &profile,
+        text.replacen(from, "outcome, tier, colour, status]", 1),
+    )
+    .unwrap();
+    let output = run(&[
+        "check",
+        "--source",
+        vault.to_str().unwrap(),
+        "--format",
+        "json",
+    ]);
+    let _ = std::fs::remove_dir_all(&vault);
+    assert_eq!(output.status.code(), Some(1));
+    let report = document(&output);
+    let findings = report["findings"].as_array().unwrap();
+    assert_eq!(findings.len(), 1, "{findings:?}");
+    assert!(findings[0]["detail"].as_str().unwrap().contains("colour"));
+}
