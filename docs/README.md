@@ -6,8 +6,7 @@ description: Index of the mif-release documentation, by Diátaxis type.
 
 # mif-release documentation
 
-Organized by [Diátaxis](https://diataxis.fr/) type. Pages marked "to come" are
-written in the build stage that implements what they describe.
+Organized by [Diátaxis](https://diataxis.fr/) type.
 
 ## Reference
 
@@ -20,8 +19,10 @@ written in the build stage that implements what they describe.
 | [Loader contract](reference/loader-contract.md) | The four verbs, their documents, the rules, and the process protocol |
 | [Consumer registry](reference/consumer-registry.md) | The `consumers.yaml` file |
 | [Command line](reference/command-line.md) | Commands, options, output, and exit codes |
+| [Version rules](reference/version-rules.md) | Every kind of change, its level, the next version, and the refusals |
+| [Exit codes](reference/exit-codes.md) | Every exit code, by command, with the problem that carries it |
 | [Example documents](reference/examples/) | One valid example of each document, checked in every test run |
-| [Quality gates and workflows](reference/gates.md) | The attested pipeline's workflows, as the template ships them |
+| [Quality gates and workflows](reference/gates.md) | The workflows of the tool's own attested pipeline |
 | [graph](reference/outputs/graph.md), [tables](reference/outputs/tables.md), [vocab](reference/outputs/vocab.md), [archimate](reference/outputs/archimate.md), [policy](reference/outputs/policy.md), [knowledge](reference/outputs/knowledge.md), [schema](reference/outputs/schema.md) | One page for each output |
 | [tables](reference/loaders/tables.md), [opa](reference/loaders/opa.md), [site](reference/loaders/site.md), [kb](reference/loaders/kb.md) | One page for each loader |
 
@@ -31,23 +32,26 @@ written in the build stage that implements what they describe.
 |---|---|
 | [Add an output](how-to/add-an-output.md) | Add a new output form by copying the template module |
 | [Write a loader](how-to/write-a-loader.md) | Write a loader and hold it to the contract with the conformance kit |
-
-To come: choose between an output and a loader;
-adopt `mif-release` in a vault; write a profile for another ontology; verify a
-release as a consumer.
+| [Choose an output or a loader](how-to/choose-an-output-or-a-loader.md) | Decide which of the two a new need calls for |
+| [Adopt mif-release in a vault](how-to/adopt-in-a-vault.md) | Release a vault: the profile, the registry, the commands, and the workflow |
+| [Write a profile](how-to/write-a-profile.md) | Write a profile for another ontology |
+| [Verify a release](how-to/verify-a-release.md) | Check a release you received, as a consumer |
+| [Run the guide checks](how-to/run-the-guide-checks.md) | Repeat the fresh-session check of the two guides |
 
 ## Explanation
 
 | Page | Summary |
 |---|---|
 | [The attested pipeline model](explanation/attested-pipeline.md) | The build, attest, verify, publish invariant the tool's own releases follow |
-
-To come: why one master and one direction; permanent key and notation; how
-change levels are decided.
+| [One master, one direction](explanation/one-master-one-direction.md) | Why the vault is the only master and nothing flows back |
+| [Permanent key and notation](explanation/permanent-key-and-notation.md) | Why consumers match on the key and the notation is a label |
+| [How change levels are decided](explanation/how-change-levels-are-decided.md) | How two releases become a level and a version |
 
 ## Tutorial
 
-To come: build and verify a first release from the fixture vault.
+| Page | Summary |
+|---|---|
+| [A first release](tutorial/first-release.md) | Build and verify a first release from the fixture vault |
 
 ## Decisions
 
@@ -63,6 +67,10 @@ Each is a Structured MADR record in [decisions/](decisions/).
 | [0006 Template and automation identities](decisions/0006-template-and-automation-identities.md) | Accepted |
 | [0007 Open Policy Agent bundle format](decisions/0007-opa-bundle-format.md) | Accepted |
 | [0008 Amazon Bedrock knowledge base ingestion](decisions/0008-amazon-bedrock-knowledge-base-ingestion.md) | Proposed |
+| [0009 A release carries an index; adding an output changes no interface version](decisions/0009-release-index-and-output-independence.md) | Accepted |
+| [0010 Change classification rules](decisions/0010-change-classification-rules.md) | Accepted |
+| [0011 What check and verify each establish](decisions/0011-check-and-verify-scope.md) | Accepted |
+| [0012 Loader stage choices](decisions/0012-loader-stage-choices.md) | Accepted |
 
 The repository was instantiated from the organization's release template; see
 [instance.md](instance.md).

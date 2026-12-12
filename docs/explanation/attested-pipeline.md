@@ -1,26 +1,27 @@
 ---
 diataxis_type: explanation
 title: The attested pipeline model
-description: Why mif-release exists, what the build→attest→verify→publish model means, and how the pieces fit together.
+description: The build, attest, verify, publish model the tool's own releases follow, and how its pieces fit together.
 ---
 
 # The attested pipeline model
 
-This document explains what this template is and why it is structured the way it
-is. For step-by-step usage see [How to instantiate with Copier](../how-to/instantiate-with-copier.md).
+This page explains the release pipeline of `mif-release` itself, which it
+inherits from the organization's attested release template
+(see [instance.md](../instance.md)). The pipeline an adopter's vault uses is
+a separate, smaller workflow: see [Adopt mif-release in a vault](../how-to/adopt-in-a-vault.md).
 For the exact workflow and gate inventory see [Quality gates and workflows](../reference/gates.md).
 For ecosystem concepts and the full attestation architecture see the
 [modeled-information-format docs](https://modeled-information-format.github.io/docs/).
 
 ---
 
-## What this template is
+## What the pipeline is
 
-`mif-release` is a language-agnostic GitHub repository template
-that demonstrates the **attested release architecture**. It is a complete,
-working pipeline — not a skeleton — that any team can copy, adapt the build step
-for their toolchain, and have a production-grade attested release pipeline
-running immediately.
+The repository was instantiated from the organization's language-agnostic
+release template, which carries the **attested release architecture**. The
+build step here compiles the `mif-release` binary; the rest of the pipeline
+is the template's.
 
 The one adaptation point is the `Build artifact` step in `release.yml`. The
 artifact can be a compiled binary, a tarball, a package archive, or any other
@@ -80,7 +81,7 @@ attestation exists.
 ## The seam and SLSA Build Level 3
 
 Under SLSA Build L3, the signer identity is the **workflow that performed the
-signing**, not the caller repository. In this template, gate verdicts are
+signing**, not the caller repository. In this repository, gate verdicts are
 signed by the central `reusable-attest-scan.yml` reusable, which the caller
 workflow invokes but cannot modify. This isolation is what makes the claim
 trustworthy: a compromised caller cannot forge a seam-signed verdict because the
@@ -111,7 +112,7 @@ project's maintainers whenever a CVE requires a disposition statement.
 
 ## Merge-time vs. release-time gates
 
-The template ships two gate contexts:
+The repository has two gate contexts:
 
 - **`quality-gates.yml`** runs on every push and pull request to `main`. These
   gates (SAST, SCA, posture, IaC/license) protect the merge gate. Their SARIF
@@ -133,15 +134,14 @@ because it requires a running target. The caller supplies a URL; the gate
 (ZAP via `reusable-zap.yml`) scans it; the seam signs the verdict as `dast/v1`;
 a fail-closed `verify` job re-checks it.
 
-Adopters using this template for a web service should point `target` at their
-deployed staging or preview environment. For artifacts that are not web services
-(the default tarball build) DAST is not applicable.
+`mif-release` is a command line tool with no running service, so DAST does
+not apply to it.
 
 ---
 
 ## SHA-pinned actions
 
-Every `uses:` in this template is pinned to a full 40-character commit SHA with
+Every `uses:` in this repository is pinned to a full 40-character commit SHA with
 a trailing `# vX.Y.Z` comment. Tag references are mutable; a tag owner can move
 a tag to a different commit at any time, silently changing what code runs in CI.
 A SHA reference is immutable.
@@ -153,14 +153,12 @@ Any `uses:` referencing a tag or branch name fails the check.
 
 ## Copier and update propagation
 
-The template uses [Copier](https://copier.readthedocs.io/) to record the
+The release template uses [Copier](https://copier.readthedocs.io/) to record the
 instantiation context (project name, owner, description) in a
-`.copier-answers.yml` file. When the template ships improvements — updated
-action SHAs, new gate wiring, workflow fixes — adopters who instantiated via
-`copier copy` can pull those changes with `copier update`. Adopters who used
-GitHub's "Use this template" button received a snapshot and must re-adopt Copier
-to benefit from update propagation.
+`.copier-answers.yml` file. When the template ships improvements, such as updated
+action SHAs, new gate wiring, or workflow fixes, this repository can pull
+them with `copier update`.
 
 For a deeper treatment of the attestation model and the org-wide toolchain this
-template is part of, see the
+pipeline is part of, see the
 [modeled-information-format docs](https://modeled-information-format.github.io/docs/).

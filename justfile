@@ -59,3 +59,7 @@ check-output NAME BASE="HEAD":
 # Run the demonstration: each command on the fixture, with the tool's own output
 demo:
     bash scripts/demo.sh
+
+# Run the adopter release workflow's steps on this machine, without attestation or publishing
+adopter-dry-run:
+    bash scripts/adopter-dry-run.sh

@@ -1,7 +1,7 @@
 ---
 diataxis_type: reference
 title: Quality gates and workflows
-description: Reference listing for every workflow this template ships — triggers, jobs, gate verdicts, predicate types, and attestation subjects.
+description: Reference listing for every workflow this repository holds: triggers, jobs, gate verdicts, predicate types, and attestation subjects.
 ---
 
 # Quality gates and workflows

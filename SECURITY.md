@@ -114,7 +114,7 @@ GitHub Actions OIDC token.
 
 ## Verifying gate-verdict attestations
 
-Beyond provenance + SBOM (verified with `--repo`, above), this template
+Beyond provenance + SBOM (verified with `--repo`, above), this repository
 seam-signs a verdict for every artifact-characterizing gate, bound to the subject
 digest: **SAST** (CodeQL), **SCA** (OSV), and **IaC/license** (Trivy) in
 `release.yml`, and **DAST** (ZAP) in `dast.yml`. Each is signed by the central
@@ -142,9 +142,7 @@ gh attestation verify "$SUBJECT" --owner modeled-information-format \
 ```
 
 Supply-chain posture (Scorecard) is a repo-level signal surfaced in
-`quality-gates.yml`, not an artifact verdict. The Rust reference
-`modeled-information-format/rust-template` wires the same seam plus container-scan (Trivy
-image). A passing verification proves the gate **ran and recorded a verdict**
+`quality-gates.yml`, not an artifact verdict. A passing verification proves the gate **ran and recorded a verdict**
 bound to the subject digest; read the predicate body for the verdict itself
 (signed ≠ passed).
 

@@ -69,7 +69,7 @@ which is how the owner learns which consumers the drop affects; it does stop
 ### `build`
 
 Build a release directory for a given version. Refuses a version lower than
-`diff` computes.
+`diff` computes, and a version that is not above the previous release's.
 
 | Option | Default | Meaning |
 |---|---|---|
@@ -81,7 +81,17 @@ Build a release directory for a given version. Refuses a version lower than
 | `--out DIR` | Required | The directory to write. It must not exist or must be empty. |
 
 `build` reads the source commit and its date from git, so the source must be
-a git repository with its changes committed.
+a git repository with its changes committed. It refuses, as
+`source-not-committed` with exit code 3, a source that holds a changed or
+untracked file, since the release would not match the commit it names.
+
+Without `--previous`, `build` finds the previous release from the release
+tags of the source: the tags made of the profile's tag prefix and a version.
+It follows the newest tag below the version being built and rebuilds that
+release's records from the tag, so a release can be built at the commit its
+own tag names. With no tag below, the release is the first. A release tag
+above the version being built is refused as `version-too-low`. `diff`
+without `--previous` follows the newest release tag.
 
 ### `verify`
 
@@ -110,6 +120,11 @@ loader on one that does not verify. `plan` and `drift` never change the
 target. `apply` exits with code 1 when it could not carry out every action,
 and `drift` exits with code 1 when it reports a difference. A loader is
 handed only the environment variables its description lists.
+
+The result document of an `apply` that exits with code 1 holds one problem
+for each action that failed. In the loaders this build holds, each has the
+type `target-unreachable`. A problem of the same type that stops the whole
+run is written to standard error and exits with code 5.
 
 ### `describe`
 
@@ -152,12 +167,12 @@ problem's `type` is an address under
 | Code | Name | Meaning |
 |---|---|---|
 | 0 | `ok` | The command did what it was asked and found nothing wrong. |
-| 1 | `findings` | The command ran and found something: `check` or `verify` failed, or `drift` reported a difference. |
+| 1 | `findings` | The command ran and found something: `check` or `verify` failed, `load … apply` could not carry out every action, or `load … drift` reported a difference. Also `diff` or `build` stopped with the `findings` problem because the source did not pass `check`. |
 | 2 | `usage` | The command line was wrong. |
-| 3 | `refused` | The tool refused the request: a version lower than `diff` computes, a permanent key changed or reused, a release that does not verify, or an output directory that is not empty. |
-| 4 | `input` | A file could not be read, or a profile, registry, or configuration file is invalid. |
+| 3 | `refused` | The tool refused the request: a version not above the previous release, lower than `diff` computes, or below a release tag; a permanent key changed or reused; a record removed; a source with changes that are not committed; a release that does not verify; or an output directory that is not empty. |
+| 4 | `input` | A file or the git history of the source could not be read; a profile, registry, or loader configuration is invalid; the `--version` value is not three numbers separated by full stops; the previous release has no readable index; a release lacks an output a loader reads; or an output could not be written. |
 | 5 | `target` | A loader could not reach its target, or the target refused a request. |
-| 70 | `internal` | A fault in the tool. |
+| 70 | `internal` | A fault in the tool: an embedded schema or the embedded command definitions cannot be used. No input is known to cause it. |
 
 ## Versions
 

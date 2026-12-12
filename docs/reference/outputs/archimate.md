@@ -53,8 +53,8 @@ outputs:
 | `relationships` | `{}` | The ArchiMate relationship type for the parent link, under the name `parent`, and for each relationship type the profile carries. A parent link left out is a `Composition`; any other is an `Association`. |
 
 The exchange format's schema decides which element and relationship type
-names are valid. A name it does not hold is caught when the file is
-validated against that schema, not by `check`.
+names are valid: 60 element types and 11 relationship types in version 3.1.
+`check` and `build` refuse a mapping that names any other.
 
 ## Release version
 

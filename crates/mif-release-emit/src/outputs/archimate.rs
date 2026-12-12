@@ -12,7 +12,7 @@ use mif_release_core::release::Release;
 use mif_release_core::{CoreError, Finding};
 use serde_json::{Value, json};
 
-use crate::support::{contract_version, text, xml};
+use crate::support::{contract_version, fail, text, xml};
 
 const NAME: &str = "archimate";
 const FILE: &str = "model.xml";
@@ -26,6 +26,106 @@ const PROPERTIES: [&str; 2] = ["notation", "status"];
 
 /// The `archimate` output.
 pub struct Archimate;
+
+/// The element types of the exchange schema, version 3.1. A test holds
+/// this list to the published schema.
+pub const ELEMENT_TYPES: [&str; 60] = [
+    "ApplicationCollaboration",
+    "ApplicationComponent",
+    "ApplicationEvent",
+    "ApplicationFunction",
+    "ApplicationInteraction",
+    "ApplicationInterface",
+    "ApplicationProcess",
+    "ApplicationService",
+    "Artifact",
+    "Assessment",
+    "BusinessActor",
+    "BusinessCollaboration",
+    "BusinessEvent",
+    "BusinessFunction",
+    "BusinessInteraction",
+    "BusinessInterface",
+    "BusinessObject",
+    "BusinessProcess",
+    "BusinessRole",
+    "BusinessService",
+    "Capability",
+    "CommunicationNetwork",
+    "Constraint",
+    "Contract",
+    "CourseOfAction",
+    "DataObject",
+    "Deliverable",
+    "Device",
+    "DistributionNetwork",
+    "Driver",
+    "Equipment",
+    "Facility",
+    "Gap",
+    "Goal",
+    "Grouping",
+    "ImplementationEvent",
+    "Location",
+    "Material",
+    "Meaning",
+    "Node",
+    "Outcome",
+    "Path",
+    "Plateau",
+    "Principle",
+    "Product",
+    "Representation",
+    "Requirement",
+    "Resource",
+    "Stakeholder",
+    "SystemSoftware",
+    "TechnologyCollaboration",
+    "TechnologyEvent",
+    "TechnologyFunction",
+    "TechnologyInteraction",
+    "TechnologyInterface",
+    "TechnologyProcess",
+    "TechnologyService",
+    "Value",
+    "ValueStream",
+    "WorkPackage",
+];
+
+/// The relationship types of the exchange schema, version 3.1.
+pub const RELATIONSHIP_TYPES: [&str; 11] = [
+    "Access",
+    "Aggregation",
+    "Assignment",
+    "Association",
+    "Composition",
+    "Flow",
+    "Influence",
+    "Realization",
+    "Serving",
+    "Specialization",
+    "Triggering",
+];
+
+/// Refuses a mapping that names a type the exchange schema does not have,
+/// which would give a file no modeling tool can read.
+fn check_types(mapping: &Value) -> Result<(), CoreError> {
+    for (section, known) in [("elements", &ELEMENT_TYPES[..]), ("relationships", &RELATIONSHIP_TYPES[..])] {
+        let named = mapping.get(section).and_then(Value::as_object);
+        for (name, kind) in named.into_iter().flatten() {
+            let kind = kind.as_str().unwrap_or_default();
+            if !known.contains(&kind) {
+                return Err(fail(
+                    NAME,
+                    None,
+                    Some(&format!("{section}.{name}")),
+                    format!("'{kind}' is not one of the {section} of the ArchiMate 3.1 exchange format"),
+                ));
+            }
+        }
+    }
+    Ok(())
+}
 
 fn mapped<'a>(mapping: &'a Value, section: &str, name: &str, default: &'a str) -> &'a str {
     mapping
@@ -172,6 +272,7 @@ impl Output for Archimate {
 
     fn emit(&self, model: &Model, mapping: &Value) -> Result<Vec<OutputFile>, CoreError> {
         check_mapping(self, mapping)?;
+        check_types(mapping)?;
         Ok(vec![OutputFile::text(FILE, "application/xml", document(model, mapping))])
     }
 
@@ -222,5 +323,29 @@ impl Output for Archimate {
             }
         }
         findings
+    }
+}
+
+#[cfg(test)]
+mod type_lists {
+    use super::{ELEMENT_TYPES, RELATIONSHIP_TYPES};
+
+    /// Every listed type is a type of the published schema. The schema is
+    /// fetched by `scripts/fetch-archimate-xsd.sh` and is not in the repository.
+    #[test]
+    fn every_listed_type_is_in_the_published_schema() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/archimate-xsd/archimate3_Model.xsd");
+        let Ok(schema) = std::fs::read_to_string(&path) else {
+            let allowed = std::env::var("MIF_RELEASE_ALLOW_MISSING_TOOLS").is_ok_and(|value| value == "1");
+            assert!(allowed, "the ArchiMate schema is missing; run scripts/fetch-archimate-xsd.sh");
+            return;
+        };
+        let missing: Vec<&str> = ELEMENT_TYPES
+            .iter()
+            .chain(&RELATIONSHIP_TYPES)
+            .copied()
+            .filter(|name| !schema.contains(&format!("<xs:complexType name=\"{name}\">")))
+            .collect();
+        assert!(missing.is_empty(), "not concrete types of the schema: {missing:?}");
     }
 }

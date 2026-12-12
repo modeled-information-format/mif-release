@@ -60,7 +60,7 @@ One step of the fixture history was also amended. In step 04 a record moves to a
 **Description**: Three rules, each documented on the release format and consumer registry pages.
 
 **Technical Characteristics**:
-- An attribute removed and an attribute added in the same type are one rename when every record's value under the old name equals its value under the new.
+- An attribute removed and an attribute added in the same type are one rename when every record's value under the old name equals its value under the new, and at least one of those values is not null.
 - Corrections are found in a final pass over records no other change accounts for.
 - A consumer concerns a record type only when its `dependsOn` names the type or a relationship that touches it.
 

@@ -85,7 +85,7 @@ Each entry of `files`:
 | `size` | Yes | Size in bytes. |
 | `sha256` | Yes | The SHA-256 checksum, in lower case hexadecimal. |
 | `mediaType` | Yes | The media type the output declares for the file. |
-| `output` | No | The output that wrote it. Absent for the change list. |
+| `output` | No | The output that wrote it. Absent for the files at the release root: `changes.json`, `CHANGES.md`, and `index.json`. |
 
 ## Change list
 
@@ -100,7 +100,7 @@ command prints the same document before a version is chosen.
 | `level` | Yes | The most severe level among the changes: `patch`, `minor`, or `major`; `initial` for a first release; `none` when nothing changed. |
 | `breaking` | Yes | True when any change is major. |
 | `minimumVersion` | Yes | The lowest version the next release may take. Null when a refusal stands or nothing changed. |
-| `changes` | Yes | The changes, sorted by permanent key, then kind, then attribute. |
+| `changes` | Yes | The changes, in the order stated under [Change kinds and levels](#change-kinds-and-levels). |
 | `refusals` | Yes | Changes that may not be released at any level. Always empty in a published release. |
 
 Each entry of `changes`:
@@ -115,7 +115,7 @@ Each entry of `changes`:
 | `notation` | No | The record's notation after the change. |
 | `attribute` | No | The attribute changed. |
 | `relationship` | No | For a binding change: the relationship `type` and the permanent keys `from` and `to`. |
-| `related` | No | For a split or merge: the permanent keys of the successors or of the records merged. |
+| `related` | No | For a `split`: the permanent keys of the successors. For a `merged`: the permanent keys of the records merged. For a `retired` record that names one successor: that successor's permanent key. |
 | `from` | No | The value before. |
 | `to` | No | The value after. |
 | `summary` | Yes | One sentence a person can read. |
@@ -162,26 +162,26 @@ These are the defaults. A profile may raise a level and may not lower one.
 |---|---|---|
 | `correction` | A change that alters no contract attribute | Patch |
 | `record-added` | A record is new in the selection | Minor |
-| `renamed` | A name changed, scope unchanged | Minor |
-| `redefined` | A definition or statement changed, scope unchanged | Minor |
-| `attribute-changed` | Another contract attribute changed | Minor |
-| `moved` | A record has another parent; its permanent key is kept | Minor |
-| `status-changed` | A status changed, other than to retired | Minor |
-| `binding-added` | A binding relationship was added | Minor; major where a registered consumer's check depends on it |
-| `binding-removed` | A binding relationship was removed | Minor; major where a registered consumer's check depends on it |
-| `strength-changed` | A rule's strength changed | Minor; major where a registered consumer's check depends on it |
+| `renamed` | A name changed, scope unchanged | Minor; major where a registered consumer lists the attribute under `values` |
+| `redefined` | A definition or statement changed, scope unchanged | Minor; major where a registered consumer lists the attribute under `values` |
+| `attribute-changed` | Another contract attribute changed | Minor; major where a registered consumer lists the attribute under `values` |
+| `moved` | A record has another parent; its permanent key is kept | Minor; major where a registered consumer lists the parent attribute under `values` |
+| `status-changed` | A status changed, other than to retired | Minor; major where a registered consumer lists the status attribute under `values`, or the change takes the record out of the `statuses` of a consumer that depends on the record's type |
+| `binding-added` | A binding relationship was added | Minor; major where a registered consumer lists the relationship type under `relationships` |
+| `binding-removed` | A binding relationship was removed | Minor; major where a registered consumer lists the relationship type under `relationships` |
+| `strength-changed` | A rule's strength changed | Minor; major where a registered consumer lists the attribute under `values` |
 | `split` | A record was retired and names more than one successor | Major |
 | `merged` | Two or more records were retired and name the same successor | Major |
-| `retired` | A record was retired from use | Major |
+| `retired` | A record was retired and names no successor, or was retired and replaced: it names one successor that no other record retired in this release names | Major |
 | `contract-attribute-removed` | An attribute left a type's contract | Major |
-| `contract-attribute-renamed` | An attribute left a type's contract and another entered it with the same value on every record | Major |
+| `contract-attribute-renamed` | An attribute left a type's contract and another entered it with the same value on every record of the type, at least one of those values not null | Major |
 | `output-removed` | An output left the release | Major |
-| `output-reshaped` | An output's major version rose | Major |
+| `output-reshaped` | An output's version rose by a major number, or by a minor number while its new version is below 1.0 | Major |
 
 | Refusal | What happened |
 |---|---|
 | `key-changed` | A record kept its notation and has another permanent key |
-| `key-reused` | A permanent key now belongs to a record of another type, or to a record that replaces a retired one |
+| `key-reused` | A permanent key now belongs to a record of another type, or its record was retired in the previous release and is no longer retired |
 | `record-removed` | A record in the previous release is missing from the source. A record is retired, never removed. |
 
 A record has at most one change of each kind for each attribute. A change to
@@ -190,6 +190,22 @@ new notation within it. A record whose only differences lie outside the
 contract has one `correction`. The bindings of a new record are part of its
 `record-added`. A first release lists no changes, and its `minimumVersion` is
 `0.0.0`.
+
+A change to any attribute is raised to major when a registered consumer
+lists the attribute under `values`, whatever kind the profile gives the
+change. A consumer raises a change only when its `statuses` hold the
+record's status: before or after the change for a change to an attribute,
+after it for a binding added, and before it for a binding removed.
+
+A profile's change rules cannot name `output-removed` or `output-reshaped`.
+The profile schema lists the other 15 kinds, so the level of these two is
+always major.
+
+Changes that have a permanent key come first, ordered by key. Changes
+without one, to a contract or to an output, come last. Within a key, and
+among the changes without one, the order is by kind, in the order of the
+table above; then by attribute, a change without an attribute first; then by
+type; then by summary.
 
 A change touches a consumer when it alters something the consumer's entry in
 the registry depends on. See the [Consumer registry](consumer-registry.md).
@@ -202,7 +218,10 @@ the registry depends on. See the [Consumer registry](consumer-registry.md).
 | The first release of a model may take any version. Releases are numbered below 1.0 while the model is in development. |
 | From 1.0 on, a major change raises the major number, a minor change the minor number, and a patch change the patch number. |
 | Below 1.0, a major change raises the minor number, and the change list still marks it as breaking. |
+| `build` refuses a version that is not above the previous release's. |
 | `build` refuses a version lower than `minimumVersion`. |
+| Where nothing changed, `minimumVersion` is null and `build` accepts any version above the previous release's. |
+| `build` rejects a version with a pre-release or build-metadata part as invalid input, with exit code 4. |
 | No sequence of changes yields a lower level than its most severe change. |
 | A published release is never modified. A correction is a new release. |
 

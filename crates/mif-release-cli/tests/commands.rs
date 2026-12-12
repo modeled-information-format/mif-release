@@ -416,3 +416,77 @@ fn load_plans_applies_and_reports_drift_with_the_exit_codes_the_page_states() {
         "a release that does not verify is refused"
     );
 }
+
+fn git(dir: &Path, arguments: &[&str]) {
+    let status = Command::new("git")
+        .arg("-C")
+        .arg(dir)
+        .args([
+            "-c",
+            "user.name=fixture",
+            "-c",
+            "user.email=fixture@example.invalid",
+        ])
+        .args(arguments)
+        .output()
+        .unwrap();
+    assert!(
+        status.status.success(),
+        "git {arguments:?}: {}",
+        String::from_utf8_lossy(&status.stderr)
+    );
+}
+
+#[test]
+fn build_at_a_commit_its_own_tag_names_follows_the_tag_below_it() {
+    let work = scratch("tagged");
+    let vault = work.join("vault");
+    copy_tree(&repo().join("fixtures/vault"), &vault);
+    git(&vault, &["init", "--quiet", "--initial-branch", "main"]);
+    git(&vault, &["add", "-A"]);
+    git(&vault, &["commit", "--quiet", "-m", "the fixture vault"]);
+    let build = |version: &str| {
+        let out = work.join(format!("release-{version}"));
+        run(&[
+            "build",
+            "--source",
+            vault.to_str().unwrap(),
+            "--version",
+            version,
+            "--out",
+            out.to_str().unwrap(),
+        ])
+    };
+
+    // The first release, built at the commit its tag names.
+    git(&vault, &["tag", "v0.1.0"]);
+    let first = build("0.1.0");
+    assert_eq!(
+        first.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&first.stderr)
+    );
+
+    // The next, tagged before it is built, follows v0.1.0 and not itself.
+    let record = vault.join("records/capabilities/berth-upkeep.md");
+    let text = std::fs::read_to_string(&record).unwrap();
+    std::fs::write(&record, text.replace("Berth Upkeep", "Berth Care")).unwrap();
+    git(&vault, &["commit", "--quiet", "-am", "rename a record"]);
+    git(&vault, &["tag", "v0.2.0"]);
+    let second = build("0.2.0");
+    assert_eq!(
+        second.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&second.stderr)
+    );
+    let changes = std::fs::read_to_string(work.join("release-0.2.0/CHANGES.md")).unwrap();
+    assert!(changes.contains("Compared with 0.1.0"), "{changes}");
+
+    // A version below an existing release tag is refused.
+    let low = build("0.1.5");
+    let _ = std::fs::remove_dir_all(&work);
+    assert_eq!(low.status.code(), Some(3));
+    assert!(problem(&low)["detail"].as_str().unwrap().contains("v0.2.0"));
+}

@@ -41,9 +41,23 @@ fn git(root: &Path, arguments: &[&str]) -> Result<String, CoreError> {
 /// # Errors
 ///
 /// Returns [`CoreError::Git`] if `root` is not in a git repository with at
-/// least one commit.
+/// least one commit, and [`CoreError::Refused`] if the source holds changes
+/// that are not committed.
 pub fn identity(root: &Path) -> Result<SourceIdentity, CoreError> {
     let commit = git(root, &["rev-parse", "HEAD"])?;
+    // A release states the commit it was built from, so the files read must
+    // be that commit's: nothing changed and nothing untracked.
+    let changed = git(root, &["status", "--porcelain", "--", "."])?;
+    if let Some(first) = changed.lines().next() {
+        return Err(CoreError::Refused {
+            reason: "source-not-committed",
+            detail: format!(
+                "the source has {} change(s) that are not committed, the first being '{}'; commit them, then build",
+                changed.lines().count(),
+                first.trim()
+            ),
+        });
+    }
     let seconds: i64 = git(root, &["log", "-1", "--format=%ct", "HEAD"])?
         .parse()
         .map_err(|error| failed(format!("the commit date is not a number: {error}")))?;
@@ -54,21 +68,23 @@ pub fn identity(root: &Path) -> Result<SourceIdentity, CoreError> {
     })
 }
 
-/// The newest release tag: the tag with the highest version among those
-/// made of `prefix` followed by a version.
+/// The release tags, each with its version, lowest first: the tags made of
+/// `prefix` followed by a version.
 ///
 /// # Errors
 ///
 /// Returns [`CoreError::Git`] if the tags cannot be listed.
-pub fn newest_tag(root: &Path, prefix: &str) -> Result<Option<(String, Version)>, CoreError> {
+pub fn release_tags(root: &Path, prefix: &str) -> Result<Vec<(String, Version)>, CoreError> {
     let tags = git(root, &["tag", "--list", &format!("{prefix}*")])?;
-    Ok(tags
+    let mut found: Vec<(String, Version)> = tags
         .lines()
         .filter_map(|tag| {
             let version = Version::parse(tag.strip_prefix(prefix)?).ok()?;
             Some((tag.to_owned(), version))
         })
-        .max_by(|a, b| a.1.cmp(&b.1)))
+        .collect();
+    found.sort_by(|a, b| a.1.cmp(&b.1));
+    Ok(found)
 }
 
 /// Writes the tree of `tag` under `into` and returns the directory within it

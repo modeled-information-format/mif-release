@@ -66,11 +66,11 @@
   ],
   "exitCodes": [
     { "code": 0, "name": "ok", "meaning": "The command did what it was asked and found nothing wrong." },
-    { "code": 1, "name": "findings", "meaning": "The command ran and found something: check or verify failed, or drift reported a difference." },
+    { "code": 1, "name": "findings", "meaning": "The command ran and found something: check or verify failed, load apply could not carry out every action, or load drift reported a difference. Also diff or build stopped with the findings problem because the source did not pass check." },
     { "code": 2, "name": "usage", "meaning": "The command line was wrong." },
-    { "code": 3, "name": "refused", "meaning": "The tool refused the request: a version lower than diff computes, a permanent key changed or reused, a release that does not verify, or an output directory that is not empty." },
-    { "code": 4, "name": "input", "meaning": "A file could not be read, or a profile, registry, or configuration file is invalid." },
+    { "code": 3, "name": "refused", "meaning": "The tool refused the request: a version not above the previous release, lower than diff computes, or below a release tag; a permanent key changed or reused; a record removed; a source with changes that are not committed; a release that does not verify; or an output directory that is not empty." },
+    { "code": 4, "name": "input", "meaning": "A file or the git history of the source could not be read; a profile, registry, or loader configuration is invalid; the --version value is not three numbers separated by full stops; the previous release has no readable index; a release lacks an output a loader reads; or an output could not be written." },
     { "code": 5, "name": "target", "meaning": "A loader could not reach its target, or the target refused a request." },
-    { "code": 70, "name": "internal", "meaning": "A fault in the tool." }
+    { "code": 70, "name": "internal", "meaning": "A fault in the tool: an embedded schema or the embedded command definitions cannot be used. No input is known to cause it." }
   ]
 }

@@ -9,11 +9,12 @@ output, is declared in a profile. The first profile covers the
 `business-capability` and `constraint` entity types of the
 `enterprise-architecture` ontology.
 
-> **Status: in development.** Every command works on the invented fixture:
-> `check`, `diff`, `build`, `verify`, `load`, and `describe`, with seven
-> outputs and four loaders. The Amazon Bedrock knowledge base loader has
-> not been run against a real knowledge base. The first release of the tool
-> will be numbered below 1.0.
+> **Status: in development, not yet released.** Every command works on the
+> invented fixture: `check`, `diff`, `build`, `verify`, `load`, and
+> `describe`, with seven outputs and four loaders. Not yet done: the tool
+> has no published release, its workflows have not run on GitHub, and the
+> Amazon Bedrock knowledge base loader has not been run against a real
+> knowledge base. The first release will be numbered below 1.0.
 
 ## How it works
 
@@ -37,7 +38,7 @@ version of its own, and tests that fail when the code and the schema disagree.
 |---|---|---|
 | Source contract | 0.1.0 | [docs/reference/source-contract.md](docs/reference/source-contract.md) |
 | Profile | 0.1.0 | [docs/reference/profile.md](docs/reference/profile.md) |
-| Release format | 0.1.0 | [docs/reference/release-format.md](docs/reference/release-format.md) |
+| Release format | 0.2.0 | [docs/reference/release-format.md](docs/reference/release-format.md) |
 | Output contract | 0.1.0 | [docs/reference/output-contract.md](docs/reference/output-contract.md) |
 | Loader contract | 0.1.0 | [docs/reference/loader-contract.md](docs/reference/loader-contract.md) |
 | Consumer registry | 0.1.0 | [docs/reference/consumer-registry.md](docs/reference/consumer-registry.md) |

@@ -149,7 +149,8 @@ Met when a test shows `check` reports the finding, and the schema validation tes
 |---------|-------|-------|------------|
 | Structural check in verify | crates/mif-release-emit/src/outputs/archimate.rs | - | done |
 | Schema test in the gates | crates/mif-release-emit/tests/release.rs | - | done |
-| Contract test in check | crates/mif-release-core | - | to do in the loader stage |
+| Contract test in check | crates/mif-release-core/src/lib.rs | - | done: `check` tries every selected output; `check_fails_where_build_would_for_a_mapped_attribute_outside_the_contract` |
+| ArchiMate types in a mapping | crates/mif-release-emit/src/outputs/archimate.rs | - | done: a mapping that names a type the 3.1 schema lacks is refused by `check` and `build` |
 
 **Summary:** Recorded during the first build. Checked again at the acceptance review.
 

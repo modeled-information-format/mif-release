@@ -97,6 +97,9 @@ jobs:
         env:
           MIF_RELEASE_ALLOW_MISSING_TOOLS: ${{ runner.os == 'Linux' && '0' || '1' }}
         run: cargo test --workspace --all-features
+      - name: Run the adopter workflow's steps on the fixture
+        if: runner.os == 'Linux'
+        run: bash scripts/adopter-dry-run.sh
 
   msrv:
     name: MSRV (1.95)

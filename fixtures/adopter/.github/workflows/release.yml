@@ -1,0 +1,25 @@
+---
+# What an adopter's repository holds to release its vault: this one file.
+# Pushing a version tag such as v0.1.0 checks, builds, attests, verifies,
+# and publishes the release.
+name: Release
+
+"on":
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    # Pin the workflow to a commit of mif-release, and name the tool version
+    # that commit belongs to.
+    uses: modeled-information-format/mif-release/.github/workflows/adopter-release.yml@0000000000000000000000000000000000000000
+    with:
+      tool-version: 0.1.0

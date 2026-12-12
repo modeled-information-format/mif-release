@@ -29,6 +29,7 @@ thiserror.workspace = true
 
 [dev-dependencies]
 mif-core.workspace = true
+proptest.workspace = true
 # The outputs live above this crate. The conformance tests build a whole
 # release, so they take the registry of outputs from there. A path-only
 # development dependency is left out of the published crate.

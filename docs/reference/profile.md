@@ -70,7 +70,7 @@ One entry for each selected entity type.
 | `parent` | No | Present when the type forms a hierarchy: the `attribute` that names the parent, and `refersTo`. |
 | `successors` | No | The `attribute` on a retired record that lists the records replacing it, and `refersTo`. |
 | `contract` | Yes | The attributes that form the public contract. |
-| `omit` | No | Attributes left out of every output. |
+| `omit` | No | Attributes left out of every output and of the index. A change to one is not seen by `diff`, not even as a correction. |
 | `changes` | No | The kind of change a difference in an attribute is. |
 
 `refersTo` is `notation` or `key`. It says whether a reference in the source
@@ -102,7 +102,7 @@ validated by the schema its output declares; see the
 
 | Field | Required | Meaning |
 |---|---|---|
-| `levels` | No | A level for a kind of change, raised above its default. A level lower than the default fails `check`. |
+| `levels` | No | A level for a kind of change, raised above its default. A level lower than the default fails `check`. The kinds `output-removed` and `output-reshaped` cannot be named: the schema lists the other 15 kinds. |
 
 The kinds of change and their default levels are in the
 [Release format](release-format.md#change-kinds-and-levels).
@@ -112,6 +112,15 @@ The kinds of change and their default levels are in the
 1. If the type's `changes` names the attribute, the change is of that kind.
 2. Otherwise, if the attribute is in the `contract`, the change is `attribute-changed`.
 3. Otherwise the change is a `correction`.
+
+These steps do not apply to an attribute compared as structure: the status
+attribute, the parent attribute, the successors attribute, the attribute
+that holds earlier notations, and each attribute that holds a relationship.
+Such an attribute is not looked up in `changes`, so an entry for it there
+has no effect. A difference in the status is `status-changed` or a
+retirement, and a difference in the parent is `moved`, whatever `changes`
+says. The fixture's entries `parent_id: moved` and `status: status-changed`
+state what the classifier does without them.
 
 ## The fixture profile
 

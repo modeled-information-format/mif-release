@@ -1,6 +1,6 @@
 ---
 title: "Loader Stage Choices: Registry, Reference Loader, Signing, and Transport"
-description: "Four choices made while building the loaders. The last two narrow what the first build supports and await the owner's confirmation."
+description: "Four choices made while building the loaders. The last two narrow what the first build supports; the owner accepted them on 2026-12-12."
 type: adr
 category: architecture
 tags:
@@ -8,7 +8,7 @@ tags:
   - loaders
   - opa
   - amazon-bedrock
-status: proposed
+status: accepted
 created: 2026-12-12
 updated: 2026-12-12
 author: zircote
@@ -26,7 +26,7 @@ related:
 
 ## Status
 
-Proposed
+Accepted
 
 ## Context
 
@@ -98,7 +98,15 @@ Where the list of loaders lives: each loader crate depends on the contract crate
 
 ## Decision
 
-Proposed: the first option. The registry and the reference loader are settled by the code's structure. HS256-only signing and the `aws` subprocess are put to the owner at the guide checks review point.
+The first option. The registry and the reference loader are settled by the
+code's structure.
+
+On 2026-12-12 the owner accepted HS256-only bundle signing for the first
+build, with asymmetric signing listed as later work, and accepted the
+knowledge base loader running the installed `aws` command, on condition
+that the transport stays a trait and the unverified points stay listed.
+The confirmation reached this build through the session that commissioned
+it.
 
 ## Consequences
 
@@ -146,7 +154,8 @@ Met when each loader passes the kit, and, later, when the knowledge base loader 
 
 | Finding | Files | Lines | Assessment |
 |---------|-------|-------|------------|
-| Owner confirmation of HS256-only and the aws subprocess | - | - | pending |
+| Owner confirmation of HS256-only and the aws subprocess | - | - | confirmed 2026-12-12, relayed by the commissioning session |
+| Asymmetric bundle signing (RS256, ES256) | - | - | later work |
 | Run against a real knowledge base | - | - | not done; needs the owner's go-ahead |
 
 **Summary:** Recorded during the first build. Checked again at the acceptance review.

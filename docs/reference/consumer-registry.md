@@ -61,11 +61,10 @@ its `relationships` name a relationship type that starts or ends at it.
 |---|---|---|
 | `correction` | None | Never |
 | `record-added` | None | Never |
-| `renamed`, `redefined`, `attribute-changed`, `moved`, `status-changed` | Those whose `attributes` list the attribute | The attribute is under their `values` |
-| `strength-changed` | Those whose `attributes` or `values` list the attribute | The attribute is under their `values` |
+| `renamed`, `redefined`, `attribute-changed`, `moved`, `status-changed`, `strength-changed` | Those whose `attributes` or `values` list the attribute | The attribute is under their `values` |
 | `binding-added`, `binding-removed` | Those whose `relationships` list the type | Always, for those consumers |
 | `split`, `merged`, `retired` | Every consumer that took the record | Already major |
-| `contract-attribute-removed`, `contract-attribute-renamed` | Those whose `attributes` list it | Already major |
+| `contract-attribute-removed`, `contract-attribute-renamed` | Those whose `attributes` or `values` list it, whatever their `statuses` | Already major |
 | `output-removed`, `output-reshaped` | Those whose `reads` list the output | Already major |
 
 A status change that takes a record out of a consumer's `statuses` is, for

@@ -40,7 +40,8 @@ pub struct Change {
     /// For a binding change: the relationship.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub relationship: Option<Value>,
-    /// For a split or merge: the successors or the records merged.
+    /// The successors of a split, the records merged, or the one successor
+    /// of a record retired and replaced.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub related: Option<Vec<String>>,
     /// The value before.
@@ -86,7 +87,8 @@ pub struct ChangeList {
     pub breaking: bool,
     /// The lowest version the next release may take.
     pub minimum_version: Option<String>,
-    /// The changes, sorted by permanent key, then kind, then attribute.
+    /// The changes: those with a permanent key first, by key, then kind,
+    /// attribute, type, and summary.
     pub changes: Vec<Change>,
     /// Changes that may not be released at any level.
     pub refusals: Vec<Refusal>,
@@ -99,11 +101,20 @@ pub fn most_severe(levels: impl IntoIterator<Item = Level>) -> Option<Level> {
 
 /// The lowest version a release may take after `previous`, given the level
 /// of its changes. Below 1.0 a major change raises the minor number.
+///
+/// A number already at its limit stays there; `check_version` then refuses the
+/// release, since no version above the previous one exists at that level.
 pub const fn minimum_version(previous: &Version, level: Level) -> Version {
     let (major, minor, patch) = match (level, previous.major) {
-        (Level::Patch, _) => (previous.major, previous.minor, previous.patch + 1),
-        (Level::Minor, _) | (Level::Major, 0) => (previous.major, previous.minor + 1, 0),
-        (Level::Major, _) => (previous.major + 1, 0, 0),
+        (Level::Patch, _) => (
+            previous.major,
+            previous.minor,
+            previous.patch.saturating_add(1),
+        ),
+        (Level::Minor, _) | (Level::Major, 0) => {
+            (previous.major, previous.minor.saturating_add(1), 0)
+        },
+        (Level::Major, _) => (previous.major.saturating_add(1), 0, 0),
     };
     Version::new(major, minor, patch)
 }

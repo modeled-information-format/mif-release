@@ -165,11 +165,34 @@ fn blocking(checked: &Checked) -> Option<CoreError> {
     })
 }
 
+/// The release tag a build or a comparison follows. Without a version it is
+/// the newest. With one it is the newest below that version, so that a
+/// release can be built at the commit its own tag names; a tag above the
+/// version means the version is too low.
+fn tag_before(
+    source: &Source,
+    prefix: &str,
+    version: Option<&str>,
+) -> Result<Option<(String, Version)>, CoreError> {
+    let mut tags = crate::git::release_tags(&source.root, prefix)?;
+    let Some(version) = version.and_then(|version| Version::parse(version).ok()) else {
+        return Ok(tags.pop());
+    };
+    if let Some((tag, _)) = tags.iter().find(|(_, tagged)| *tagged > version) {
+        return Err(CoreError::Refused {
+            reason: "version-too-low",
+            detail: format!("{version} is below the release tag {tag}"),
+        });
+    }
+    Ok(tags.into_iter().rfind(|(_, tagged)| *tagged < version))
+}
+
 /// The index of the previous release.
 fn prior(
     source: &Source,
     previous: &Previous,
     outputs: &Outputs,
+    version: Option<&str>,
 ) -> Result<Option<Index>, CoreError> {
     match previous {
         Previous::Initial => Ok(None),
@@ -182,8 +205,7 @@ fn prior(
         },
         Previous::NewestTag => {
             let profile = crate::profile::Profile::load(&source.root.join(&source.profile))?;
-            let Some((tag, version)) =
-                crate::git::newest_tag(&source.root, &profile.release.tag_prefix)?
+            let Some((tag, version)) = tag_before(source, &profile.release.tag_prefix, version)?
             else {
                 return Ok(None);
             };
@@ -234,7 +256,7 @@ pub fn compare(
 ) -> Result<(Checked, Index, ChangeList), CoreError> {
     let checked = read(source, outputs)?;
     blocking(&checked).map_or(Ok(()), Err)?;
-    let earlier = prior(source, previous, outputs)?;
+    let earlier = prior(source, previous, outputs, version)?;
     let index = Index::of(
         &checked.profile,
         &checked.records,
@@ -256,8 +278,15 @@ const fn refused(reason: &'static str, detail: String) -> CoreError {
     CoreError::Refused { reason, detail }
 }
 
-/// Applies the version rules to the version a build was asked for.
-fn check_version(version: &Version, list: &ChangeList) -> Result<(), CoreError> {
+/// Applies the version rules to the version a build was asked for: the check
+/// [`build`] makes before it writes anything.
+///
+/// # Errors
+///
+/// Returns [`CoreError::Refused`] if the change list holds a refusal, if the
+/// version does not follow the previous release, or if it is lower than the
+/// lowest version the changes allow.
+pub fn check_version(version: &Version, list: &ChangeList) -> Result<(), CoreError> {
     if let Some(first) = list.refusals.first() {
         return Err(refused(first.kind, first.summary.clone()));
     }

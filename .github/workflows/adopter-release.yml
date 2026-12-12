@@ -1,0 +1,259 @@
+---
+# Reusable workflow: release a vault with mif-release.
+#
+# An adopter's repository calls this on a version tag. It checks the vault,
+# builds the release, attests it, verifies it, and only then publishes it as
+# the assets of a GitHub release. Publishing is the one job that can write to
+# the repository, and it runs only when verification passed.
+#
+# The caller grants: contents: write, id-token: write, attestations: write.
+# See docs/how-to/adopt-in-a-vault.md.
+name: Adopter release
+
+"on":
+  workflow_call:
+    inputs:
+      tool-version:
+        description: The version of mif-release to run, without a leading v.
+        required: true
+        type: string
+      source:
+        description: The vault's root, relative to the repository root.
+        required: false
+        type: string
+        default: "."
+      profile:
+        description: The release profile, relative to the source.
+        required: false
+        type: string
+        default: release-profile.yaml
+      consumers:
+        description: The consumer registry, relative to the source.
+        required: false
+        type: string
+        default: consumers.yaml
+      tag-prefix:
+        description: The text before the version in a release tag. It must match the profile's release.tagPrefix.
+        required: false
+        type: string
+        default: v
+      name:
+        description: The name the release archive starts with. Default, the repository's name. Do not change it between releases, or the previous release is not found.
+        required: false
+        type: string
+        default: ""
+    outputs:
+      version:
+        description: The version of the release that was built.
+        value: ${{ jobs.build.outputs.version }}
+      archive:
+        description: The file name of the release archive.
+        value: ${{ jobs.build.outputs.archive }}
+
+permissions:
+  contents: read
+
+env:
+  TOOL_REPOSITORY: modeled-information-format/mif-release
+
+jobs:
+  build:
+    name: Check, build, and attest
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write      # signing the attestation
+      attestations: write  # storing the attestation
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      archive: ${{ steps.meta.outputs.archive }}
+      name: ${{ steps.meta.outputs.name }}
+    steps:
+      - name: Checkout the vault with its history
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Resolve the version from the tag
+        id: meta
+        env:
+          GIVEN_NAME: ${{ inputs.name }}
+          PREFIX: ${{ inputs.tag-prefix }}
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME#"${PREFIX}"}"
+          if [[ "${GITHUB_REF}" != refs/tags/* || "${GITHUB_REF_NAME}" != "${PREFIX}"* \
+                || ! "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::this workflow releases a tag made of '${PREFIX}' and a version such as 1.2.0; it was run on ${GITHUB_REF}"
+            exit 1
+          fi
+          NAME="${GIVEN_NAME:-${GITHUB_REPOSITORY##*/}}"
+          {
+            echo "version=${VERSION}"
+            echo "name=${NAME}"
+            echo "archive=${NAME}-${VERSION}.tar.gz"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Fetch mif-release and verify its attestation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TOOL_VERSION: ${{ inputs.tool-version }}
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/tool"
+          gh release download "v${TOOL_VERSION}" --repo "${TOOL_REPOSITORY}" \
+            --pattern "mif-release-${TOOL_VERSION}.tar.gz" --dir "${RUNNER_TEMP}/tool"
+          gh attestation verify "${RUNNER_TEMP}/tool/mif-release-${TOOL_VERSION}.tar.gz" \
+            --repo "${TOOL_REPOSITORY}"
+          tar -xzf "${RUNNER_TEMP}/tool/mif-release-${TOOL_VERSION}.tar.gz" -C "${RUNNER_TEMP}/tool"
+          echo "${RUNNER_TEMP}/tool" >> "$GITHUB_PATH"
+
+      - name: Check the vault
+        env:
+          SOURCE: ${{ inputs.source }}
+          PROFILE: ${{ inputs.profile }}
+          CONSUMERS: ${{ inputs.consumers }}
+        run: |
+          set -euo pipefail
+          mif-release check --source "${SOURCE}" --profile "${PROFILE}" \
+            --consumers "${CONSUMERS}" --format pretty
+
+      - name: Fetch the previous release and verify its attestation
+        id: previous
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ steps.meta.outputs.name }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          PREFIX: ${{ inputs.tag-prefix }}
+        run: |
+          set -euo pipefail
+          # The published release with the highest version below this one,
+          # which is the release the build's own tag lookup follows.
+          BELOW="$(gh release list --repo "${GITHUB_REPOSITORY}" --exclude-drafts \
+            --exclude-pre-releases --limit 1000 --json tagName --jq '.[].tagName' \
+            | { grep -E "^${PREFIX}[0-9]+\.[0-9]+\.[0-9]+$" || true; } \
+            | sed "s|^${PREFIX}||" \
+            | { cat; echo "${VERSION}"; } | sort -V -u \
+            | awk -v v="${VERSION}" '$0 == v { print last; exit } { last = $0 }')"
+          TAG="${BELOW:+${PREFIX}${BELOW}}"
+          if [[ -z "${TAG}" ]]; then
+            echo "No earlier release: this is the first."
+            echo "dir=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          FILE="${NAME}-${BELOW}.tar.gz"
+          mkdir -p "${RUNNER_TEMP}/previous/release"
+          gh release download "${TAG}" --repo "${GITHUB_REPOSITORY}" \
+            --pattern "${FILE}" --dir "${RUNNER_TEMP}/previous"
+          gh attestation verify "${RUNNER_TEMP}/previous/${FILE}" --repo "${GITHUB_REPOSITORY}"
+          tar -xzf "${RUNNER_TEMP}/previous/${FILE}" -C "${RUNNER_TEMP}/previous/release"
+          mif-release verify "${RUNNER_TEMP}/previous/release" --format pretty
+          echo "dir=${RUNNER_TEMP}/previous/release" >> "$GITHUB_OUTPUT"
+
+      - name: Build the release
+        env:
+          SOURCE: ${{ inputs.source }}
+          PROFILE: ${{ inputs.profile }}
+          CONSUMERS: ${{ inputs.consumers }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          PREVIOUS: ${{ steps.previous.outputs.dir }}
+        run: |
+          set -euo pipefail
+          ARGS=(--source "${SOURCE}" --profile "${PROFILE}" --consumers "${CONSUMERS}"
+                --version "${VERSION}" --out "${RUNNER_TEMP}/release")
+          if [[ -n "${PREVIOUS}" ]]; then
+            ARGS+=(--previous "${PREVIOUS}")
+          fi
+          mif-release build "${ARGS[@]}" --format pretty
+          cat "${RUNNER_TEMP}/release/CHANGES.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Pack the release
+        env:
+          ARCHIVE: ${{ steps.meta.outputs.archive }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          tar --sort=name --owner=0 --group=0 --numeric-owner \
+            --mtime="@$(git log -1 --format=%ct)" \
+            -czf "dist/${ARCHIVE}" -C "${RUNNER_TEMP}/release" .
+          cp "${RUNNER_TEMP}/release/CHANGES.md" "dist/CHANGES.md"
+          sha256sum dist/*
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be
+        with:
+          subject-path: dist/${{ steps.meta.outputs.archive }}
+
+      - name: Upload the release archive
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: release-${{ steps.meta.outputs.version }}
+          path: dist/*
+          if-no-files-found: error
+
+  verify:
+    name: Verify the attestation and the release
+    needs: [build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      attestations: read
+    steps:
+      - name: Download the release archive
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: release-${{ needs.build.outputs.version }}
+          path: dist
+
+      - name: Fetch mif-release and verify its attestation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TOOL_VERSION: ${{ inputs.tool-version }}
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/tool"
+          gh release download "v${TOOL_VERSION}" --repo "${TOOL_REPOSITORY}" \
+            --pattern "mif-release-${TOOL_VERSION}.tar.gz" --dir "${RUNNER_TEMP}/tool"
+          gh attestation verify "${RUNNER_TEMP}/tool/mif-release-${TOOL_VERSION}.tar.gz" \
+            --repo "${TOOL_REPOSITORY}"
+          tar -xzf "${RUNNER_TEMP}/tool/mif-release-${TOOL_VERSION}.tar.gz" -C "${RUNNER_TEMP}/tool"
+          echo "${RUNNER_TEMP}/tool" >> "$GITHUB_PATH"
+
+      - name: Verify, failing closed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE: ${{ needs.build.outputs.archive }}
+        run: |
+          set -euo pipefail
+          gh attestation verify "dist/${ARCHIVE}" --repo "${GITHUB_REPOSITORY}"
+          mkdir -p "${RUNNER_TEMP}/release"
+          tar -xzf "dist/${ARCHIVE}" -C "${RUNNER_TEMP}/release"
+          mif-release verify "${RUNNER_TEMP}/release" --format pretty
+
+  publish:
+    name: Publish as release assets
+    needs: [build, verify]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # creating the GitHub release
+    steps:
+      - name: Download the release archive
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: release-${{ needs.build.outputs.version }}
+          path: dist
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+          ARCHIVE: ${{ needs.build.outputs.archive }}
+        run: |
+          set -euo pipefail
+          (cd dist && sha256sum -- "${ARCHIVE}" > "${ARCHIVE}.sha256")
+          gh release create "${GITHUB_REF_NAME}" "dist/${ARCHIVE}" "dist/${ARCHIVE}.sha256" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "Release ${VERSION}" \
+            --notes-file dist/CHANGES.md \
+            --verify-tag

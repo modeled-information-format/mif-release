@@ -43,7 +43,9 @@ no `unwrap`, `expect`, or
 in a function; a doc comment on every public item; a short first paragraph
 in the comment at the top of a file. Do not silence one with `#[allow]`,
 except the two the reference tests carry at the top of a test file. The
-limits apply to test functions too. To lint one crate without its
+limits apply to test functions too, and the short-first-paragraph rule to
+every doc comment. `rustfmt.toml` sets a width of 100, so formatting can
+lengthen a function past the line limit; split it. To lint one crate without its
 dependencies, add `--no-deps`:
 `cargo clippy -p mif-release-loader-<name> --no-deps --all-targets -- -D warnings`.
 Run `cargo fmt --all` before the gates.
@@ -63,7 +65,9 @@ Write down, before any code:
   and the item also carries the key.
 - **Where the release version goes** in the target, so the loader can read
   it back.
-- **How to tell an item is unchanged**, without changing the target.
+- **How to tell an item is unchanged**, without changing the target. For a
+  directory, compare bytes. For a remote system, store a checksum and the
+  release version with each item and read them back.
 - **What retiring means.** A record the release marks retired is updated in
   the target to say so. Nothing is ever deleted.
 - **Credentials.** Which environment variables carry them.
@@ -83,7 +87,14 @@ mif-problem.workspace = true
 serde_json.workspace = true
 ```
 
-`[lints] workspace = true` must be present. Add the crate to `members` in the
+Integration tests may use the crate's normal dependencies. To validate a
+document in a test, call
+`mif_release_core::schema::validate("loader-documents.schema.json", &value)`;
+no schema library is needed. `semver` is not among a loader's dependencies:
+add `semver.workspace = true` if the loader compares versions.
+
+`[lints] workspace = true` must be present. Until step 10 is done, build
+and test with `-p mif-release-loader-<name>`. Add the crate to `members` in the
 root `Cargo.toml`, and add beside the other loaders there:
 
 ```toml
@@ -107,7 +118,7 @@ Description::new(
     "One sentence on what the loader does.",
     &["tables"],                   // the outputs of a release it reads, by name
     json!({ /* a JSON Schema for the configuration file */ }),
-    "Where in the target the release version is recorded, in words",
+    "The release member of .mif-release.json in the directory", // where the version is recorded: a noun phrase, no full stop
 )
 .with_variable(Variable::secret("EXAMPLE_TOKEN", true, "What it is used for."))
 .with_variable(Variable::plain("EXAMPLE_REGION", false, "What it is used for."))
@@ -129,7 +140,8 @@ Rules for the description:
   and fails the loader if that value appears in a document or in the
   target. Test the path where an optional secret is unset yourself.
 - `reads` lists every output whose files the loader reads. It may be
-  empty, for a loader that reads only the root files. `manifest.json`,
+  empty, for a loader that reads only the root files; the kit then leaves
+  out its case of a release without the outputs. `manifest.json`,
   `index.json`, `changes.json`, and `CHANGES.md` at the root of a release
   are always available and are not listed.
 
@@ -211,7 +223,9 @@ The `action` is one of four:
 `Retire` is for one case only: the target holds the item, the release says
 retired, and the target does not yet. An item the target does not hold is
 a `Create` whatever its status. An item that already says retired and
-differs in some other way is an `Update`. The fields of `Item`, `action`
+differs in some other way is an `Update`. A newly retired record is a
+`Retire` whatever else about it changed. Where the status cannot be read
+back from the target, treat the item as not yet saying retired. The fields of `Item`, `action`
 included, are public.
 
 To plan a `Retire`, the loader must read from the target whether the item
@@ -245,7 +259,7 @@ does.
 | Outcome | Return |
 |---|---|
 | Every change was carried out | `Ok(Outcome::done(&plan))` |
-| Some items failed and the rest were done or skipped | `Ok(Outcome::of(&plan, failures, &skipped))`, where `failures` is a `BTreeMap<String, ProblemDetails>` from item `id` to its problem (`error.to_problem()`, which needs `use mif_problem::ToProblem;`), and `skipped` is a `Vec<String>` of the ids not tried |
+| Some items failed and the rest were done or skipped | `Ok(Outcome::of(&plan, failures, &skipped))`, where `failures` is a `BTreeMap<String, ProblemDetails>` from item `id` to its problem (`error.to_problem()`, which needs `use mif_problem::ToProblem;`), and `skipped` is a `Vec<String>` of the ids not tried. The summary counts only the items done |
 | Nothing could be done at all | `Err(LoadError::target(..))` |
 
 Rules:
@@ -289,6 +303,10 @@ target holds that the release does not:
 `Difference::new(DifferenceKind::Unexpected, id).detail("a sentence")`. Add
 `.key(key)` for a record item and `.attribute(name)` to name one attribute.
 Pass an empty `Vec` when the target cannot hold anything unexpected.
+`Drift::of_plan` copies each item's key, and its reason as the
+difference's detail. Decide which part of the target the loader owns and
+look for unexpected things only there: a directory shared with other files
+would otherwise report every one of them.
 
 ## 9. Hold it to the kit
 
@@ -332,6 +350,12 @@ it expects to fail. One loader must serve all the targets: a stand-in for
 a remote system holds many targets and tells them apart by a value in the
 configuration, and `fresh()` hands out a new value each time.
 
+`kit::scratch` makes the directory under the system's temporary directory
+and does not remove it. `fixture_releases` needs the repository root; the
+reference test's `repo()` helper gives it. For a directory target, `held`
+counts every file under the directory, including one the loader did not
+write.
+
 `kit::files_under(&dir)?` returns every file under a directory by relative
 path, which serves both `held` and `written` for a directory target. For a
 target that is one artifact file, `held` is the paths inside the artifact
@@ -365,6 +389,10 @@ A test that needs an outside program must fail when the program is missing,
 unless the environment variable `MIF_RELEASE_ALLOW_MISSING_TOOLS` is `1`,
 in which case it passes without running.
 
+Where the target has no way to remove an item, show `missing` with a
+fresh target. To test against a changed release, clone it and edit
+`release.files`, a public map from path within the release to bytes.
+
 Add tests of your own for what is particular to the loader: that `drift`
 reports a changed, a missing, and an unexpected item, and that `apply`
 leaves an unexpected item where it is.
@@ -378,6 +406,9 @@ In `crates/mif-release-cli/Cargo.toml` add
 ```rust
 .with(Box::new(mif_release_loader_<name>::YourLoader))
 ```
+
+For a loader that is generic over a transport, the line is
+`.with(Box::new(mif_release_loader_<name>::YourLoader::default()))`.
 
 Cargo updates `Cargo.lock` itself; commit it. Add a row for the loader to
 the table "Loaders in the first build" in
@@ -404,8 +435,15 @@ cargo fmt --all
 ```
 
 ```bash
+just fetch-xsd
+```
+
+```bash
 just check
 ```
+
+`just fetch-xsd` fetches the ArchiMate schema one test validates against;
+it is not kept in the repository.
 
 ## Related
 

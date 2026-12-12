@@ -280,8 +280,16 @@ bash scripts/check-output-addition.sh summary
 ```
 
 ```bash
+just fetch-xsd
+```
+
+```bash
 just check
 ```
+
+`just fetch-xsd` fetches the ArchiMate schema one test validates against;
+it is not kept in the repository. The tests also run `opa`, `xmllint`, and
+`pyshacl`; without one, set `MIF_RELEASE_ALLOW_MISSING_TOOLS=1`.
 
 The first compares the working tree with the last commit, so run it before
 you commit; to run it after, give the commit before your change as a second

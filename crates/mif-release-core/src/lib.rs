@@ -53,6 +53,8 @@ pub fn check(source: &Source, outputs: &Outputs) -> Result<Value, CoreError> {
         source_repository: None,
     };
     let model = checked.into_model(identity)?;
+    // Two outputs that read the same mapping report the same fault once.
+    let mut seen = std::collections::BTreeSet::new();
     let findings: Vec<error::Finding> = model
         .profile
         .outputs
@@ -60,6 +62,7 @@ pub fn check(source: &Source, outputs: &Outputs) -> Result<Value, CoreError> {
         // An output the build does not register is a finding of the read.
         .filter_map(|(name, mapping)| outputs.get(name)?.emit(&model, mapping).err())
         .map(|error| error::Finding::from(&error))
+        .filter(|finding| seen.insert(finding.detail.clone()))
         .collect();
     if !findings.is_empty() {
         report["ok"] = Value::Bool(false);
