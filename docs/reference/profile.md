@@ -184,7 +184,9 @@ The file in `fixtures/vault/` is the full text, with each output's mapping.
 | The file validates against the schema. |
 | `interfaceVersion` has the major number this build supports. |
 | Every type under `selection.types` has an entry under `types`, and the ontology defines it. |
-| Every attribute a profile names exists in the ontology's schema for the type, or is an attribute the vault adds. |
+| Every contract attribute is defined in the ontology's schema for the type or carried by at least one selected record of the type. Otherwise the finding is `unknown-contract-attribute`. |
+| Every selected type has at least one selected record. Otherwise the finding is `no-records-selected`. |
+| Every output the profile selects can be written from the vault: `check` tries each one. |
 | Every relationship's `from` and `to` are selected types. |
 | Every output named is registered, and its mapping validates. |
 | No level under `changeRules` is lower than the default. |

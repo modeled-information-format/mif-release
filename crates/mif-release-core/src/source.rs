@@ -161,6 +161,11 @@ pub fn read(source: &Source, outputs: &Outputs) -> Result<Checked, CoreError> {
     }
 
     let (records, relationships) = resolve(&profile, drafts, &mut findings);
+    findings.extend(
+        coverage_findings(&profile, &ontology, &records)
+            .into_iter()
+            .map(|finding| finding.at(profile_file.clone())),
+    );
     Ok(Checked {
         profile,
         consumers,
@@ -698,6 +703,58 @@ fn cycle_from<'a>(parents: &HashMap<&'a str, &'a str>, start: &'a str) -> Option
         at = parent;
     }
     None
+}
+
+/// The rules that hold a profile to the records it selects: every selected
+/// type has a record, and every contract attribute is one the type can
+/// carry. Both catch a name written wrongly in the profile.
+fn coverage_findings(profile: &Profile, ontology: &Ontology, records: &[Record]) -> Vec<Finding> {
+    let mut findings = Vec::new();
+    for entity_type in &profile.selection.types {
+        let of_type: Vec<&Record> = records
+            .iter()
+            .filter(|record| &record.entity_type == entity_type)
+            .collect();
+        if of_type.is_empty() {
+            findings.push(
+                Finding::new(
+                    "no-records-selected",
+                    format!("the selection holds no record of the type {entity_type}; check selection.namespaces and the type's name"),
+                )
+                .attribute("selection"),
+            );
+        }
+        let defined = ontology
+            .types
+            .get(entity_type)
+            .and_then(|schema| schema.get("properties"));
+        let carried = |attribute: &str| {
+            of_type.iter().any(|record| {
+                record
+                    .document
+                    .pointer(&format!("/entity/{attribute}"))
+                    .is_some()
+            })
+        };
+        for attribute in profile.contract(entity_type) {
+            if defined
+                .and_then(|properties| properties.get(attribute))
+                .is_none()
+                && !carried(attribute)
+            {
+                findings.push(
+                    Finding::new(
+                        "unknown-contract-attribute",
+                        format!(
+                            "the contract of {entity_type} names {attribute}, which the ontology does not define for the type and no selected record carries"
+                        ),
+                    )
+                    .attribute(format!("types.{entity_type}.contract")),
+                );
+            }
+        }
+    }
+    findings
 }
 
 /// The rules `check` applies to a profile.

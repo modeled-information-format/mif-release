@@ -145,9 +145,11 @@ so give every type a way to retire unless its records are kept for good.
 Keep the contract small. An attribute outside it can still change freely as
 a `correction`; an attribute inside it is a promise.
 
-`check` does not test that a name under `contract` exists: an attribute may
-be one the vault adds beyond the ontology's schema, so a misspelt name
-passes. Compare the list with a record by eye.
+`check` reports `unknown-contract-attribute` for a name under `contract`
+that the ontology's schema does not define for the type and no selected
+record carries, which is what a misspelt name looks like. An attribute the
+vault adds beyond the ontology's schema is accepted once a record carries
+it.
 
 ## 5. Say where notations and references are held
 
@@ -272,10 +274,9 @@ Columns and metadata fields name fixed fields, such as `key`, `parent`, and
 source attribute `state`, and `parent`, not `broader`: the fixed fields hold
 the release status and the parent's permanent key.
 
-`check` does not test the ArchiMate type names. A name the exchange format
-does not hold passes `check`, `build`, and `verify`; only validation against
-the format's own schema catches it. See
-[the archimate output](../reference/outputs/archimate.md#check).
+`check` and `build` refuse an ArchiMate type name the exchange format,
+version 3.1, does not hold. See
+[the archimate output](../reference/outputs/archimate.md).
 
 ## 9. Raise a level, if the model needs it
 

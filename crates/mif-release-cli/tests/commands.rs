@@ -490,3 +490,60 @@ fn build_at_a_commit_its_own_tag_names_follows_the_tag_below_it() {
     assert_eq!(low.status.code(), Some(3));
     assert!(problem(&low)["detail"].as_str().unwrap().contains("v0.2.0"));
 }
+
+/// Runs `check` on a copy of the fixture vault whose profile was edited,
+/// and returns the exit code and the kinds of the findings.
+fn check_with(name: &str, from: &str, to: &str) -> (Option<i32>, Vec<String>) {
+    let vault = scratch(name);
+    copy_tree(&repo().join("fixtures/vault"), &vault);
+    let profile = vault.join("release-profile.yaml");
+    let text = std::fs::read_to_string(&profile).unwrap();
+    assert!(
+        text.contains(from),
+        "the fixture profile no longer holds '{from}'"
+    );
+    std::fs::write(&profile, text.replacen(from, to, 1)).unwrap();
+    let output = run(&[
+        "check",
+        "--source",
+        vault.to_str().unwrap(),
+        "--format",
+        "json",
+    ]);
+    let _ = std::fs::remove_dir_all(&vault);
+    let kinds = document(&output)["findings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|finding| finding["title"].as_str().unwrap().to_owned())
+        .collect();
+    (output.status.code(), kinds)
+}
+
+#[test]
+fn check_reports_a_contract_attribute_no_record_carries_and_the_ontology_does_not_define() {
+    let (code, kinds) = check_with(
+        "typo",
+        "    contract:\n      - name\n      - level",
+        "    contract:\n      - name\n      - levle",
+    );
+    assert_eq!(code, Some(1));
+    assert!(
+        kinds.contains(&"unknown contract attribute".to_owned()),
+        "{kinds:?}"
+    );
+}
+
+#[test]
+fn check_reports_a_selected_type_with_no_records() {
+    let (code, kinds) = check_with(
+        "empty",
+        "  roots:\n    - records",
+        "  roots:\n    - records/constraints",
+    );
+    assert_eq!(code, Some(1));
+    assert!(
+        kinds.contains(&"no records selected".to_owned()),
+        "{kinds:?}"
+    );
+}
