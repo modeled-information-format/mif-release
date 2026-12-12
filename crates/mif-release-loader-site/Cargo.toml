@@ -1,0 +1,20 @@
+[package]
+name = "mif-release-loader-site"
+description = "The mif-release loader that generates a static site and Confluence page bodies from a release"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme = "README.md"
+keywords = ["mif", "release", "site"]
+categories = ["data-structures"]
+
+[lints]
+workspace = true
+
+[dependencies]
+
+[dev-dependencies]
+

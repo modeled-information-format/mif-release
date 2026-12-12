@@ -1,0 +1,20 @@
+{
+  "document": "plan",
+  "contractVersion": "0.1.0",
+  "loader": "kb",
+  "release": { "version": "0.8.0", "manifestSha256": "0000000000000000000000000000000000000000000000000000000000000000" },
+  "target": "knowledge base KB12345678, data source DS12345678",
+  "targetRelease": "0.7.0",
+  "items": [
+    {
+      "action": "update",
+      "id": "64a5548b-7f07-50bc-9878-81a825b97b9e",
+      "key": "64a5548b-7f07-50bc-9878-81a825b97b9e",
+      "type": "constraint",
+      "notation": "C-001",
+      "attributes": ["hardness", "release_version"],
+      "reason": "The document in the target differs from the release."
+    }
+  ],
+  "summary": { "create": 0, "update": 1, "retire": 0, "unchanged": 13 }
+}

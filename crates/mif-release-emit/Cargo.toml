@@ -1,0 +1,22 @@
+[package]
+name = "mif-release-emit"
+description = "The output contract of mif-release, the registry of outputs, the output conformance kit, and the outputs themselves"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme = "README.md"
+keywords = ["mif", "release", "output"]
+categories = ["data-structures"]
+
+[lints]
+workspace = true
+
+[dependencies]
+serde_json.workspace = true
+
+[dev-dependencies]
+serde_norway.workspace = true
+

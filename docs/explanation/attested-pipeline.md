@@ -1,7 +1,7 @@
 ---
 diataxis_type: explanation
 title: The attested pipeline model
-description: Why attested-pipeline-template exists, what the build→attest→verify→publish model means, and how the pieces fit together.
+description: Why mif-release exists, what the build→attest→verify→publish model means, and how the pieces fit together.
 ---
 
 # The attested pipeline model
@@ -16,7 +16,7 @@ For ecosystem concepts and the full attestation architecture see the
 
 ## What this template is
 
-`attested-pipeline-template` is a language-agnostic GitHub repository template
+`mif-release` is a language-agnostic GitHub repository template
 that demonstrates the **attested release architecture**. It is a complete,
 working pipeline — not a skeleton — that any team can copy, adapt the build step
 for their toolchain, and have a production-grade attested release pipeline

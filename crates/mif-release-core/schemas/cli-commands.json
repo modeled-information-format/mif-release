@@ -1,0 +1,76 @@
+{
+  "binary": "mif-release",
+  "globalOptions": [
+    {
+      "long": "format",
+      "value": "FORMAT",
+      "values": ["pretty", "json"],
+      "help": "Output form. Defaults to pretty on a terminal and json otherwise."
+    }
+  ],
+  "commands": [
+    {
+      "name": "check",
+      "summary": "Validate the profile, the consumer registry, and every selected record against the source contract.",
+      "options": [
+        { "long": "source", "value": "DIR", "default": ".", "help": "The source repository root." },
+        { "long": "profile", "value": "FILE", "default": "release-profile.yaml", "help": "The profile, relative to the source root." },
+        { "long": "consumers", "value": "FILE", "default": "consumers.yaml", "help": "The consumer registry, relative to the source root. A missing file is an empty registry." }
+      ]
+    },
+    {
+      "name": "diff",
+      "summary": "Compare the source with the previous release, list each change with its kind and level, name the consumers affected, and state the lowest version the next release may take.",
+      "options": [
+        { "long": "source", "value": "DIR", "default": ".", "help": "The source repository root." },
+        { "long": "profile", "value": "FILE", "default": "release-profile.yaml", "help": "The profile, relative to the source root." },
+        { "long": "consumers", "value": "FILE", "default": "consumers.yaml", "help": "The consumer registry, relative to the source root." },
+        { "long": "previous", "value": "DIR", "help": "A directory holding the previous release. Without it, the previous release is rebuilt from the newest release tag." }
+      ]
+    },
+    {
+      "name": "build",
+      "summary": "Build a release directory for a given version. Refuses a version lower than diff computes.",
+      "options": [
+        { "long": "source", "value": "DIR", "default": ".", "help": "The source repository root." },
+        { "long": "profile", "value": "FILE", "default": "release-profile.yaml", "help": "The profile, relative to the source root." },
+        { "long": "consumers", "value": "FILE", "default": "consumers.yaml", "help": "The consumer registry, relative to the source root." },
+        { "long": "previous", "value": "DIR", "help": "A directory holding the previous release." },
+        { "long": "version", "value": "VERSION", "required": true, "help": "The version of the release to build." },
+        { "long": "out", "value": "DIR", "required": true, "help": "The directory to write. It must not exist or must be empty." }
+      ]
+    },
+    {
+      "name": "verify",
+      "summary": "Check a release directory: layout, checksums, schemas, and that the graph projects back to the records without loss.",
+      "positionals": [{ "name": "RELEASE", "help": "The release directory." }],
+      "options": []
+    },
+    {
+      "name": "load",
+      "summary": "Run a loader's describe, plan, apply, or drift against a verified release.",
+      "positionals": [
+        { "name": "LOADER", "help": "The loader's name, as describe lists it." },
+        { "name": "VERB", "values": ["describe", "plan", "apply", "drift"], "help": "The verb to run." }
+      ],
+      "options": [
+        { "long": "release", "value": "DIR", "help": "The release directory. Required for plan, apply, and drift. It is verified before the loader runs." },
+        { "long": "config", "value": "FILE", "help": "The loader's configuration file. Required for plan, apply, and drift." }
+      ]
+    },
+    {
+      "name": "describe",
+      "summary": "Print the interface versions this build supports, the outputs it registers, and the loaders it holds.",
+      "options": []
+    }
+  ],
+  "exitCodes": [
+    { "code": 0, "name": "ok", "meaning": "The command did what it was asked and found nothing wrong." },
+    { "code": 1, "name": "findings", "meaning": "The command ran and found something: check or verify failed, or drift reported a difference." },
+    { "code": 2, "name": "usage", "meaning": "The command line was wrong." },
+    { "code": 3, "name": "refused", "meaning": "The tool refused the request: a version lower than diff computes, a permanent key changed or reused, a release that does not verify, or an output directory that is not empty." },
+    { "code": 4, "name": "input", "meaning": "A file could not be read, or a profile, registry, or configuration file is invalid." },
+    { "code": 5, "name": "target", "meaning": "A loader could not reach its target, or the target refused a request." },
+    { "code": 70, "name": "internal", "meaning": "A fault in the tool." }
+  ]
+}

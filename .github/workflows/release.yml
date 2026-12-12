@@ -93,14 +93,15 @@ jobs:
           VERSION: ${{ needs.meta.outputs.version }}
         run: |
           set -euo pipefail
-          mkdir -p dist
-          # Language-agnostic default: pack a reproducible source tarball.
-          # Replace this block with your toolchain's build command.
-          git archive \
-            --format=tar.gz \
-            --prefix="${NAME}-${VERSION}/" \
-            -o "dist/${NAME}-${VERSION}.tar.gz" \
-            "${GITHUB_SHA}"
+          mkdir -p dist stage
+          # Build the mif-release binary and pack it with the license. The
+          # tarball is the release subject every attestation binds to.
+          # Binaries for more platforms are added at the tool's first release.
+          cargo build --release --locked -p mif-release-cli
+          cp target/release/mif-release LICENSE README.md stage/
+          tar --sort=name --owner=0 --group=0 --numeric-owner \
+            --mtime="@$(git log -1 --format=%ct)" \
+            -czf "dist/${NAME}-${VERSION}.tar.gz" -C stage .
           echo "Built: dist/${NAME}-${VERSION}.tar.gz"
           sha256sum dist/*
 

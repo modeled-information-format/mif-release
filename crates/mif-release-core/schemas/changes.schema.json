@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://modeled-information-format.github.io/mif-release/schema/changes.schema.json",
+  "title": "Change list",
+  "description": "changes.json in a release, and the document the diff command prints. Each change since the previous release with its kind, its level, and the registered consumers it affects.",
+  "x-interface": "release-format",
+  "x-interface-version": "0.1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["formatVersion", "version", "previousVersion", "level", "breaking", "minimumVersion", "changes", "refusals"],
+  "properties": {
+    "formatVersion": { "$ref": "#/$defs/semver" },
+    "version": {
+      "description": "The release this list belongs to. Null in the output of diff, which runs before a version is chosen.",
+      "oneOf": [{ "$ref": "#/$defs/semver" }, { "type": "null" }]
+    },
+    "previousVersion": { "oneOf": [{ "$ref": "#/$defs/semver" }, { "type": "null" }] },
+    "level": {
+      "description": "The most severe level among the changes. 'initial' for a first release, 'none' when nothing changed.",
+      "enum": ["initial", "none", "patch", "minor", "major"]
+    },
+    "breaking": {
+      "description": "True when any change is major. Below version 1.0 a major change raises only the minor number, and this field still says it is breaking.",
+      "type": "boolean"
+    },
+    "minimumVersion": {
+      "description": "The lowest version the next release may take. Null when a refusal stands or nothing changed.",
+      "oneOf": [{ "$ref": "#/$defs/semver" }, { "type": "null" }]
+    },
+    "changes": {
+      "description": "Sorted by permanent key, then kind, then attribute.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/change" }
+    },
+    "refusals": {
+      "description": "Changes that may not be released at any level. A build is refused while this list is not empty. Always empty in a published release.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "summary"],
+        "properties": {
+          "kind": { "enum": ["key-changed", "key-reused", "record-removed"] },
+          "key": { "$ref": "#/$defs/key" },
+          "notation": { "type": "string" },
+          "summary": { "type": "string" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "key": {
+      "description": "A permanent key: the document id, a UUID.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "level", "breaking", "summary", "consumers"],
+      "properties": {
+        "kind": {
+          "enum": [
+            "correction",
+            "record-added",
+            "renamed",
+            "redefined",
+            "attribute-changed",
+            "moved",
+            "status-changed",
+            "binding-added",
+            "binding-removed",
+            "strength-changed",
+            "split",
+            "merged",
+            "retired",
+            "contract-attribute-removed",
+            "contract-attribute-renamed",
+            "output-removed",
+            "output-reshaped"
+          ]
+        },
+        "level": { "enum": ["patch", "minor", "major"] },
+        "breaking": { "type": "boolean" },
+        "key": {
+          "description": "The record changed. Absent for a change to the contract or to an output, which belongs to no one record.",
+          "$ref": "#/$defs/key"
+        },
+        "type": { "description": "The record's entity type, or the type whose contract changed.", "type": "string" },
+        "notation": { "type": "string" },
+        "attribute": { "type": "string" },
+        "relationship": {
+          "description": "For a binding change: the relationship type and the permanent keys at each end.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "from", "to"],
+          "properties": {
+            "type": { "type": "string" },
+            "from": { "$ref": "#/$defs/key" },
+            "to": { "$ref": "#/$defs/key" }
+          }
+        },
+        "related": {
+          "description": "For a split or merge: the permanent keys of the successors or of the records merged.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/key" }
+        },
+        "from": { "description": "The value before." },
+        "to": { "description": "The value after." },
+        "summary": { "description": "One sentence a person can read.", "type": "string" },
+        "consumers": {
+          "description": "Names of the registered consumers whose declared dependencies this change touches, sorted.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}

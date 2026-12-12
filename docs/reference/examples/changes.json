@@ -1,0 +1,24 @@
+{
+  "formatVersion": "0.1.0",
+  "version": "0.8.0",
+  "previousVersion": "0.7.0",
+  "level": "major",
+  "breaking": true,
+  "minimumVersion": "0.8.0",
+  "changes": [
+    {
+      "kind": "strength-changed",
+      "level": "major",
+      "breaking": true,
+      "key": "64a5548b-7f07-50bc-9878-81a825b97b9e",
+      "type": "constraint",
+      "notation": "C-001",
+      "attribute": "hardness",
+      "from": "hard",
+      "to": "firm",
+      "summary": "C-001 Crew rest between duties: hardness changed from hard to firm.",
+      "consumers": ["policy-checks"]
+    }
+  ],
+  "refusals": []
+}

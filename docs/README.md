@@ -1,49 +1,62 @@
 ---
 diataxis_type: reference
 title: Documentation index
-description: Index of all attested-pipeline-template documentation, organized by Diátaxis type.
+description: Index of the mif-release documentation, by Diátaxis type.
 ---
 
-# attested-pipeline-template — documentation
+# mif-release documentation
 
-Documentation for `attested-pipeline-template`, organized by
-[Diátaxis](https://diataxis.fr/) type.
-
----
-
-## How-to guides
-
-Task-oriented. Follow these when you want to accomplish a specific goal.
-
-| Guide | Summary |
-|---|---|
-| [Instantiate with Copier](how-to/instantiate-with-copier.md) | Stand up a new project from this template and pull future improvements with `copier update` |
-
----
+Organized by [Diátaxis](https://diataxis.fr/) type. Pages marked "to come" are
+written in the build stage that implements what they describe.
 
 ## Reference
 
-Austere, factual machinery description. Consult these when you need to know
-exactly what a workflow does, what predicates it produces, or what commands to
-run.
-
-| Reference | Summary |
+| Page | Summary |
 |---|---|
-| [Quality gates and workflows](reference/gates.md) | Every workflow (`ci.yml`, `quality-gates.yml`, `release.yml`, `dast.yml`) — jobs, triggers, predicate types, signing identities, and verification commands |
+| [Source contract](reference/source-contract.md) | What a vault must provide to be released |
+| [Profile](reference/profile.md) | The `release-profile.yaml` file |
+| [Release format](reference/release-format.md) | The release directory, the manifest, the change list, the kinds of change, and the version rules |
+| [Output contract](reference/output-contract.md) | What every output declares and the rules it follows |
+| [Loader contract](reference/loader-contract.md) | The four verbs, their documents, the rules, and the process protocol |
+| [Consumer registry](reference/consumer-registry.md) | The `consumers.yaml` file |
+| [Command line](reference/command-line.md) | Commands, options, output, and exit codes |
+| [Example documents](reference/examples/) | One valid example of each document, checked in every test run |
+| [Quality gates and workflows](reference/gates.md) | The attested pipeline's workflows, as the template ships them |
+| One page for each output and each loader | To come |
 
----
+## How-to
+
+To come: add an output; write a loader; choose between an output and a loader;
+adopt `mif-release` in a vault; write a profile for another ontology; verify a
+release as a consumer.
 
 ## Explanation
 
-Discursive background. Read these to understand why the template is structured
-the way it is.
-
-| Explanation | Summary |
+| Page | Summary |
 |---|---|
-| [The attested pipeline model](explanation/attested-pipeline.md) | The build→attest→verify→publish invariant, the SLSA Build L3 seam, why fail-closed verification matters, and how merge-time and release-time gates differ |
+| [The attested pipeline model](explanation/attested-pipeline.md) | The build, attest, verify, publish invariant the tool's own releases follow |
 
----
+To come: why one master and one direction; permanent key and notation; how
+change levels are decided.
 
-For consumer-facing verification instructions see [`SECURITY.md`](../SECURITY.md).
-For the org-wide attestation architecture and ecosystem concepts see the
-[modeled-information-format docs](https://modeled-information-format.github.io/docs/).
+## Tutorial
+
+To come: build and verify a first release from the fixture vault.
+
+## Decisions
+
+Each is a Structured MADR record in [decisions/](decisions/).
+
+| Record | Status |
+|---|---|
+| [0001 Seven versioned interfaces](decisions/0001-seven-versioned-interfaces.md) | Accepted |
+| [0002 Consume mif-rs from crates.io](decisions/0002-consume-mif-rs-from-crates-io.md) | Accepted |
+| [0003 Projection and ontology interfaces of mif-rs](decisions/0003-projection-and-ontology-apis.md) | Proposed |
+| [0004 MIT license](decisions/0004-mit-license.md) | Accepted |
+| [0005 ArchiMate exchange schema 3.1](decisions/0005-archimate-exchange-schema-3-1.md) | Accepted |
+| [0006 Template and automation identities](decisions/0006-template-and-automation-identities.md) | Accepted |
+| [0007 Open Policy Agent bundle format](decisions/0007-opa-bundle-format.md) | Accepted |
+| [0008 Amazon Bedrock knowledge base ingestion](decisions/0008-amazon-bedrock-knowledge-base-ingestion.md) | Proposed |
+
+The repository was instantiated from the organization's release template; see
+[instance.md](instance.md).

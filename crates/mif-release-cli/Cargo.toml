@@ -1,0 +1,27 @@
+[package]
+name = "mif-release-cli"
+description = "The mif-release command line: check, diff, build, verify, load, and describe"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme = "README.md"
+keywords = ["mif", "release", "cli"]
+categories = ["command-line-utilities"]
+
+[[bin]]
+name = "mif-release"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+mif-release-core.workspace = true
+mif-problem.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+

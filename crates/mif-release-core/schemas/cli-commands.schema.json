@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://modeled-information-format.github.io/mif-release/schema/cli-commands.schema.json",
+  "title": "Command definitions",
+  "description": "The commands, their options, and the exit codes, as data. cli-commands.json holds the definitions; a test compares it with the binary's own argument definitions, and the command line reference page is generated from the binary.",
+  "x-interface": "command-line",
+  "x-interface-version": "0.1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["binary", "globalOptions", "commands", "exitCodes"],
+  "properties": {
+    "binary": { "const": "mif-release" },
+    "globalOptions": { "type": "array", "items": { "$ref": "#/$defs/option" } },
+    "commands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "summary", "options"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z][a-z-]*$" },
+          "summary": { "type": "string", "minLength": 1 },
+          "positionals": { "type": "array", "items": { "$ref": "#/$defs/positional" } },
+          "options": { "type": "array", "items": { "$ref": "#/$defs/option" } }
+        }
+      }
+    },
+    "exitCodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "name", "meaning"],
+        "properties": {
+          "code": { "type": "integer", "minimum": 0, "maximum": 255 },
+          "name": { "type": "string", "pattern": "^[a-z][a-z-]*$" },
+          "meaning": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "option": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["long", "help"],
+      "properties": {
+        "long": { "type": "string", "pattern": "^[a-z][a-z-]*$" },
+        "value": { "description": "The value's placeholder name. Absent for a flag.", "type": "string" },
+        "values": { "description": "The allowed values, when the set is closed.", "type": "array", "items": { "type": "string" } },
+        "default": { "type": "string" },
+        "required": { "type": "boolean", "default": false },
+        "help": { "type": "string", "minLength": 1 }
+      }
+    },
+    "positional": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "help"],
+      "properties": {
+        "name": { "type": "string" },
+        "values": { "type": "array", "items": { "type": "string" } },
+        "required": { "type": "boolean", "default": true },
+        "help": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

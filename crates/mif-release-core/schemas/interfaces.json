@@ -1,0 +1,53 @@
+{
+  "interfaces": [
+    {
+      "name": "source-contract",
+      "version": "0.1.0",
+      "title": "Source contract",
+      "schemas": ["source-record.schema.json"],
+      "page": "docs/reference/source-contract.md"
+    },
+    {
+      "name": "profile",
+      "version": "0.1.0",
+      "title": "Profile",
+      "schemas": ["profile.schema.json"],
+      "page": "docs/reference/profile.md"
+    },
+    {
+      "name": "release-format",
+      "version": "0.1.0",
+      "title": "Release format",
+      "schemas": ["manifest.schema.json", "changes.schema.json"],
+      "page": "docs/reference/release-format.md"
+    },
+    {
+      "name": "output-contract",
+      "version": "0.1.0",
+      "title": "Output contract",
+      "schemas": ["output-descriptor.schema.json"],
+      "page": "docs/reference/output-contract.md"
+    },
+    {
+      "name": "loader-contract",
+      "version": "0.1.0",
+      "title": "Loader contract",
+      "schemas": ["loader-documents.schema.json"],
+      "page": "docs/reference/loader-contract.md"
+    },
+    {
+      "name": "consumer-registry",
+      "version": "0.1.0",
+      "title": "Consumer registry",
+      "schemas": ["consumers.schema.json"],
+      "page": "docs/reference/consumer-registry.md"
+    },
+    {
+      "name": "command-line",
+      "version": "0.1.0",
+      "title": "Command line",
+      "schemas": ["cli-output.schema.json", "cli-commands.schema.json"],
+      "page": "docs/reference/command-line.md"
+    }
+  ]
+}

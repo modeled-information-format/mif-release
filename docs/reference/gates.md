@@ -113,10 +113,10 @@ gh attestation verify "$ARTIFACT" \
 
 # Provenance and SBOM (signed by this repo's release.yml)
 gh attestation verify "$ARTIFACT" \
-  --repo modeled-information-format/attested-pipeline-template \
+  --repo modeled-information-format/mif-release \
   --predicate-type "https://slsa.dev/provenance/v1"
 
 gh attestation verify "$ARTIFACT" \
-  --repo modeled-information-format/attested-pipeline-template \
+  --repo modeled-information-format/mif-release \
   --predicate-type "https://cyclonedx.org/bom"
 ```

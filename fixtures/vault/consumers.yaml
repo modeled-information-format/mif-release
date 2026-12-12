@@ -1,0 +1,46 @@
+# The fixture consumer registry. Every consumer here is invented.
+interfaceVersion: 0.1.0
+consumers:
+  - name: policy-checks
+    description: Pipeline checks that test a design against the accepted constraints bound to its capability.
+    owner: Platform engineering lead
+    loader: opa
+    reads: [policy]
+    statuses: [accepted, retiring]
+    dependsOn:
+      attributes:
+        constraint: [hardness, statements, exception_path]
+      relationships: [constrains]
+      values:
+        constraint: [hardness]
+
+  - name: harbour-handbook
+    description: The published handbook pages that list every capability and constraint.
+    owner: Operations editor
+    loader: site
+    reads: [tables]
+    statuses: [proposed, accepted, retiring, retired]
+    dependsOn:
+      attributes:
+        business-capability: [name, definition, tier]
+        constraint: [name, statements]
+
+  - name: crew-assistant
+    description: A retrieval assistant that answers crew questions from the model.
+    owner: Knowledge services lead
+    loader: kb
+    reads: [knowledge]
+    statuses: [accepted, retiring]
+    dependsOn:
+      attributes:
+        business-capability: [name, definition]
+        constraint: [statements]
+
+  - name: planning-workbook
+    description: A spreadsheet that reads the capability table directly, with no loader.
+    owner: Planning analyst
+    reads: [tables]
+    statuses: [accepted, retiring]
+    dependsOn:
+      attributes:
+        business-capability: [level, parent_id]

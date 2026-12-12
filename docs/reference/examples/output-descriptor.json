@@ -1,0 +1,33 @@
+{
+  "contractVersion": "0.1.0",
+  "name": "tables",
+  "version": "0.1.0",
+  "summary": "Flat tables, one for each entity type and one for each relationship type, as CSV and JSON.",
+  "reads": ["identity", "records", "relationships", "profile-contract"],
+  "mapping": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "columns": {
+          "description": "The columns of each entity type's table, in order. The default is key, notation, status, then the contract attributes in profile order.",
+          "type": "object",
+          "additionalProperties": { "type": "array", "items": { "type": "string" } },
+          "default": {}
+        }
+      }
+    }
+  },
+  "writes": [
+    { "pattern": "{type}.csv", "mediaType": "text/csv" },
+    { "pattern": "{type}.json", "mediaType": "application/json" },
+    { "pattern": "{relationship}.csv", "mediaType": "text/csv" },
+    { "pattern": "{relationship}.json", "mediaType": "application/json" }
+  ],
+  "check": {
+    "kind": "json-schema",
+    "description": "Each JSON table validates against the schema the schema output emits for it, and each CSV table has the same rows."
+  },
+  "carriesVersion": "The releaseVersion member of each JSON table.",
+  "referencePage": "docs/reference/outputs/tables.md"
+}

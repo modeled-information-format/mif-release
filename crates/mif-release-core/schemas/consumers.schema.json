@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://modeled-information-format.github.io/mif-release/schema/consumers.schema.json",
+  "title": "Consumer registry",
+  "description": "consumers.yaml: the systems that load releases, who owns each, and what each depends on. Change classification reads it.",
+  "x-interface": "consumer-registry",
+  "x-interface-version": "0.1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["interfaceVersion", "consumers"],
+  "properties": {
+    "interfaceVersion": { "$ref": "#/$defs/semver" },
+    "consumers": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/consumer" }
+    }
+  },
+  "$defs": {
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "consumer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "owner", "reads", "dependsOn"],
+      "properties": {
+        "name": { "description": "Unique within the file. The change list names consumers by this.", "$ref": "#/$defs/slug" },
+        "description": { "type": "string" },
+        "owner": {
+          "description": "The role that owns the consumer and the copy it holds. A role, not a person.",
+          "type": "string",
+          "minLength": 1
+        },
+        "loader": {
+          "description": "The loader that carries releases to it. Absent for a consumer that reads release files directly.",
+          "$ref": "#/$defs/slug"
+        },
+        "reads": {
+          "description": "The outputs it reads, by name.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/slug" }
+        },
+        "statuses": {
+          "description": "The release statuses it takes. A record leaving this set is, for this consumer, a removal.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["proposed", "accepted", "retiring", "retired"] },
+          "default": ["accepted", "retiring"]
+        },
+        "dependsOn": {
+          "description": "What it depends on. A change that removes or alters one of these is a major change, and the change list names this consumer.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "attributes": {
+              "description": "Contract attributes by entity type. A removal or rename of one is major for this consumer; a change of value is reported with this consumer named.",
+              "type": "object",
+              "propertyNames": { "$ref": "#/$defs/slug" },
+              "additionalProperties": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": { "type": "string", "minLength": 1 }
+              }
+            },
+            "relationships": {
+              "description": "Relationship types whose bindings a check of this consumer rests on. A binding added or removed, or a change of strength on a bound rule, is major for this consumer.",
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/slug" }
+            },
+            "values": {
+              "description": "Attributes whose particular values a check rests on, by entity type. A change of value is major for this consumer.",
+              "type": "object",
+              "propertyNames": { "$ref": "#/$defs/slug" },
+              "additionalProperties": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

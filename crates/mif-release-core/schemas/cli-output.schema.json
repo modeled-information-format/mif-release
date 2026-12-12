@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://modeled-information-format.github.io/mif-release/schema/cli-output.schema.json",
+  "title": "Command output",
+  "description": "What each command writes to standard output under --format json when it succeeds. A failure writes a problem details document to standard error instead and exits with the problem's exit code.",
+  "x-interface": "command-line",
+  "x-interface-version": "0.1.0",
+  "type": "object",
+  "required": ["command"],
+  "oneOf": [
+    { "$ref": "#/$defs/check" },
+    { "$ref": "#/$defs/diff" },
+    { "$ref": "#/$defs/build" },
+    { "$ref": "#/$defs/verify" },
+    { "$ref": "#/$defs/load" },
+    { "$ref": "#/$defs/describe" }
+  ],
+  "$defs": {
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "finding": {
+      "description": "One thing a check found. Each is a problem details document that names the file, the record, and the attribute at fault where there is one.",
+      "type": "object",
+      "required": ["type", "title", "status", "detail"],
+      "properties": {
+        "type": { "type": "string", "format": "uri" },
+        "title": { "type": "string" },
+        "status": { "type": "integer" },
+        "detail": { "type": "string" },
+        "instance": { "type": "string" },
+        "path": { "type": "string" },
+        "key": { "type": "string" },
+        "attribute": { "type": "string" }
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["command", "ok", "profile", "records", "findings"],
+      "properties": {
+        "command": { "const": "check" },
+        "ok": { "type": "boolean" },
+        "profile": { "type": "string" },
+        "records": {
+          "description": "Selected records by entity type.",
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } }
+      }
+    },
+    "diff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["command", "changes"],
+      "properties": {
+        "command": { "const": "diff" },
+        "changes": {
+          "description": "A change list, as changes.schema.json defines it, with version null.",
+          "$ref": "https://modeled-information-format.github.io/mif-release/schema/changes.schema.json"
+        }
+      }
+    },
+    "build": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["command", "version", "directory", "manifestSha256", "files"],
+      "properties": {
+        "command": { "const": "build" },
+        "version": { "$ref": "#/$defs/semver" },
+        "directory": { "type": "string" },
+        "manifestSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "files": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "verify": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["command", "ok", "version", "manifestSha256", "checks"],
+      "properties": {
+        "command": { "const": "verify" },
+        "ok": { "type": "boolean" },
+        "version": { "$ref": "#/$defs/semver" },
+        "manifestSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "checks": {
+          "description": "One entry for the layout, one for the checksums, and one for each output's declared check.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "ok", "findings"],
+            "properties": {
+              "name": { "type": "string" },
+              "ok": { "type": "boolean" },
+              "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } }
+            }
+          }
+        }
+      }
+    },
+    "load": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["command", "verb", "document"],
+      "properties": {
+        "command": { "const": "load" },
+        "verb": { "enum": ["describe", "plan", "apply", "drift"] },
+        "document": {
+          "description": "The loader's document for the verb, as loader-documents.schema.json defines it.",
+          "$ref": "https://modeled-information-format.github.io/mif-release/schema/loader-documents.schema.json"
+        }
+      }
+    },
+    "describe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["command", "tool", "interfaces", "outputs", "loaders"],
+      "properties": {
+        "command": { "const": "describe" },
+        "tool": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "version"],
+          "properties": {
+            "name": { "const": "mif-release" },
+            "version": { "type": "string" }
+          }
+        },
+        "interfaces": {
+          "description": "The seven interfaces and the version of each this build supports.",
+          "type": "array",
+          "minItems": 7,
+          "maxItems": 7,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "version"],
+            "properties": {
+              "name": {
+                "enum": [
+                  "source-contract",
+                  "profile",
+                  "release-format",
+                  "output-contract",
+                  "loader-contract",
+                  "consumer-registry",
+                  "command-line"
+                ]
+              },
+              "version": { "$ref": "#/$defs/semver" }
+            }
+          }
+        },
+        "outputs": {
+          "description": "The registered outputs, each as an output descriptor.",
+          "type": "array",
+          "items": { "$ref": "https://modeled-information-format.github.io/mif-release/schema/output-descriptor.schema.json" }
+        },
+        "loaders": {
+          "description": "The loaders this build holds, each as a description document.",
+          "type": "array",
+          "items": { "$ref": "https://modeled-information-format.github.io/mif-release/schema/loader-documents.schema.json#/$defs/description" }
+        }
+      }
+    }
+  }
+}

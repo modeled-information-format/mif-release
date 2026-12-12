@@ -1,0 +1,25 @@
+{
+  "document": "description",
+  "contractVersion": "0.1.0",
+  "loader": { "name": "opa", "version": "0.1.0" },
+  "summary": "Packages a release's policy data as an Open Policy Agent bundle.",
+  "reads": ["policy"],
+  "configuration": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["target"],
+    "properties": {
+      "target": { "description": "The directory the bundle is written to and compared against.", "type": "string" }
+    }
+  },
+  "environment": [
+    {
+      "name": "MIF_RELEASE_OPA_SIGNING_KEY",
+      "required": false,
+      "secret": true,
+      "purpose": "The private key that signs the bundle. Without it the bundle is unsigned."
+    }
+  ],
+  "matchesOn": "permanent-key",
+  "recordsVersionIn": "The revision field of the bundle manifest."
+}

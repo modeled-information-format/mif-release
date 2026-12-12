@@ -1,6 +1,6 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "https://modeled-information-format.github.io/vex/attested-pipeline-template/v1",
+  "@id": "https://modeled-information-format.github.io/vex/mif-release/v1",
   "author": "modeled-information-format",
   "role": "Project Maintainer",
   "timestamp": "2026-06-19T00:00:00Z",
@@ -9,7 +9,7 @@
     {
       "vulnerability": { "name": "CVE-0000-00000" },
       "products": [
-        { "@id": "pkg:generic/attested-pipeline-template" }
+        { "@id": "pkg:generic/mif-release" }
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",

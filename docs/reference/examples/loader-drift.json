@@ -1,0 +1,18 @@
+{
+  "document": "drift",
+  "contractVersion": "0.1.0",
+  "loader": "kb",
+  "release": { "version": "0.8.0", "manifestSha256": "0000000000000000000000000000000000000000000000000000000000000000" },
+  "target": "knowledge base KB12345678, data source DS12345678",
+  "targetRelease": "0.7.0",
+  "inSync": false,
+  "differences": [
+    {
+      "kind": "version-mismatch",
+      "id": "fda9217c-d684-51ba-a667-b7f4a6281fc0",
+      "key": "fda9217c-d684-51ba-a667-b7f4a6281fc0",
+      "attribute": "release_version",
+      "detail": "The target holds release 0.7.0 for VO.2; the release is 0.8.0."
+    }
+  ]
+}

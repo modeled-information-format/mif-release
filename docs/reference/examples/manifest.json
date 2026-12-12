@@ -1,0 +1,29 @@
+{
+  "formatVersion": "0.1.0",
+  "release": {
+    "version": "0.1.0",
+    "previousVersion": null,
+    "date": "2026-03-16T09:00:00Z",
+    "sourceCommit": "1111111111111111111111111111111111111111"
+  },
+  "profile": { "name": "enterprise-architecture", "version": "0.1.0", "interfaceVersion": "0.1.0" },
+  "ontology": { "id": "enterprise-architecture", "version": "0.4.0" },
+  "tool": { "name": "mif-release", "version": "0.1.0" },
+  "counts": {
+    "records": {
+      "business-capability": { "total": 9, "proposed": 3, "accepted": 5, "retiring": 1, "retired": 0 },
+      "constraint": { "total": 5, "proposed": 1, "accepted": 2, "retiring": 0, "retired": 2 }
+    },
+    "relationships": { "constrains": 6 }
+  },
+  "outputs": [
+    { "name": "graph", "version": "0.1.0" },
+    { "name": "tables", "version": "0.1.0" }
+  ],
+  "files": [
+    { "path": "CHANGES.md", "size": 120, "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "mediaType": "text/markdown" },
+    { "path": "changes.json", "size": 210, "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "mediaType": "application/json" },
+    { "path": "graph/records.jsonld", "size": 18200, "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "mediaType": "application/ld+json", "output": "graph" },
+    { "path": "tables/business-capability.csv", "size": 1900, "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "mediaType": "text/csv", "output": "tables" }
+  ]
+}

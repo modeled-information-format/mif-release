@@ -1,0 +1,143 @@
+# The fixture history. Each step is a directory of files laid over the state
+# the step before it left, starting from fixtures/vault, which is release 0.1.0.
+# The classification tests replay the steps in order, tag each one, and compare
+# what diff reports with what is expected here. Each change kind appears at
+# least once. Below version 1.0 a major change raises the minor number, and the
+# change list still marks it as breaking.
+baseline:
+  version: 0.1.0
+  expect:
+    level: initial
+steps:
+  - step: 01-correction
+    summary: "A spelling fix in the body text of one record; no contract attribute changes."
+    version: 0.1.1
+    expect:
+      level: patch
+      breaking: false
+      minimumVersion: 0.1.1
+      changes:
+        - kind: correction
+          consumers: []
+  - step: 02-record-added
+    summary: "A new proposed capability under Harbour Maintenance."
+    version: 0.2.0
+    expect:
+      level: minor
+      breaking: false
+      minimumVersion: 0.2.0
+      changes:
+        - kind: record-added
+          consumers: []
+  - step: 03-renamed
+    summary: "Ticket Sales is renamed Fare Sales; scope unchanged."
+    version: 0.3.0
+    expect:
+      level: minor
+      breaking: false
+      minimumVersion: 0.3.0
+      changes:
+        - kind: renamed
+          consumers: [crew-assistant, harbour-handbook]
+  - step: 04-moved
+    summary: "Tide Signalling moves from Harbour Maintenance to Vessel Operations. The permanent key stays; the notation changes and the old one is kept."
+    version: 0.4.0
+    expect:
+      level: minor
+      breaking: false
+      minimumVersion: 0.4.0
+      changes:
+        - kind: moved
+          consumers: []
+  - step: 05-status-changed
+    summary: "Harbour Maintenance goes from proposed to active."
+    version: 0.5.0
+    expect:
+      level: minor
+      breaking: false
+      minimumVersion: 0.5.0
+      changes:
+        - kind: status-changed
+          consumers: []
+  - step: 06-binding-added
+    summary: "A proposed constraint binds one more capability. No registered consumer's check takes proposed constraints."
+    version: 0.6.0
+    expect:
+      level: minor
+      breaking: false
+      minimumVersion: 0.6.0
+      changes:
+        - kind: binding-added
+          consumers: []
+  - step: 07-binding-removed
+    summary: "An accepted constraint stops binding Fare Sales. A registered consumer's check depends on the binding."
+    version: 0.7.0
+    expect:
+      level: major
+      breaking: true
+      minimumVersion: 0.7.0
+      changes:
+        - kind: binding-removed
+          consumers: [policy-checks]
+  - step: 08-strength-changed
+    summary: "The crew rest constraint goes from hard to firm."
+    version: 0.8.0
+    expect:
+      level: major
+      breaking: true
+      minimumVersion: 0.8.0
+      changes:
+        - kind: strength-changed
+          consumers: [policy-checks]
+  - step: 09-split
+    summary: "The timetable lead time constraint is split into one for seasonal changes and one for short-notice changes."
+    version: 0.9.0
+    expect:
+      level: major
+      breaking: true
+      minimumVersion: 0.9.0
+      changes:
+        - kind: record-added
+          consumers: []
+        - kind: record-added
+          consumers: []
+        - kind: split
+          consumers: [crew-assistant, harbour-handbook, policy-checks]
+  - step: 10-merged
+    summary: "The two timetable constraints are merged back into one."
+    version: 0.10.0
+    expect:
+      level: major
+      breaking: true
+      minimumVersion: 0.10.0
+      changes:
+        - kind: record-added
+          consumers: []
+        - kind: merged
+          consumers: [crew-assistant, harbour-handbook, policy-checks]
+  - step: 11-retired
+    summary: "The crew rest constraint is retired from use with no successor. It stays in the release with status retired."
+    version: 0.11.0
+    expect:
+      level: major
+      breaking: true
+      minimumVersion: 0.11.0
+      changes:
+        - kind: retired
+          consumers: [crew-assistant, harbour-handbook, policy-checks]
+  - step: 12-contract-attribute-removed
+    summary: "The profile drops tier from the capability contract. A registered consumer depends on it."
+    version: 0.12.0
+    expect:
+      level: major
+      breaking: true
+      minimumVersion: 0.12.0
+      changes:
+        - kind: contract-attribute-removed
+          consumers: [harbour-handbook]
+  - step: 13-key-changed
+    summary: "The fog signal record keeps its notation and is given a new document id. This is refused at any level."
+    expect:
+      refused:
+        kind: key-changed
+        notation: C-005

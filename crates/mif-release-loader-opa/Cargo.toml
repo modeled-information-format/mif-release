@@ -1,0 +1,20 @@
+[package]
+name = "mif-release-loader-opa"
+description = "The mif-release loader that packages a release's policy data as an Open Policy Agent bundle"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme = "README.md"
+keywords = ["mif", "release", "opa"]
+categories = ["data-structures"]
+
+[lints]
+workspace = true
+
+[dependencies]
+
+[dev-dependencies]
+

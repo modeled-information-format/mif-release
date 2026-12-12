@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://modeled-information-format.github.io/mif-release/schema/source-record.schema.json",
+  "title": "Source record",
+  "description": "What a record must carry, beyond a valid MIF document, to be released. Applied to the JSON-LD projection of each selected document. Rules that depend on the profile (the status attribute, the parent attribute) are checked by the tool, not by this schema.",
+  "x-interface": "source-contract",
+  "x-interface-version": "0.1.0",
+  "type": "object",
+  "required": ["@id", "ontology", "entity"],
+  "properties": {
+    "@id": {
+      "description": "The permanent key in its IRI form. The document's frontmatter id is a UUID; the projection writes it as urn:mif:<uuid>. It never changes and is never reused.",
+      "type": "string",
+      "pattern": "^urn:mif:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "ontology": {
+      "description": "The ontology pin. The id must be the profile's ontology or one that extends it, and the version must satisfy the profile's accepted versions.",
+      "type": "object",
+      "required": ["id", "version"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 }
+      }
+    },
+    "entity": {
+      "description": "The entity block. Its attributes are validated against the ontology's schema for the entity type.",
+      "type": "object",
+      "required": ["name", "entity_type", "entity_id"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "entity_type": {
+          "description": "An entity type the profile selects.",
+          "type": "string",
+          "minLength": 1
+        },
+        "entity_id": {
+          "description": "The notation: the identifier people read. It may change; earlier notations are kept where the profile says.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

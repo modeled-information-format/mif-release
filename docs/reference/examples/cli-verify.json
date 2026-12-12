@@ -1,0 +1,11 @@
+{
+  "command": "verify",
+  "ok": true,
+  "version": "0.1.0",
+  "manifestSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "checks": [
+    { "name": "layout", "ok": true, "findings": [] },
+    { "name": "checksums", "ok": true, "findings": [] },
+    { "name": "output:graph", "ok": true, "findings": [] }
+  ]
+}

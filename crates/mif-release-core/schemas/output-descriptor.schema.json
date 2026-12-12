@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://modeled-information-format.github.io/mif-release/schema/output-descriptor.schema.json",
+  "title": "Output descriptor",
+  "description": "What an output declares about itself. Every output module returns one, the describe command prints them, and the output conformance kit checks the module against it.",
+  "x-interface": "output-contract",
+  "x-interface-version": "0.1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contractVersion", "name", "version", "summary", "reads", "mapping", "writes", "check", "referencePage"],
+  "properties": {
+    "contractVersion": {
+      "description": "The version of the output contract the module implements.",
+      "$ref": "#/$defs/semver"
+    },
+    "name": {
+      "description": "The output's name, which is the name of the directory it owns in a release.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "version": {
+      "description": "Changes when the shape of what the output writes changes.",
+      "$ref": "#/$defs/semver"
+    },
+    "summary": { "type": "string", "minLength": 1 },
+    "reads": {
+      "description": "The parts of the release model the output reads. It reads nothing else: not the source vault, not another output's files.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["identity", "records", "relationships", "ontology", "profile-contract"] }
+    },
+    "mapping": {
+      "description": "The output's own section of the profile.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema"],
+      "properties": {
+        "schema": {
+          "description": "A JSON Schema for the section. Every property has a default, so an empty section is valid.",
+          "type": "object"
+        }
+      }
+    },
+    "writes": {
+      "description": "The files the output writes, as path patterns relative to its own directory, each with its media type. A file that matches no pattern fails the kit.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["pattern", "mediaType"],
+        "properties": {
+          "pattern": {
+            "description": "A glob. '*' matches within one path segment; '{type}', '{relationship}' and '{key}' stand for an entity type, a relationship type, and a permanent key.",
+            "type": "string",
+            "minLength": 1
+          },
+          "mediaType": { "type": "string", "minLength": 1 },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "check": {
+      "description": "How verify checks what the output wrote.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "description"],
+      "properties": {
+        "kind": { "enum": ["json-schema", "xml-schema", "shapes", "round-trip", "meta-schema", "structural"] },
+        "description": { "type": "string", "minLength": 1 }
+      }
+    },
+    "carriesVersion": {
+      "description": "Where in its files the output writes the release version, or null when the form has no place for one.",
+      "oneOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }]
+    },
+    "referencePage": {
+      "description": "Path of the output's reference page in the repository.",
+      "type": "string",
+      "pattern": "^docs/reference/outputs/[a-z0-9-]+\\.md$"
+    }
+  },
+  "$defs": {
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    }
+  }
+}

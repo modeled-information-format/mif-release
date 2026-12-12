@@ -1,0 +1,256 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://modeled-information-format.github.io/mif-release/schema/profile.schema.json",
+  "title": "Release profile",
+  "description": "release-profile.yaml: what a vault releases and how each output is shaped.",
+  "x-interface": "profile",
+  "x-interface-version": "0.1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["interfaceVersion", "name", "version", "ontology", "selection", "types"],
+  "properties": {
+    "interfaceVersion": {
+      "description": "The version of the profile interface this file is written against.",
+      "$ref": "#/$defs/semver"
+    },
+    "name": { "$ref": "#/$defs/slug" },
+    "version": { "description": "The version of this profile.", "$ref": "#/$defs/semver" },
+    "description": { "type": "string" },
+    "ontology": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "versions"],
+      "properties": {
+        "id": { "description": "The ontology whose entity types the profile selects.", "$ref": "#/$defs/slug" },
+        "versions": {
+          "description": "The ontology versions the profile accepts, as a version requirement, for example '>=0.4.0, <0.5.0'.",
+          "type": "string",
+          "minLength": 1
+        },
+        "corpus": {
+          "description": "Directory of ontology definitions, relative to the source repository root.",
+          "type": "string",
+          "default": "ontologies"
+        }
+      }
+    },
+    "release": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tagPrefix": {
+          "description": "Prefix of the git tags that mark releases. The tag for release 0.3.0 is the prefix followed by 0.3.0.",
+          "type": "string",
+          "default": "v"
+        }
+      }
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["types"],
+      "properties": {
+        "types": {
+          "description": "The entity types to release.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/slug" }
+        },
+        "roots": {
+          "description": "Folders to read, relative to the source repository root.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 },
+          "default": ["."]
+        },
+        "namespaces": {
+          "description": "If present, only documents whose namespace starts with one of these are read.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "types": {
+      "description": "The record shape for each selected entity type. Every type in selection.types has an entry.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/slug" },
+      "additionalProperties": { "$ref": "#/$defs/typeShape" }
+    },
+    "relationships": {
+      "description": "The relationship types carried into the release.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/relationship" },
+      "default": []
+    },
+    "outputs": {
+      "description": "The outputs to emit, by name. Each value is that output's mapping, validated by the mapping schema the output declares. An output that is absent is not emitted. An empty mapping takes the output's defaults.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/slug" },
+      "additionalProperties": { "type": "object" },
+      "default": {}
+    },
+    "changeRules": { "$ref": "#/$defs/changeRules" }
+  },
+  "$defs": {
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "attribute": {
+      "description": "The name of an attribute in the entity block.",
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+    },
+    "refersTo": {
+      "description": "Whether a reference in the source holds the target's notation or its permanent key. A release always carries the permanent key.",
+      "enum": ["notation", "key"],
+      "default": "notation"
+    },
+    "lifecycle": {
+      "description": "The four statuses every release uses.",
+      "enum": ["proposed", "accepted", "retiring", "retired"]
+    },
+    "level": { "enum": ["patch", "minor", "major"] },
+    "changeKind": {
+      "enum": [
+        "correction",
+        "record-added",
+        "renamed",
+        "redefined",
+        "attribute-changed",
+        "moved",
+        "status-changed",
+        "binding-added",
+        "binding-removed",
+        "strength-changed",
+        "split",
+        "merged",
+        "retired",
+        "contract-attribute-removed",
+        "contract-attribute-renamed"
+      ]
+    },
+    "typeShape": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "contract"],
+      "properties": {
+        "status": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["attribute", "map"],
+          "properties": {
+            "attribute": { "$ref": "#/$defs/attribute" },
+            "map": {
+              "description": "Each value the source attribute may take, mapped to a release status. A source value with no entry fails the check command.",
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": { "$ref": "#/$defs/lifecycle" }
+            }
+          }
+        },
+        "notation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "earlier": {
+              "description": "Where earlier notations are kept: a list attribute in the entity block, or a list field in the frontmatter. Exactly one.",
+              "type": "object",
+              "additionalProperties": false,
+              "minProperties": 1,
+              "maxProperties": 1,
+              "properties": {
+                "attribute": { "$ref": "#/$defs/attribute" },
+                "frontmatter": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        },
+        "parent": {
+          "description": "Present when the type forms a hierarchy.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["attribute"],
+          "properties": {
+            "attribute": { "$ref": "#/$defs/attribute" },
+            "refersTo": { "$ref": "#/$defs/refersTo" }
+          }
+        },
+        "successors": {
+          "description": "The attribute on a retired record that lists the records replacing it. One successor on several retired records is a merge; several successors on one retired record is a split.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["attribute"],
+          "properties": {
+            "attribute": { "$ref": "#/$defs/attribute" },
+            "refersTo": { "$ref": "#/$defs/refersTo" }
+          }
+        },
+        "contract": {
+          "description": "The attributes that form the public contract. Only these, with the permanent key, the notation, the type, and the status, appear in the tables, policy data, and knowledge metadata. A change to one is at least a minor change.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/attribute" }
+        },
+        "omit": {
+          "description": "Attributes left out of every output, the graph included.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/attribute" },
+          "default": []
+        },
+        "changes": {
+          "description": "The kind of change a difference in an attribute is. An attribute not listed here is attribute-changed when it is in the contract and a correction when it is not.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/attribute" },
+          "additionalProperties": { "$ref": "#/$defs/changeKind" },
+          "default": {}
+        }
+      }
+    },
+    "relationship": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "from", "to", "source"],
+      "properties": {
+        "type": { "description": "The relationship type, as the ontology names it.", "$ref": "#/$defs/slug" },
+        "from": { "description": "The entity type the relationship starts at.", "$ref": "#/$defs/slug" },
+        "to": { "description": "The entity type it ends at.", "$ref": "#/$defs/slug" },
+        "source": {
+          "description": "Where the source holds it: a list attribute on the 'from' record, or the document's frontmatter relationships of this type. Exactly one.",
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "attribute": { "$ref": "#/$defs/attribute" },
+            "refersTo": { "$ref": "#/$defs/refersTo" },
+            "frontmatter": { "const": true }
+          },
+          "oneOf": [{ "required": ["attribute"] }, { "required": ["frontmatter"] }]
+        },
+        "binding": {
+          "description": "True when the relationship binds a rule to what it governs. Adding or removing one is a binding change under the version rules.",
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "changeRules": {
+      "description": "Levels for each kind of change. A profile may raise a default level and may not lower one.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "levels": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/changeKind" },
+          "additionalProperties": { "$ref": "#/$defs/level" },
+          "default": {}
+        }
+      }
+    }
+  }
+}

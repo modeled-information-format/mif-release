@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://modeled-information-format.github.io/mif-release/schema/manifest.schema.json",
+  "title": "Release manifest",
+  "description": "manifest.json at the root of a release directory. It lists every other file in the release with its size and checksum. It is the only file that carries a date, and the date is the source commit's.",
+  "x-interface": "release-format",
+  "x-interface-version": "0.1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["formatVersion", "release", "profile", "ontology", "tool", "counts", "outputs", "files"],
+  "properties": {
+    "formatVersion": {
+      "description": "The version of the release format this directory follows. A reader accepts any release whose major number it knows, and ignores directories and manifest fields it does not know.",
+      "$ref": "#/$defs/semver"
+    },
+    "release": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "previousVersion", "date", "sourceCommit"],
+      "properties": {
+        "version": { "$ref": "#/$defs/semver" },
+        "previousVersion": {
+          "description": "The release this one follows, or null for the first.",
+          "oneOf": [{ "$ref": "#/$defs/semver" }, { "type": "null" }]
+        },
+        "date": {
+          "description": "The committer date of the source commit, in UTC. Not the time of the build.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "sourceCommit": { "type": "string", "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$" },
+        "sourceRepository": {
+          "description": "The source repository, when the profile or the build names one.",
+          "type": "string"
+        }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "interfaceVersion"],
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "$ref": "#/$defs/semver" },
+        "interfaceVersion": { "$ref": "#/$defs/semver" }
+      }
+    },
+    "ontology": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version"],
+      "properties": {
+        "id": { "type": "string" },
+        "version": { "type": "string" }
+      }
+    },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "const": "mif-release" },
+        "version": { "type": "string" }
+      }
+    },
+    "counts": {
+      "description": "Record counts by entity type and release status, and relationship counts by type.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["records", "relationships"],
+      "properties": {
+        "records": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["total", "proposed", "accepted", "retiring", "retired"],
+            "properties": {
+              "total": { "type": "integer", "minimum": 0 },
+              "proposed": { "type": "integer", "minimum": 0 },
+              "accepted": { "type": "integer", "minimum": 0 },
+              "retiring": { "type": "integer", "minimum": 0 },
+              "retired": { "type": "integer", "minimum": 0 }
+            }
+          }
+        },
+        "relationships": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "outputs": {
+      "description": "The outputs in this release. An output's name is the name of the directory it owns.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "version"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+          "version": { "$ref": "#/$defs/semver" }
+        }
+      }
+    },
+    "files": {
+      "description": "Every file in the release except manifest.json itself, sorted by path.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "size", "sha256", "mediaType"],
+        "properties": {
+          "path": {
+            "description": "Path relative to the release root, with forward slashes.",
+            "type": "string",
+            "pattern": "^[^/\\\\][^\\\\]*$"
+          },
+          "size": { "type": "integer", "minimum": 0 },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "mediaType": { "type": "string", "minLength": 1 },
+          "output": {
+            "description": "The output that wrote the file. Absent for the change list, which the build itself writes.",
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    }
+  }
+}

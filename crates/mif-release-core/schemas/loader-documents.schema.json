@@ -1,0 +1,233 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://modeled-information-format.github.io/mif-release/schema/loader-documents.schema.json",
+  "title": "Loader documents",
+  "description": "The four documents of the loader contract. The same documents are returned by the Rust trait and written to standard output by a loader run as a process. The 'document' field says which one a given document is.",
+  "x-interface": "loader-contract",
+  "x-interface-version": "0.1.0",
+  "oneOf": [
+    { "$ref": "#/$defs/description" },
+    { "$ref": "#/$defs/plan" },
+    { "$ref": "#/$defs/result" },
+    { "$ref": "#/$defs/drift" }
+  ],
+  "$defs": {
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "key": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "releaseRef": {
+      "description": "The release a document is about: its version and the checksum of its manifest.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "manifestSha256"],
+      "properties": {
+        "version": { "$ref": "#/$defs/semver" },
+        "manifestSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["create", "update", "retire", "unchanged"],
+      "properties": {
+        "create": { "type": "integer", "minimum": 0 },
+        "update": { "type": "integer", "minimum": 0 },
+        "retire": { "type": "integer", "minimum": 0 },
+        "unchanged": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "item": {
+      "description": "One thing in the target. Most loaders have one item for each record, identified by the permanent key. A loader whose target is a whole artifact, such as a bundle or a page, identifies the item by a path and leaves the key out.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "id"],
+      "properties": {
+        "action": {
+          "description": "There is no delete. A record the release retires is updated to retired.",
+          "enum": ["create", "update", "retire", "unchanged"]
+        },
+        "id": {
+          "description": "What the target calls the item: the permanent key where the target holds records, otherwise a path within the target.",
+          "type": "string",
+          "minLength": 1
+        },
+        "key": { "$ref": "#/$defs/key" },
+        "type": { "type": "string" },
+        "notation": { "type": "string" },
+        "attributes": {
+          "description": "For an update: the names of the attributes that differ. Names only, never values.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string" }
+        },
+        "reason": { "type": "string" }
+      }
+    },
+    "problem": {
+      "description": "A problem details document, as mif-problem defines it.",
+      "type": "object",
+      "required": ["type", "title", "status", "detail"],
+      "properties": {
+        "type": { "type": "string", "format": "uri" },
+        "title": { "type": "string" },
+        "status": { "type": "integer" },
+        "detail": { "type": "string" },
+        "instance": { "type": "string" }
+      }
+    },
+    "description": {
+      "title": "Description document",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["document", "contractVersion", "loader", "summary", "reads", "configuration", "environment", "matchesOn", "recordsVersionIn"],
+      "properties": {
+        "document": { "const": "description" },
+        "contractVersion": { "description": "The version of the loader contract the loader implements.", "$ref": "#/$defs/semver" },
+        "loader": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "version"],
+          "properties": {
+            "name": { "$ref": "#/$defs/slug" },
+            "version": { "type": "string", "minLength": 1 }
+          }
+        },
+        "summary": { "type": "string", "minLength": 1 },
+        "reads": {
+          "description": "The outputs of a release the loader reads, by name. It always reads the manifest.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/slug" }
+        },
+        "configuration": {
+          "description": "A JSON Schema for the loader's configuration file. A configuration file never holds a credential.",
+          "type": "object"
+        },
+        "environment": {
+          "description": "The environment variables the loader reads at run time. Credentials come only from here.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "required", "purpose", "secret"],
+            "properties": {
+              "name": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+              "required": { "type": "boolean" },
+              "secret": { "type": "boolean" },
+              "purpose": { "type": "string" }
+            }
+          }
+        },
+        "matchesOn": {
+          "description": "What the loader matches target items on. Always the permanent key for record items.",
+          "const": "permanent-key"
+        },
+        "recordsVersionIn": {
+          "description": "Where the loader records the release version: a place in the target, or in its own output where the target has none.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "plan": {
+      "title": "Plan document",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["document", "contractVersion", "loader", "release", "target", "targetRelease", "items", "summary"],
+      "properties": {
+        "document": { "const": "plan" },
+        "contractVersion": { "$ref": "#/$defs/semver" },
+        "loader": { "$ref": "#/$defs/slug" },
+        "release": { "$ref": "#/$defs/releaseRef" },
+        "target": { "description": "The target, as the configuration names it. Never a credential.", "type": "string" },
+        "targetRelease": {
+          "description": "The release version the target says it holds now, or null when it holds none.",
+          "oneOf": [{ "$ref": "#/$defs/semver" }, { "type": "null" }]
+        },
+        "items": {
+          "description": "Sorted by id. Items with action 'unchanged' may be left out; the summary still counts them.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/item" }
+        },
+        "summary": { "$ref": "#/$defs/counts" }
+      }
+    },
+    "result": {
+      "title": "Result document",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["document", "contractVersion", "loader", "release", "target", "ok", "items", "summary", "problems"],
+      "properties": {
+        "document": { "const": "result" },
+        "contractVersion": { "$ref": "#/$defs/semver" },
+        "loader": { "$ref": "#/$defs/slug" },
+        "release": { "$ref": "#/$defs/releaseRef" },
+        "target": { "type": "string" },
+        "ok": { "description": "True when every planned action was carried out.", "type": "boolean" },
+        "items": {
+          "description": "What was done, one entry for each planned action that was not 'unchanged'.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["action", "id", "outcome"],
+            "properties": {
+              "action": { "enum": ["create", "update", "retire"] },
+              "id": { "type": "string", "minLength": 1 },
+              "key": { "$ref": "#/$defs/key" },
+              "outcome": { "enum": ["done", "failed", "skipped"] }
+            }
+          }
+        },
+        "summary": {
+          "description": "Counts of what was done. A second apply of the same release reports zero for create, update, and retire.",
+          "$ref": "#/$defs/counts"
+        },
+        "problems": { "type": "array", "items": { "$ref": "#/$defs/problem" } }
+      }
+    },
+    "drift": {
+      "title": "Drift document",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["document", "contractVersion", "loader", "release", "target", "targetRelease", "inSync", "differences"],
+      "properties": {
+        "document": { "const": "drift" },
+        "contractVersion": { "$ref": "#/$defs/semver" },
+        "loader": { "$ref": "#/$defs/slug" },
+        "release": { "$ref": "#/$defs/releaseRef" },
+        "target": { "type": "string" },
+        "targetRelease": {
+          "description": "The release version the target says it holds, or null.",
+          "oneOf": [{ "$ref": "#/$defs/semver" }, { "type": "null" }]
+        },
+        "inSync": { "description": "True when differences is empty.", "type": "boolean" },
+        "differences": {
+          "description": "Sorted by id, then kind, then attribute.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "id"],
+            "properties": {
+              "kind": {
+                "description": "missing: in the release, not in the target. unexpected: in the target, not in the release. changed: in both, and different. version-mismatch: the target claims another release.",
+                "enum": ["missing", "unexpected", "changed", "version-mismatch"]
+              },
+              "id": { "type": "string", "minLength": 1 },
+              "key": { "$ref": "#/$defs/key" },
+              "attribute": { "type": "string" },
+              "detail": { "description": "A sentence. It may name an attribute; it never carries a credential.", "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+# Terms that must not appear in this repository, one extended regular
+# expression per line, matched without regard to case. Lines that start with
+# '#' are comments.
+#
+# These are generic markers of real-system detail. Documentation may name a
+# product in prose; it may not carry an instance's address or identifiers.
+
+# Addresses of real instances of consuming systems.
+[a-z0-9-]+\.service-now\.com
+[a-z0-9-]+\.atlassian\.net
+[a-z0-9-]+\.bizzdesign\.cloud
+
+# AWS account numbers in resource names, and real access key identifiers.
+arn:aws[a-z-]*:[a-z0-9-]*:[a-z0-9-]*:[0-9]{12}:
+AKIA[0-9A-Z]{16}
+
+# Private key material.
+-----BEGIN [A-Z ]*PRIVATE KEY-----
