@@ -188,4 +188,6 @@ Mitigations:
 
 **Summary:** The fact is settled by reading. The workspace manifest follows it.
 
+**Update, 2026-12-12:** the five crates are now taken at `0.14.0`, the release that carries the entity check of decision 0003. The decision is unchanged: crates.io only, no git or path source.
+
 **Action Required:** None. `cargo deny check` passes in `just check` (advisories, bans, licenses, sources), last run 2026-12-12.

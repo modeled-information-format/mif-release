@@ -12,11 +12,10 @@ output, is declared in a profile. The first profile covers the
 > **Status: in development, not yet released.** Every command works on the
 > invented fixture: `check`, `diff`, `build`, `verify`, `load`, and
 > `describe`, with seven outputs and four loaders. Not yet done: the tool
-> has no published release, its workflows have not run on GitHub, and the
+> has no published release, its Rust and release workflows have not yet run
+> on GitHub (the CI and quality-gate workflows have, and pass), and the
 > Amazon Bedrock knowledge base loader has not been run against a real
-> knowledge base. One check, of a record against its ontology type, is still
-> made by code in this repository; it moves to `mif-rs` before the first
-> build is accepted (decision 0003). The first release will be numbered below 1.0.
+> knowledge base. The first release will be numbered below 1.0.
 
 ## How it works
 

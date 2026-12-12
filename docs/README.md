@@ -61,7 +61,7 @@ Each is a Structured MADR record in [decisions/](decisions/).
 |---|---|
 | [0001 Seven versioned interfaces](decisions/0001-seven-versioned-interfaces.md) | Accepted |
 | [0002 Consume mif-rs from crates.io](decisions/0002-consume-mif-rs-from-crates-io.md) | Accepted |
-| [0003 Projection and ontology interfaces of mif-rs](decisions/0003-projection-and-ontology-apis.md) | Proposed |
+| [0003 Projection and ontology interfaces of mif-rs](decisions/0003-projection-and-ontology-apis.md) | Accepted |
 | [0004 MIT license](decisions/0004-mit-license.md) | Accepted |
 | [0005 ArchiMate exchange schema 3.1](decisions/0005-archimate-exchange-schema-3-1.md) | Accepted |
 | [0006 Template and automation identities](decisions/0006-template-and-automation-identities.md) | Accepted |

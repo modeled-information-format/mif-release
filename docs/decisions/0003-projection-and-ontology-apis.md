@@ -1,6 +1,6 @@
 ---
 title: "Projection and Ontology APIs in mif-rs"
-description: "mif-frontmatter projects one document per library call; mif-ontology does not expose entity types or entity validation, so mif-release proposes an interim check."
+description: "mif-frontmatter projects one document per library call; mif-ontology gained the entity types and the entity check in 0.14.0, and mif-release calls them instead of keeping its own."
 type: adr
 category: api
 tags:
@@ -9,7 +9,7 @@ tags:
   - ontology
   - validation
   - problem-details
-status: proposed
+status: accepted
 created: 2026-12-12
 updated: 2026-12-12
 author: zircote
@@ -26,11 +26,11 @@ related:
 
 ## Status
 
-Proposed. On 2026-12-12 the owner decided that the entity check is made in
+Accepted on 2026-12-12. The owner decided that the entity check is made in
 `mif-rs` first and consumed here as a released version, so that the rule
-"never reimplement `mif-rs`" holds without an exception. The interim module
-in `mif-release-core` stays only until that release exists. This record is
-accepted when the module is removed.
+"never reimplement `mif-rs`" holds without an exception. That is done:
+`mif-rs` 0.14.0 carries the check, this workspace depends on 0.14.0, and the
+interim module that `mif-release-core` held is deleted.
 
 ## Context
 
@@ -209,10 +209,11 @@ Decided by the owner on 2026-12-12:
 The decision is met when `check` rejects a fixture record with an invalid
 attribute, and the workspace depends on no `mif-rs` crate beyond the five.
 
-Mitigations:
-- The interim module carries a comment that names the upstream issue.
-- A test compares its result with the ontology's own schema for each
-  fixture type.
+How it was met:
+- `crates/mif-release-core/src/ontology.rs` only calls `mif-ontology`. It
+  reads no ontology file and applies no schema itself.
+- The fixture releases built with the released check are byte for byte the
+  ones built with the interim module, so no output changed.
 
 ## Related Decisions
 
@@ -241,10 +242,10 @@ Mitigations:
 | Finding | Files | Lines | Assessment |
 |---------|-------|-------|------------|
 | Projection is one document per call | `repos/mif-rs/crates/mif-frontmatter/src/lib.rs` | 316-750 | settled |
-| No public entity type reader or entity validation in mif-ontology | `repos/mif-rs/crates/mif-ontology/src/lib.rs` | 53-350 | owner decided 2026-12-12 to add it to `mif-ontology` first; the interim code in `crates/mif-release-core/src/ontology.rs` is to be deleted |
+| No public entity type reader or entity validation in mif-ontology | `repos/mif-rs/crates/mif-ontology/src/lib.rs` | 53-350 | closed: added to `mif-ontology` in `mif-rs` pull request 228 and released in 0.14.0; the interim code in `crates/mif-release-core/src/ontology.rs` is deleted |
 | Problem type base URI is fixed to mif-rs | `repos/mif-rs/crates/mif-problem/src/lib.rs` | 40 | settled; own base used |
 
 **Summary:** Two facts are settled. The owner rejected the interim
-entity check as a standing approach. The work is merged in `mif-rs` (pull request 228, commit `f05a4ac`, 2026-12-12) and not yet released.
+entity check as a standing approach. The work is merged in `mif-rs` (pull request 228, commit `f05a4ac`) and released as 0.14.0 on 2026-12-12 (tag `v0.14.0`, all twelve crates on crates.io).
 
-**Action Required:** Release `mif-rs` on the owner's go-ahead; then depend on that release and delete the interim code here. The replacement module is proven on the local branch `trial/entity-check-from-mif-rs`: all 155 tests pass against the merged code.
+**Action Required:** None. With `mif-rs` 0.14.0 from crates.io and the interim module deleted, `just check` passes with all 155 tests, and `just acceptance` reports no unmet measure.
