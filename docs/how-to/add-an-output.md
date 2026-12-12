@@ -106,6 +106,7 @@ What the model gives you:
 | The contract attributes of a type | `model.profile.contract("constraint")` |
 | One field of a record by name | `crate::support::field(NAME, model, record, "hardness")?` |
 | The relationships, each with `rel_type`, `from`, `to`, `binding` | `model.relationships` |
+| The SHA-256 checksum of some bytes, as lower-case hexadecimal | `mif_release_core::text::sha256(bytes)` |
 | A text or list option of the mapping | `crate::support::text(mapping, "title")`, `crate::support::list(mapping, "statuses")` |
 
 `support::field` accepts the fixed fields `key`, `notation`, `type`, `name`,
