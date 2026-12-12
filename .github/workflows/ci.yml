@@ -28,7 +28,7 @@ jobs:
   # central `pin-check.yml` reusable, not an inline re-implementation. The
   # reusable is itself pinned by the central `.github` repo's commit SHA.
   # ---------------------------------------------------------------------------
-  # modeled-information-format/.github main @ f29366f
+  # modeled-information-format/.github main @ 0d1d922
   pin-check:
     permissions:
       contents: read
@@ -44,8 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        # v4.2.2
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Check for TODO/FIXME markers (informational)
         run: |
@@ -63,7 +62,7 @@ jobs:
   # Thin caller of the central reusable-actionlint — the verified, pinned
   # actionlint download lives in the reusable (consume the central reusables,
   # never reinvent them). Pinned by the .github repo's commit SHA.
-  # modeled-information-format/.github main @ f29366f
+  # modeled-information-format/.github main @ 0d1d922
   validate-workflows:
     permissions:
       contents: read

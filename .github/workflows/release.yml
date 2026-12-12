@@ -42,8 +42,7 @@ jobs:
       version: ${{ steps.meta.outputs.version }}
     steps:
       - name: Checkout repository
-        # v4.2.2
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Resolve artifact name and version
         id: meta
@@ -80,8 +79,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        # v4.2.2
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build artifact
         env:
@@ -120,14 +118,12 @@ jobs:
       # This binds the artifact bytes to the workflow run that produced them.
       # -----------------------------------------------------------------------
       - name: Attest build provenance
-        # v2.4.0
-        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: dist/*
 
       - name: Upload build artifact
-        # v4.6.2
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ needs.meta.outputs.name }}-${{ needs.meta.outputs.version }}-dist
           path: dist/*
@@ -148,12 +144,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        # v4.2.2
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Download build artifacts
-        # v4.3.0
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ${{ needs.meta.outputs.name }}-${{ needs.meta.outputs.version }}-dist
           path: dist
@@ -174,15 +168,13 @@ jobs:
 
       # Attest SBOM: binds every artifact in dist/ to the SBOM document.
       - name: Attest SBOM
-        # v2.3.0
-        uses: actions/attest-sbom@c604332985a26aa8cf1bdc465b92731239ec6b9e
+        uses: actions/attest-sbom@c604332985a26aa8cf1bdc465b92731239ec6b9e # v4.1.0
         with:
           subject-path: dist/*
           sbom-path: ${{ needs.meta.outputs.name }}-${{ needs.meta.outputs.version }}-sbom.cdx.json
 
       - name: Upload SBOM artifact
-        # v4.6.2
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ needs.meta.outputs.name }}-${{ needs.meta.outputs.version }}-sbom
           path: ${{ needs.meta.outputs.name }}-${{ needs.meta.outputs.version }}-sbom.cdx.json
@@ -203,7 +195,7 @@ jobs:
       contents: read
       actions: read
       packages: read   # reusable's analyze job declares it (CodeQL pkg resolution)
-    # modeled-information-format/.github main @ 698148e (post-#4, 2026-06-19)
+    # modeled-information-format/.github main @ 0d1d922
     uses: >-
       modeled-information-format/.github/.github/workflows/reusable-sast-codeql.yml@0d1d922afecafee20f87cd6784ed708c58c82c29
     with:
@@ -217,9 +209,9 @@ jobs:
       id-token: write
       attestations: write
       contents: read
-    # modeled-information-format/.github main @ 698148e (post-#4, 2026-06-19)
+    # modeled-information-format/.github main @ 0d1d922
     uses: >-
-      modeled-information-format/.github/.github/workflows/reusable-attest-scan.yml@698148e12da113cfeeef8742c31ae93657959e67
+      modeled-information-format/.github/.github/workflows/reusable-attest-scan.yml@0d1d922afecafee20f87cd6784ed708c58c82c29
     with:
       subject-name: ${{ needs.build.outputs.subject-name }}
       subject-digest: ${{ needs.build.outputs.subject-digest }}
@@ -239,7 +231,7 @@ jobs:
       contents: read
       security-events: write
       pull-requests: write   # reusable's (skipped) dependency-review job declares it
-    # modeled-information-format/.github main @ 698148e (post-#4, 2026-06-19)
+    # modeled-information-format/.github main @ 0d1d922
     uses: >-
       modeled-information-format/.github/.github/workflows/reusable-sca-osv.yml@0d1d922afecafee20f87cd6784ed708c58c82c29
     with:
@@ -252,9 +244,9 @@ jobs:
       id-token: write
       attestations: write
       contents: read
-    # modeled-information-format/.github main @ 698148e (post-#4, 2026-06-19)
+    # modeled-information-format/.github main @ 0d1d922
     uses: >-
-      modeled-information-format/.github/.github/workflows/reusable-attest-scan.yml@698148e12da113cfeeef8742c31ae93657959e67
+      modeled-information-format/.github/.github/workflows/reusable-attest-scan.yml@0d1d922afecafee20f87cd6784ed708c58c82c29
     with:
       subject-name: ${{ needs.build.outputs.subject-name }}
       subject-digest: ${{ needs.build.outputs.subject-digest }}
@@ -273,7 +265,7 @@ jobs:
       security-events: write
       actions: read
       packages: read   # reusable's (skipped) image job declares it
-    # modeled-information-format/.github main @ 698148e (post-#4, 2026-06-19)
+    # modeled-information-format/.github main @ 0d1d922
     uses: >-
       modeled-information-format/.github/.github/workflows/reusable-trivy.yml@0d1d922afecafee20f87cd6784ed708c58c82c29
     with:
@@ -286,9 +278,9 @@ jobs:
       id-token: write
       attestations: write
       contents: read
-    # modeled-information-format/.github main @ 698148e (post-#4, 2026-06-19)
+    # modeled-information-format/.github main @ 0d1d922
     uses: >-
-      modeled-information-format/.github/.github/workflows/reusable-attest-scan.yml@698148e12da113cfeeef8742c31ae93657959e67
+      modeled-information-format/.github/.github/workflows/reusable-attest-scan.yml@0d1d922afecafee20f87cd6784ed708c58c82c29
     with:
       subject-name: ${{ needs.build.outputs.subject-name }}
       subject-digest: ${{ needs.build.outputs.subject-digest }}
@@ -308,9 +300,9 @@ jobs:
       id-token: write
       attestations: write
       contents: read
-    # modeled-information-format/.github main @ 698148e (post-#4, 2026-06-19)
+    # modeled-information-format/.github main @ 0d1d922
     uses: >-
-      modeled-information-format/.github/.github/workflows/reusable-vex.yml@698148e12da113cfeeef8742c31ae93657959e67
+      modeled-information-format/.github/.github/workflows/reusable-vex.yml@0d1d922afecafee20f87cd6784ed708c58c82c29
     with:
       subject-name: ${{ needs.build.outputs.subject-name }}
       subject-digest: ${{ needs.build.outputs.subject-digest }}
@@ -335,8 +327,7 @@ jobs:
 
     steps:
       - name: Download all artifacts
-        # v4.3.0
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: ${{ needs.meta.outputs.name }}-${{ needs.meta.outputs.version }}-*
           path: all-artifacts
@@ -424,8 +415,7 @@ jobs:
 
     steps:
       - name: Download all artifacts
-        # v4.3.0
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: ${{ needs.meta.outputs.name }}-${{ needs.meta.outputs.version }}-*
           path: dist
