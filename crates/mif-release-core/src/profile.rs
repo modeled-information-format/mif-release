@@ -71,24 +71,43 @@ impl Level {
 /// A kind of change, as the release format lists them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
-#[allow(missing_docs)]
 pub enum ChangeKind {
+    /// A change that alters no contract attribute.
     Correction,
+    /// A record is new in the selection.
     RecordAdded,
+    /// A name changed, scope unchanged.
     Renamed,
+    /// A definition or statement changed, scope unchanged.
     Redefined,
+    /// Another contract attribute changed.
     AttributeChanged,
+    /// A record has another parent; its permanent key is kept.
     Moved,
+    /// A status changed, other than to retired.
     StatusChanged,
+    /// A binding relationship was added.
     BindingAdded,
+    /// A binding relationship was removed.
     BindingRemoved,
+    /// A rule's strength changed.
     StrengthChanged,
+    /// A record was retired and names more than one successor.
     Split,
+    /// Two or more records were retired and name the same successor.
     Merged,
+    /// A record was retired and names no successor, or was retired and
+    /// replaced by one successor that no other retired record names.
     Retired,
+    /// An attribute left a type's contract.
     ContractAttributeRemoved,
+    /// An attribute left a type's contract and another entered it with the
+    /// same value on every record of the type.
     ContractAttributeRenamed,
+    /// An output left the release.
     OutputRemoved,
+    /// An output's version rose by a major number, or by a minor number
+    /// while its new version is below 1.0.
     OutputReshaped,
 }
 
