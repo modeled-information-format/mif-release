@@ -5,7 +5,7 @@
     "type": "constraint",
     "notation": "C-005",
     "status": "retired",
-    "sha256": "fdefa5fac216f3189ddbbd12f2d12d2b4fed3d3a15768d7b664edc74d067e63e",
+    "sha256": "c9875042b0e5d39b20c748cca681adfa4a0f29a1c211110404677a26cf743bb6",
     "constraint_type": "technical-platform",
     "hardness": "firm",
     "bound": [

@@ -124,5 +124,5 @@ fails if a change that adds an output touches any other file. The guide is
 | `vocab` | Types with a hierarchy; each record a concept with its notation and broader link | A shapes file in the repository |
 | `archimate` | The profile's element mapping | The exchange format's published schema, version 3.1 |
 | `policy` | Records, bindings, and the release version | Its JSON Schema, and a load into the policy engine in tests |
-| `knowledge` | Each record's text and the profile's choice of metadata attributes | A schema for the metadata file; every record has exactly one document |
+| `knowledge` | Each record's text and the profile's choice of metadata attributes | Every record has exactly one document and one metadata file, and each metadata file carries the release version and its document's checksum |
 | `schema` | The profile and the table definitions | A meta-schema check |

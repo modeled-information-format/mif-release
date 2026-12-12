@@ -5,7 +5,7 @@
     "type": "business-capability",
     "notation": "PS.2",
     "status": "retiring",
-    "sha256": "b0207157f44d5c4997f6a7103e2c6e9d202fccd52371dd276105b407f619c961",
+    "sha256": "d55216551b16b018524536741607eb921794349bbc040fd6beeaec273fd9038e",
     "parent": "8d0fcc26-f377-5435-b372-59bc98cbc609",
     "tier": "enabling"
   }

@@ -10,8 +10,8 @@ output, is declared in a profile. The first profile covers the
 `enterprise-architecture` ontology.
 
 > **Status: in development.** `check`, `diff`, `build`, `verify`, and
-> `describe` work, with six outputs. The `knowledge` output and the loaders
-> are not written yet, so `load` reports that it is not implemented. The
+> `describe` work, with seven outputs. The loaders are not written yet, so
+> `load` reports that it is not implemented. The
 > first release of the tool will be numbered below 1.0.
 
 ## How it works

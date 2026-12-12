@@ -5,7 +5,7 @@
     "type": "constraint",
     "notation": "C-004",
     "status": "retired",
-    "sha256": "9cf3bfc05bd2f16562789a9664dabb1232c73919108079eed35e367bd158b753",
+    "sha256": "05957080358e941d0b158bce922989ead516398893ce712a771447be11263182",
     "constraint_type": "organizational",
     "hardness": "soft",
     "bound": [

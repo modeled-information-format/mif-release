@@ -5,7 +5,7 @@
     "type": "constraint",
     "notation": "C-001",
     "status": "accepted",
-    "sha256": "75307328d924ae16f54727beaaea6b19c2ab1b52bc0277e0760989b76c88d3ac",
+    "sha256": "3d61d34cedbfc32532142a445f4859370fc833b1d42cc1be6509065aefa31822",
     "constraint_type": "regulatory",
     "hardness": "hard",
     "bound": [

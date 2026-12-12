@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Fails if a change that adds an output touches a file outside the four
-# places the output contract names and the generated expected result.
+# places the output contract names, the output's own test file, and the
+# generated expected result.
 #
 # usage: check-output-addition.sh NAME [BASE]
 #   NAME  the new output's name
@@ -21,6 +22,7 @@ while IFS= read -r path; do
     "crates/mif-release-emit/src/outputs/mod.rs") ;;
     "fixtures/vault/release-profile.yaml") ;;
     "docs/reference/outputs/$name.md") ;;
+    "crates/mif-release-emit/tests/$name.rs") ;;
     fixtures/expected/release/manifest.json | fixtures/expected/release/index.json) ;;
     "fixtures/expected/release/$name/"*) ;;
     *) outside="$outside$path"$'\n' ;;

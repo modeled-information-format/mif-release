@@ -5,7 +5,7 @@
     "type": "business-capability",
     "notation": "HM.1",
     "status": "proposed",
-    "sha256": "6a85941c7843ac2e4f65838facc5968e9e51b8ccb241b53a791ca5fd08c987b7",
+    "sha256": "e65273ad3a8d4b9f06cf07d4d21fff1989edd86c63e2f0049d42e6e19227fc8f",
     "parent": "5b7e9466-c2bb-5124-bba7-670de95a2b21",
     "tier": "enabling"
   }

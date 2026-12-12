@@ -5,7 +5,7 @@
     "type": "constraint",
     "notation": "C-002",
     "status": "accepted",
-    "sha256": "1809bc4383c9adb92f9954b11873edb9719d2bf738d84d294e67c00fbeba15a7",
+    "sha256": "fb0ab9ccbada52f5f152eae20cae7d52da4963a103fca3d80d16d930695814e1",
     "constraint_type": "contractual",
     "hardness": "firm",
     "bound": [

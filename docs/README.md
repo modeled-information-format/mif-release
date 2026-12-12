@@ -22,7 +22,7 @@ written in the build stage that implements what they describe.
 | [Command line](reference/command-line.md) | Commands, options, output, and exit codes |
 | [Example documents](reference/examples/) | One valid example of each document, checked in every test run |
 | [Quality gates and workflows](reference/gates.md) | The attested pipeline's workflows, as the template ships them |
-| [graph](reference/outputs/graph.md), [tables](reference/outputs/tables.md), [vocab](reference/outputs/vocab.md), [archimate](reference/outputs/archimate.md), [policy](reference/outputs/policy.md), [schema](reference/outputs/schema.md) | One page for each output |
+| [graph](reference/outputs/graph.md), [tables](reference/outputs/tables.md), [vocab](reference/outputs/vocab.md), [archimate](reference/outputs/archimate.md), [policy](reference/outputs/policy.md), [knowledge](reference/outputs/knowledge.md), [schema](reference/outputs/schema.md) | One page for each output |
 | One page for each loader | To come |
 
 ## How-to

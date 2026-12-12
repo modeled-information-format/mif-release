@@ -64,7 +64,7 @@ pub enum CoreError {
     },
     /// An output's mapping, or a record an output was given, cannot be
     /// written in that output's form.
-    #[error("output {output}: {detail}")]
+    #[error("output {output}{}: {detail}", place(key.as_deref(), attribute.as_deref()))]
     Output {
         /// The output's name.
         output: String,
@@ -158,6 +158,21 @@ impl ToProblem for CoreError {
         )
         .with_exit_code(exit_code)
     }
+}
+
+/// Where in an output a failure lies, for the problem's detail: the record
+/// and the attribute, each where there is one.
+fn place(key: Option<&str>, attribute: Option<&str>) -> String {
+    let mut place = String::new();
+    if let Some(key) = key {
+        place.push_str(", record ");
+        place.push_str(key);
+    }
+    if let Some(attribute) = attribute {
+        place.push_str(", attribute ");
+        place.push_str(attribute);
+    }
+    place
 }
 
 /// One thing a check found: a problem details document that names the file,

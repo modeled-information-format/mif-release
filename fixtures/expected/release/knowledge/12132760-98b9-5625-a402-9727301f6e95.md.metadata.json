@@ -5,7 +5,7 @@
     "type": "business-capability",
     "notation": "PS.1",
     "status": "accepted",
-    "sha256": "612118750e2f30c229a524f8013b88c0b02e85697f73ebf7d84b0c2d2333fcfe",
+    "sha256": "7164d2244260ff47f4371e38b4a37e7536987486f5471be5e4d2c307101cdcda",
     "parent": "8d0fcc26-f377-5435-b372-59bc98cbc609",
     "tier": "core"
   }

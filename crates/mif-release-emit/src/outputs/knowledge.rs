@@ -179,7 +179,9 @@ impl Output for Knowledge {
     }
 }
 
-/// The text of a record's document.
+/// The text of a record's document. A body that opens with a heading of its
+/// own has that heading replaced by the record's name, so the name is not
+/// written twice.
 fn document(record: &Record) -> String {
     let mut text = format!(
         "# {}\n\nNotation: {}\nType: {}\nStatus: {}\n",
@@ -189,6 +191,11 @@ fn document(record: &Record) -> String {
         record.status.as_str()
     );
     let body = record.body.trim();
+    let body = match body.split_once('\n') {
+        Some((first, rest)) if first.starts_with("# ") => rest.trim(),
+        None if body.starts_with("# ") => "",
+        _ => body,
+    };
     if !body.is_empty() {
         text.push('\n');
         text.push_str(body);
