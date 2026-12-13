@@ -166,6 +166,7 @@ Met when the fixture vault, with every record's pin rewritten to `latest`, passe
 |---------|-------|-------|------------|
 | The pin rule resolves `latest` through `mif-core` | `crates/mif-release-core/src/source.rs` | - | to be checked at review |
 | A release from `latest` records equals one from pinned records | `crates/mif-release-emit/tests/ontology_pin.rs` | - | to be checked at review |
+| A real vault whose records say `latest` | - | - | done 2026-12-12 with `mif-release` 0.2.0: `check`, `build` and `verify` passed, and the manifest named the exact version of the vault's ontology definition |
 
 **Summary:** Recorded with the change.
 

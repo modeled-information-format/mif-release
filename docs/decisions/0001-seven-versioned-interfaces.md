@@ -212,6 +212,7 @@ Mitigations:
 |---------|-------|-------|------------|
 | Ontology header comment names `entity_id` as the stable identifier | `repos/ontologies/ontologies/enterprise-architecture.ontology.yaml` | 15-17 | corrected 2026-12-12: the comment names the document `id`, citing the MIF specification, section 4.1. Merged into the ontologies repository as pull request 122 (commit `30199f1`); the fixture copy here is corrected too |
 | Seven interfaces implemented, each with a schema, a page, a version, and a test named for it | `scripts/acceptance.sh`, measure 1 | - | done 2026-12-12; 14 tests pass |
+| A release built and verified from a real vault, the measure set before version 1.0 | - | - | done 2026-12-12 with `mif-release` 0.2.0, by the commissioning session, on one machine from a clean clone: `check` passed, `build` wrote all seven outputs, `verify` passed on each, and a second build of the same commit was byte for byte the same. Not attested and not published. Nothing of the vault is kept here |
 
 **Summary:** Founding decisions recorded. The interfaces are written in the
 build's interface stage.

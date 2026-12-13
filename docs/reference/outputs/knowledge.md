@@ -83,6 +83,13 @@ attribute when:
 It fails with a problem that names the output and the record when a metadata
 file is larger than 10240 bytes.
 
+`check` tries a vault against every output the profile lists, so a record
+over one of these limits fails `check` too, with the same problem. A list
+attribute that can hold more than 10 items, such as the capabilities a
+constraint binds, cannot be carried as a metadata attribute: leave it out of
+`metadata` for that entity type. The document then carries it only where the
+record's body text says it.
+
 ## Release version
 
 The `release` attribute of each metadata file. A document has no place for
