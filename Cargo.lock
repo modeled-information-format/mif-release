@@ -514,7 +514,7 @@ dependencies = [
 
 [[package]]
 name = "mif-release-cli"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "clap",
  "mif-problem",
@@ -530,7 +530,7 @@ dependencies = [
 
 [[package]]
 name = "mif-release-core"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "jsonschema",
  "mif-core",
@@ -549,7 +549,7 @@ dependencies = [
 
 [[package]]
 name = "mif-release-emit"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "jsonschema",
  "mif-frontmatter",
@@ -563,7 +563,7 @@ dependencies = [
 
 [[package]]
 name = "mif-release-loader"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "jsonschema",
  "mif-problem",
@@ -576,7 +576,7 @@ dependencies = [
 
 [[package]]
 name = "mif-release-loader-kb"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "jsonschema",
  "mif-problem",
@@ -588,7 +588,7 @@ dependencies = [
 
 [[package]]
 name = "mif-release-loader-opa"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "base64",
  "flate2",
@@ -604,7 +604,7 @@ dependencies = [
 
 [[package]]
 name = "mif-release-loader-site"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "jsonschema",
  "mif-problem",

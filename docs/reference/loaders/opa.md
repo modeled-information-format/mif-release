@@ -6,7 +6,7 @@ description: The loader that packages the policy data of a release as an Open Po
 
 # The `opa` loader
 
-Loader version: 0.2.0
+Loader version: 0.3.0
 
 Packages the policy data of a release as an Open Policy Agent (OPA) bundle
 and writes the bundle file into a directory. The bundle holds data and no
