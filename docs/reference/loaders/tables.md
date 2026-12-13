@@ -6,7 +6,7 @@ description: The reference loader, which copies the tables of a release into a d
 
 # The `tables` loader
 
-Loader version: 0.2.0
+Loader version: 0.3.0
 
 Copies the tables of a release into a directory, for readers that take the
 files as they are: a shared folder a spreadsheet reads, or the web root of a
