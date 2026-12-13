@@ -51,7 +51,7 @@
     },
     {
       "name": "knowledge",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "name": "policy",
@@ -100,7 +100,7 @@
     {
       "path": "index.json",
       "size": 17948,
-      "sha256": "94487a17d3f8ee34e08615520bf4be1873a1cae3e0656604a3623b81ebfa15de",
+      "sha256": "4443bfe56dc0c990bf28db27016147ed0e1a73c0689a867ca10d34247200a53d",
       "mediaType": "application/json"
     },
     {

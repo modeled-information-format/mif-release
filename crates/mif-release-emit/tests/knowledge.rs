@@ -175,3 +175,40 @@ fn verify_reports_a_changed_document_a_missing_file_and_a_stray_one() {
         "{findings:#?}"
     );
 }
+
+/// One derived entry for the constraint type, as a mapping.
+fn derived(entry: &Value) -> Value {
+    json!({ "metadata": { "constraint": [entry] } })
+}
+
+#[test]
+fn the_mapping_schema_accepts_each_derived_field() {
+    for entry in [
+        json!({ "name": "parent_notation", "notationOf": "parent" }),
+        json!({ "name": "pillar", "ancestorAt": 1 }),
+        json!({ "name": "pillars_bound", "rollUp": "constrains", "to": 1 }),
+        json!({ "name": "capabilities_bound", "countOf": "constrains" }),
+        json!({ "name": "checked_at", "distinctOf": "verification" }),
+    ] {
+        let result = mif_release_core::output::check_mapping(&Knowledge, &derived(&entry));
+        assert!(result.is_ok(), "{entry}: {:?}", result.err());
+    }
+}
+
+#[test]
+fn the_mapping_schema_refuses_a_derived_field_that_is_not_one_form() {
+    for entry in [
+        json!({ "name": "nothing" }),
+        json!({ "notationOf": "parent" }),
+        json!({ "name": "two", "countOf": "constrains", "distinctOf": "verification" }),
+        json!({ "name": "no_level", "rollUp": "constrains" }),
+        json!({ "name": "stray_level", "countOf": "constrains", "to": 1 }),
+        json!({ "name": "level_zero", "ancestorAt": 0 }),
+        json!({ "name": "other_field", "notationOf": "name" }),
+        json!({ "name": "sha256", "countOf": "constrains" }),
+        json!({ "name": "extra", "countOf": "constrains", "sorted": true }),
+    ] {
+        let result = mif_release_core::output::check_mapping(&Knowledge, &derived(&entry));
+        assert!(result.is_err(), "{entry} was accepted");
+    }
+}
