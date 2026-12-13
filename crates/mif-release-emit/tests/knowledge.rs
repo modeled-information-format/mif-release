@@ -185,8 +185,8 @@ fn derived(entry: &Value) -> Value {
 fn the_mapping_schema_accepts_each_derived_field() {
     for entry in [
         json!({ "name": "parent_notation", "notationOf": "parent" }),
-        json!({ "name": "pillar", "ancestorAt": 1 }),
-        json!({ "name": "pillars_bound", "rollUp": "constrains", "to": 1 }),
+        json!({ "name": "top_level", "ancestorAt": 1 }),
+        json!({ "name": "top_levels_bound", "rollUp": "constrains", "to": 1 }),
         json!({ "name": "capabilities_bound", "countOf": "constrains" }),
         json!({ "name": "checked_at", "distinctOf": "verification" }),
     ] {
@@ -234,7 +234,7 @@ fn attributes_of(model: &mif_release_core::model::Model, mapping: &Value, notati
 
 /// The fixture model with `count` more top-level capabilities, each bound by
 /// the constraint with this notation. Returns the constraint's key.
-fn with_more_pillars(
+fn with_more_top_levels(
     model: &mut mif_release_core::model::Model,
     constraint: &str,
     count: usize,
@@ -254,7 +254,7 @@ fn with_more_pillars(
         .clone();
     for number in 0..count {
         let mut added = root.clone();
-        added.key = format!("urn:example:added-pillar-{number:02}");
+        added.key = format!("urn:example:added-top-level-{number:02}");
         added.notation = format!("ZZ{number:02}");
         model
             .relationships
@@ -278,14 +278,14 @@ fn each_derived_field_is_written_for_the_fixture() {
 
     let capability = attributes_of(&model, &mapping, "VO.2");
     assert_eq!(capability["parent_notation"], "VO");
-    assert_eq!(capability["pillar"], "VO");
+    assert_eq!(capability["top_level"], "VO");
     // A record at the level is its own ancestor, and it has no parent to name.
-    let pillar = attributes_of(&model, &mapping, "VO");
-    assert_eq!(pillar["pillar"], "VO");
-    assert!(pillar.get("parent_notation").is_none(), "{pillar}");
+    let top = attributes_of(&model, &mapping, "VO");
+    assert_eq!(top["top_level"], "VO");
+    assert!(top.get("parent_notation").is_none(), "{top}");
 
     let constraint = attributes_of(&model, &mapping, "C-002");
-    assert_eq!(constraint["pillars_bound"], json!(["PS", "VO"]));
+    assert_eq!(constraint["top_levels_bound"], json!(["PS", "VO"]));
     assert_eq!(constraint["capabilities_bound"], 2);
     assert_eq!(constraint["checked_at"], json!(["timetable release check"]));
     // The field beside them is unchanged: permanent keys, as before.
@@ -331,13 +331,13 @@ fn a_derived_list_holds_each_value_once_and_is_sorted() {
         .attributes
         .insert("verification".to_owned(), json!(["b", "a", "b", "a"]));
     let mapping = json!({ "metadata": { CONSTRAINT: [
-        { "name": "pillars_bound", "rollUp": "constrains", "to": 1 },
+        { "name": "top_levels_bound", "rollUp": "constrains", "to": 1 },
         { "name": "capabilities_bound", "countOf": "constrains" },
         { "name": "bound_notations", "notationOf": "bound" },
         { "name": "checked_at", "distinctOf": "verification" },
     ] } });
     let attributes = attributes_of(&model, &mapping, "C-002");
-    assert_eq!(attributes["pillars_bound"], json!(["HM", "PS", "VO"]));
+    assert_eq!(attributes["top_levels_bound"], json!(["HM", "PS", "VO"]));
     assert_eq!(attributes["capabilities_bound"], capabilities.len());
     assert_eq!(attributes["checked_at"], json!(["a", "b"]));
     let notations: Vec<&str> = attributes["bound_notations"]
@@ -356,21 +356,21 @@ fn a_derived_list_holds_each_value_once_and_is_sorted() {
 #[test]
 fn a_roll_up_of_ten_is_carried_and_one_of_eleven_fails_naming_the_record_and_attribute() {
     let mapping = json!({ "metadata": { CONSTRAINT: [
-        { "name": "pillars_bound", "rollUp": "constrains", "to": 1 },
+        { "name": "top_levels_bound", "rollUp": "constrains", "to": 1 },
         { "name": "capabilities_bound", "countOf": "constrains" },
     ] } });
-    // C-001 binds one capability, under one pillar.
+    // C-001 binds one capability, under one top-level capability.
     let mut model = common::fixture_model();
-    with_more_pillars(&mut model, "C-001", 9);
+    with_more_top_levels(&mut model, "C-001", 9);
     let attributes = attributes_of(&model, &mapping, "C-001");
-    assert_eq!(attributes["pillars_bound"].as_array().unwrap().len(), 10);
+    assert_eq!(attributes["top_levels_bound"].as_array().unwrap().len(), 10);
     assert_eq!(attributes["capabilities_bound"], 10);
 
     let mut model = common::fixture_model();
-    let key = with_more_pillars(&mut model, "C-001", 10);
+    let key = with_more_top_levels(&mut model, "C-001", 10);
     let problem = Knowledge.emit(&model, &mapping).unwrap_err().to_problem();
     assert_eq!(problem.exit_code, Some(4));
-    for term in ["knowledge", key.as_str(), "pillars_bound", "11"] {
+    for term in ["knowledge", key.as_str(), "top_levels_bound", "11"] {
         assert!(
             problem.detail.contains(term),
             "the problem does not name {term}: {}",
@@ -502,7 +502,7 @@ fn a_derived_field_that_cannot_be_derived_fails_naming_the_record_and_attribute(
 fn a_relationship_is_counted_once_and_a_parent_loop_gives_no_ancestor() {
     let mut model = common::fixture_model();
     let mapping = json!({ "metadata": {
-        CAPABILITY: [{ "name": "pillar", "ancestorAt": 1 }],
+        CAPABILITY: [{ "name": "top_level", "ancestorAt": 1 }],
         CONSTRAINT: [{ "name": "capabilities_bound", "countOf": "constrains" }],
     } });
     let bound = attributes_of(
@@ -537,5 +537,5 @@ fn a_relationship_is_counted_once_and_a_parent_loop_gives_no_ancestor() {
         }
     }
     let looped = attributes_of(&model, &mapping, "VO.1");
-    assert!(looped.get("pillar").is_none(), "{looped}");
+    assert!(looped.get("top_level").is_none(), "{looped}");
 }

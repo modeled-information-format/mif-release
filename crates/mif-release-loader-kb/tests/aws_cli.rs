@@ -132,7 +132,7 @@ fn the_ingest_request_for_two_fixture_records_has_the_documented_shape() {
             "parent",
             "tier",
             "parent_notation",
-            "pillar"
+            "top_level"
         ]
     );
     assert!(request.get("clientToken").is_none());

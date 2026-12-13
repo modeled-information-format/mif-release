@@ -60,7 +60,7 @@ outputs:
         - tier
         - name: parent_notation
           notationOf: parent
-        - name: pillar
+        - name: top_level
           ancestorAt: 1
       constraint:
         - constraint_type
@@ -68,16 +68,21 @@ outputs:
         - bound
         - name: checked_at
           distinctOf: verification
-        - name: pillars_bound
+        - name: top_levels_bound
           rollUp: constrains
           to: 1
         - name: capabilities_bound
           countOf: constrains
 ```
 
-This is the fixture profile's section. For the fixture's constraint that
+This is the first fixture profile's section. The names in it are the
+profile's: the tool knows none of the entity types, attributes,
+relationship types, attribute names, or levels it holds. The second fixture
+profile, `fixtures/vault-tool-lending/release-profile.yaml`, uses the same
+five forms over another ontology, with a hierarchy three levels deep and a
+roll-up to level 2. For the first fixture's constraint that
 binds one capability under `PS` and one under `VO`, it gives `bound` as two
-permanent keys, `pillars_bound` as `["PS", "VO"]`, and `capabilities_bound`
+permanent keys, `top_levels_bound` as `["PS", "VO"]`, and `capabilities_bound`
 as `2`.
 
 | Option | Default | Meaning |
@@ -102,11 +107,17 @@ not change.
 
 | Form | Written as | The attribute's value |
 |---|---|---|
-| A reference as a notation | `notationOf: parent`, `successors`, or `bound` | For `parent`, the parent's notation: a string. For `successors` and `bound`, the notations of those records: a list |
-| An ancestor at a level | `ancestorAt: 1` | The notation of the record's ancestor at that level: a string |
-| A relationship rolled up | `rollUp: constrains` with `to: 1` | The notations of the ancestors, at the level `to` gives, of the records that the relationships of that type from this record end at: a list |
-| The count of a relationship | `countOf: constrains` | The number of relationships of that type from this record: a number, 0 when there are none |
-| The distinct values of a list | `distinctOf: verification` | The values of that contract attribute, each once: a list |
+| A reference as a notation | `notationOf:` one of `parent`, `successors`, `bound` | For `parent`, the parent's notation: a string. For `successors` and `bound`, the notations of those records: a list |
+| An ancestor at a level | `ancestorAt:` a level | The notation of the record's ancestor at that level: a string |
+| A relationship rolled up | `rollUp:` a relationship type, with `to:` a level | The notations of the ancestors, at the level `to` gives, of the records that the relationships of that type from this record end at: a list |
+| The count of a relationship | `countOf:` a relationship type | The number of relationships of that type from this record: a number, 0 when there are none |
+| The distinct values of a list | `distinctOf:` a contract attribute | The values of that attribute, each once: a list |
+
+`parent`, `successors`, and `bound` are fixed fields, which the tool defines
+for every profile. A plain entry for one of them writes permanent keys;
+`notationOf` writes notations. Every other argument is a name or a number
+from the profile: a relationship type from its `relationships`, a contract
+attribute of the type, a level of the hierarchy its `parent` declares.
 
 A level is a depth in the hierarchy the profile declares for a type with
 `parent`. A record with no parent is at level 1, its children are at level
@@ -147,8 +158,8 @@ file is larger than 10240 bytes.
 
 `check` tries a vault against every output the profile lists, so a record
 over one of these limits fails `check` too, with the same problem. A list
-that can hold more than 10 items, such as the capabilities a constraint
-binds, cannot be carried whole as a metadata attribute. Carry it as a
+that can hold more than 10 items, such as the records a rule binds, cannot
+be carried whole as a metadata attribute. Carry it as a
 [derived field](#derived-fields) instead: rolled up to a level with
 `rollUp`, as a number with `countOf`, or both. The whole list stays in the
 tables and graph outputs.

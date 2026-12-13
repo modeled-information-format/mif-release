@@ -56,7 +56,7 @@ A filter is also written by a person or an agent who knows a record by its notat
 
 1. **Existing profiles and releases do not change.** A profile written for 0.1.0 gives the output it gave.
 2. **The profile says what is derived.** Nothing is derived that the profile did not ask for, and the profile schema can check the request.
-3. **Nothing is specific to one ontology.** The tool knows hierarchies, relationships, and attributes, not capabilities or constraints.
+3. **The profile drives, not the tool.** The owner's requirement: the derivation "must not be driven by the mif-release tool directly but by the profile.yaml", or the tool is of no use beyond one model.
 
 ## Considered Options
 
@@ -130,6 +130,18 @@ The knowledge output moves from 0.1.0 to 0.1.1. A profile written for 0.1.0 is v
 
 The output contract, the profile interface, and the release format do not change: the option is part of the mapping schema the output declares. A vault whose profile starts to use a derived field adds attributes to its metadata files; the change list does not report a profile's choice of metadata, as it did not before.
 
+### Design rule
+
+The tool holds operators. The profile holds everything else.
+
+- The knowledge output's code and its defaults name no entity type, no attribute, no relationship type, no attribute name, no level, and no list of attributes. With no `metadata` in a profile, a metadata file holds the six built-in attributes and nothing more.
+- A profile declares which entity type carries which fields, each field's name, the operator that derives it, and the operator's arguments: which relationship type, which level, which list attribute, and whether a reference is written as a permanent key (a plain field) or a notation (`notationOf`).
+- A vault with another ontology and another hierarchy gets the same kinds of derived field by writing a profile. It needs no change to the tool.
+- The only limits in the tool are the ones the target documents: 10 items in a list, 2048 characters in a string, 50 attributes in a document, and 10240 bytes in a metadata file.
+- A profile with no derived field gives the bytes it gave before.
+
+Two fixtures hold the tool to this. The first releases capabilities and constraints, two levels deep, rolled up to level 1. The second, `fixtures/vault-tool-lending`, releases tool classes and lending rules under another ontology, three levels deep, rolled up to level 2, with other names for the parent, the relationship, and every attribute. A test reads the output's source and fails if it holds a name that either profile declares.
+
 ## Consequences
 
 ### Positive
@@ -185,6 +197,7 @@ Not settled here: no knowledge base has been loaded, so no filter has been run a
 | A derived list is unique and sorted, and the fixture builds twice to the same bytes | `crates/mif-release-emit/tests/knowledge.rs`, `crates/mif-release-emit/tests/release.rs` | - | done 2026-12-12 |
 | A record that binds records under 11 top-level ancestors fails, naming the record and the attribute; one under 10 is carried | `crates/mif-release-emit/tests/knowledge.rs` | - | done 2026-12-12 |
 | The fixture history reports no `output-reshaped` change | `crates/mif-release-emit/tests/history.rs` | - | done 2026-12-12 |
+| A second fixture over another ontology and hierarchy uses the same five forms, builds twice to the same bytes, and verifies; the output's code names nothing either profile declares | `fixtures/vault-tool-lending/`, `crates/mif-release-emit/tests/second_fixture.rs` | - | done 2026-12-12 |
 | A filter on a derived attribute, run against a real knowledge base | - | - | not done; the measure ADR-0008 sets before version 1.0 |
 
 **Summary:** The interface was merged before the code, as ADR-0001 requires, and the code now implements it.

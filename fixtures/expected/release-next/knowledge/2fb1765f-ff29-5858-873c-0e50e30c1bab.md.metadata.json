@@ -9,6 +9,6 @@
     "parent": "abde7fd1-0c6d-58a3-b4d8-c2fb145da7cb",
     "tier": "enabling",
     "parent_notation": "VO",
-    "pillar": "VO"
+    "top_level": "VO"
   }
 }

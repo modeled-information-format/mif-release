@@ -17,7 +17,7 @@ library that uses it are invented for this page. It has two entity types: a
 to tool classes. Two of its records:
 
 ```yaml
-id: 0b6f2c1e-5a53-4a0e-9d55-2f3a1c7e8b02
+id: 27d1a159-9466-5fd9-9634-721ccc3033f4
 title: Hand saws
 aliases:
   - SW
@@ -36,7 +36,7 @@ entity:
 ```
 
 ```yaml
-id: 0b6f2c1e-5a53-4a0e-9d55-2f3a1c7e8b11
+id: 2609c5b9-e5ab-5f13-b127-4f08bfa79fa4
 title: Induction before a power tool loan
 ontology:
   id: tool-lending
@@ -131,7 +131,7 @@ so give every type a way to retire unless its records are kept for good.
     omit: [shelf]
 
   lending-rule:
-    contract: [name, wording, force, state]
+    contract: [name, wording, force, state, checked_by]
 ```
 
 1. List under `contract` the attributes consumers may rely on. The tables,
@@ -255,8 +255,23 @@ outputs:
       applies-to: Association
   knowledge:
     metadata:
-      tool-class: [parent, care_level]
-      lending-rule: [force, bound]
+      tool-class:
+        - care_level
+        - name: broader_notation
+          notationOf: parent
+        - name: family
+          ancestorAt: 2
+      lending-rule:
+        - force
+        - name: replaced_by
+          notationOf: successors
+        - name: checkers
+          distinctOf: checked_by
+        - name: families_covered
+          rollUp: applies-to
+          to: 2
+        - name: classes_covered
+          countOf: applies-to
 ```
 
 | Output | What to set for your ontology | Reference |
@@ -317,8 +332,8 @@ put in:
 
 | Fault | Finding |
 |---|---|
-| A record holds `state: paused` | `unmapped status: state is 'paused'; the profile maps draft, in-force, withdrawn [records/rules/return-clean.md, 0b6f2c1e-5a53-4a0e-9d55-2f3a1c7e8b12, state]` |
-| A rule covers `PX`, which no record has as its notation | `unresolved reference: covers names PX, which is not a record in the selection [records/rules/induction.md, 0b6f2c1e-5a53-4a0e-9d55-2f3a1c7e8b11, covers]` |
+| A record holds `state: paused` | `unmapped status: state is 'paused'; the profile maps draft, in-force, withdrawn [records/rules/sharp-edges.md, 986e38f2-9c08-5dfc-ae7c-914ded1289cb, state]` |
+| A rule covers `PX`, which no record has as its notation | `unresolved reference: covers names PX, which is not a record in the selection [records/rules/induction.md, 2609c5b9-e5ab-5f13-b127-4f08bfa79fa4, covers]` |
 | The relationship is typed `governs` | `invalid profile: the ontology tool-lending defines no relationship governs [release-profile.yaml, relationships]` |
 | `versions` is `">=1.3.0, <2.0.0"` | `invalid profile: the corpus holds tool-lending 1.2.0; the profile accepts >=1.3.0, <2.0.0 [release-profile.yaml, ontology.versions]` |
 | A table column names `shelf` | `output failed: output tables, attribute shelf: the column shelf is not a field of tool-class; its fields are key, notation, type, name, status, parent, earlier, successors, bound, broader, summary, care_level, state [shelf]` |
@@ -342,9 +357,13 @@ Then look at one table:
 
 ```text
 key,notation,name,parent,care_level,status
-0b6f2c1e-5a53-4a0e-9d55-2f3a1c7e8b01,HT,Hand tools,,basic,accepted
-0b6f2c1e-5a53-4a0e-9d55-2f3a1c7e8b02,HT.1,Hand saws,0b6f2c1e-5a53-4a0e-9d55-2f3a1c7e8b01,basic,accepted
-0b6f2c1e-5a53-4a0e-9d55-2f3a1c7e8b03,PT,Power tools,,trained,accepted
+14064386-28e7-514e-91cf-a910b1ed3057,PT.1.a,Hammer drills,2d8419e1-fca0-5b67-99bf-bd4e15a2b035,supervised,accepted
+27d1a159-9466-5fd9-9634-721ccc3033f4,HT.1,Hand saws,e90eb54f-998d-55c7-aaba-710f0f2f7550,basic,accepted
+2d8419e1-fca0-5b67-99bf-bd4e15a2b035,PT.1,Power drills,61b09e30-c003-55c3-8ee3-b6f3f4a07d4d,trained,accepted
+61b09e30-c003-55c3-8ee3-b6f3f4a07d4d,PT,Power tools,,supervised,accepted
+6f041366-e2f2-5ae3-9fe0-9ce191332f45,HT.1.a,Fine saws,27d1a159-9466-5fd9-9634-721ccc3033f4,trained,accepted
+adffbf8a-a989-5761-ac8c-0e55d3ea5dcb,HT.2,Planes,e90eb54f-998d-55c7-aaba-710f0f2f7550,trained,accepted
+e90eb54f-998d-55c7-aaba-710f0f2f7550,HT,Hand tools,,basic,accepted
 ```
 
 Confirm three things: `stocked` became `accepted`; the parent of `HT.1` is
@@ -392,7 +411,7 @@ types:
       attribute: state
       map: { draft: proposed, in-force: accepted, withdrawn: retired }
     successors: { attribute: replaced_by, refersTo: notation }
-    contract: [name, wording, force, state]
+    contract: [name, wording, force, state, checked_by]
     changes: { name: renamed, wording: redefined, force: strength-changed, state: status-changed }
 
 relationships:
@@ -424,20 +443,35 @@ outputs:
       applies-to: Association
   knowledge:
     metadata:
-      tool-class: [parent, care_level]
-      lending-rule: [force, bound]
+      tool-class:
+        - care_level
+        - name: broader_notation
+          notationOf: parent
+        - name: family
+          ancestorAt: 2
+      lending-rule:
+        - force
+        - name: replaced_by
+          notationOf: successors
+        - name: checkers
+          distinctOf: checked_by
+        - name: families_covered
+          rollUp: applies-to
+          to: 2
+        - name: classes_covered
+          countOf: applies-to
 
 changeRules:
   levels:
     redefined: major
 ```
 
-This profile was loaded by `check`, built, and verified against a scratch
-vault of three tool classes and two lending rules. That vault is not kept in
-the repository. The `successors` entry was tried with one retirement that
-named one successor, which `diff` reported as `retired`; a split and a merge
-were not tried. The ArchiMate file was not validated against the exchange
-format's schema.
+This profile is `fixtures/vault-tool-lending/release-profile.yaml`, the
+second fixture: seven tool classes, three levels deep, and three lending
+rules. The tests load it with `check`, build it twice to the same bytes, and
+verify it. The `successors` entry is tried with one withdrawn rule that
+names one successor; a split and a merge are not tried. The ArchiMate file
+is not validated against the exchange format's schema.
 
 ## Related
 
