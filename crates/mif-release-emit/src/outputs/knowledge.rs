@@ -48,7 +48,7 @@ impl Output for Knowledge {
         json!({
             "contractVersion": contract_version(),
             "name": NAME,
-            "version": "0.1.0",
+            "version": "0.1.1",
             "summary": "One Markdown document for each record with a metadata file beside it, for ingestion into an Amazon Bedrock knowledge base.",
             "reads": ["identity", "records", "relationships", "profile-contract"],
             "mapping": { "schema": {
@@ -56,14 +56,67 @@ impl Output for Knowledge {
                 "additionalProperties": false,
                 "properties": {
                     "metadata": {
-                        "description": "For each entity type, the fields to carry as metadata attributes in addition to the six built-in ones: fixed fields or contract attributes of the type. Default: {}, which carries only the built-in attributes.",
+                        "description": "For each entity type, the fields to carry as metadata attributes in addition to the six built-in ones. An entry is a field, written as its name (a fixed field or a contract attribute of the type), or a derived field, written as an object. Default: {}, which carries only the built-in attributes.",
                         "type": "object",
                         "default": {},
                         "additionalProperties": {
                             "type": "array",
                             "uniqueItems": true,
                             "maxItems": 41,
-                            "items": { "type": "string", "not": { "enum": BUILT_IN } }
+                            "items": { "oneOf": [
+                                { "type": "string", "not": { "enum": BUILT_IN } },
+                                {
+                                    "description": "A derived field: the attribute's name and exactly one of notationOf, ancestorAt, rollUp with to, countOf, and distinctOf.",
+                                    "type": "object",
+                                    "additionalProperties": false,
+                                    "required": ["name"],
+                                    "properties": {
+                                        "name": {
+                                            "description": "The attribute's name.",
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "not": { "enum": BUILT_IN }
+                                        },
+                                        "notationOf": {
+                                            "description": "A reference field, written as notations in place of permanent keys: a string for parent, a list for successors and bound.",
+                                            "enum": ["parent", "successors", "bound"]
+                                        },
+                                        "ancestorAt": {
+                                            "description": "A level of the type's hierarchy, where a record with no parent is at level 1. The value is the notation of the record's ancestor at that level.",
+                                            "type": "integer",
+                                            "minimum": 1
+                                        },
+                                        "rollUp": {
+                                            "description": "A relationship type that starts at this entity type. The value is the notations of the ancestors, at the level `to` gives, of the records its relationships from this record end at.",
+                                            "type": "string",
+                                            "minLength": 1
+                                        },
+                                        "to": {
+                                            "description": "The level a rollUp ends at, in the hierarchy of the type the relationship ends at.",
+                                            "type": "integer",
+                                            "minimum": 1
+                                        },
+                                        "countOf": {
+                                            "description": "A relationship type that starts at this entity type. The value is the number of its relationships from this record.",
+                                            "type": "string",
+                                            "minLength": 1
+                                        },
+                                        "distinctOf": {
+                                            "description": "A contract attribute of the type that holds a list of strings. The value is its values, each once, sorted.",
+                                            "type": "string",
+                                            "minLength": 1
+                                        }
+                                    },
+                                    "dependentRequired": { "rollUp": ["to"], "to": ["rollUp"] },
+                                    "oneOf": [
+                                        { "required": ["notationOf"] },
+                                        { "required": ["ancestorAt"] },
+                                        { "required": ["rollUp"] },
+                                        { "required": ["countOf"] },
+                                        { "required": ["distinctOf"] }
+                                    ]
+                                }
+                            ] }
                         }
                     }
                 }
@@ -226,7 +279,16 @@ fn attributes(
         .get("metadata")
         .and_then(|metadata| metadata.get(record.entity_type.as_str()))
         .and_then(Value::as_array);
-    for name in names.into_iter().flatten().filter_map(Value::as_str) {
+    for entry in names.into_iter().flatten() {
+        let Some(name) = entry.as_str() else {
+            let name = entry.get("name").and_then(Value::as_str);
+            return Err(crate::support::fail(
+                NAME,
+                Some(&record.key),
+                name,
+                "derived fields are defined for this output and are not yet implemented".to_owned(),
+            ));
+        };
         if BUILT_IN.contains(&name) {
             return Err(crate::support::fail(
                 NAME,

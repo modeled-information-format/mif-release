@@ -72,6 +72,7 @@ Each is a Structured MADR record in [decisions/](decisions/).
 | [0011 What check and verify each establish](decisions/0011-check-and-verify-scope.md) | Accepted |
 | [0012 Loader stage choices](decisions/0012-loader-stage-choices.md) | Accepted |
 | [0013 A record's ontology pin may say latest](decisions/0013-ontology-pin-latest.md) | Accepted |
+| [0014 Knowledge metadata may be derived to fit the list limit](decisions/0014-derived-knowledge-metadata.md) | Accepted |
 
 The repository was instantiated from the organization's release template; see
 [instance.md](instance.md).
