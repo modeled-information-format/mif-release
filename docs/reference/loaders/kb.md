@@ -6,7 +6,7 @@ description: The loader that ingests one document for each record of a release i
 
 # The `kb` loader
 
-Loader version: 0.1.0
+Loader version: 0.2.0
 
 Ingests one text document for each record of a release into a Custom data
 source of an Amazon Bedrock managed knowledge base, by direct ingestion. The

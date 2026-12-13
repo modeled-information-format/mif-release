@@ -11,7 +11,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.95"
 license = "MIT"
@@ -47,27 +47,27 @@ proptest = { version = "1.12.0", default-features = false, features = ["std"] }
 
 [workspace.dependencies.mif-release-core]
 path = "crates/mif-release-core"
-version = "0.1.0"
+version = "0.2.0"
 
 [workspace.dependencies.mif-release-emit]
 path = "crates/mif-release-emit"
-version = "0.1.0"
+version = "0.2.0"
 
 [workspace.dependencies.mif-release-loader]
 path = "crates/mif-release-loader"
-version = "0.1.0"
+version = "0.2.0"
 
 [workspace.dependencies.mif-release-loader-opa]
 path = "crates/mif-release-loader-opa"
-version = "0.1.0"
+version = "0.2.0"
 
 [workspace.dependencies.mif-release-loader-site]
 path = "crates/mif-release-loader-site"
-version = "0.1.0"
+version = "0.2.0"
 
 [workspace.dependencies.mif-release-loader-kb]
 path = "crates/mif-release-loader-kb"
-version = "0.1.0"
+version = "0.2.0"
 
 [profile.dev]
 debug = 1
