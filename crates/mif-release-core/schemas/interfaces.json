@@ -2,7 +2,7 @@
   "interfaces": [
     {
       "name": "source-contract",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "title": "Source contract",
       "schemas": ["source-record.schema.json"],
       "page": "docs/reference/source-contract.md"

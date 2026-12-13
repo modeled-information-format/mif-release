@@ -29,7 +29,7 @@ fn vault() -> PathBuf {
 #[test]
 fn interface_source_contract_check_accepts_the_fixture_vault() {
     let report = mif_release_core::check(&Source::at(vault()), &mif_release_emit::registry())
-        .expect("interface source-contract 0.1.0: check must accept the fixture vault");
+        .expect("interface source-contract 0.2.0: check must accept the fixture vault");
     let wrapped = serde_json::json!({
         "command": "check",
         "ok": report["ok"],

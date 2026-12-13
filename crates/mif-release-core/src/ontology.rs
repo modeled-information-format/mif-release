@@ -65,6 +65,14 @@ impl Ontology {
         })
     }
 
+    /// The version of the definition the corpus holds for `id`, for any
+    /// ontology in the corpus.
+    pub fn version_of(&self, id: &str) -> Option<&str> {
+        self.definitions
+            .get(id)
+            .map(|definition| definition.metadata.version.as_str())
+    }
+
     /// True when the ontology named `pin` is this one or extends it.
     pub fn reached_by(&self, pin: &str) -> bool {
         self.resolved.is_self_or_extended_by(pin, &self.definitions)

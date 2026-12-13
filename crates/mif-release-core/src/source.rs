@@ -9,6 +9,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 
 use jsonschema::Validator;
+use mif_core::OntologyReference;
 use semver::{Version, VersionReq};
 use serde_json::{Map, Value, json};
 
@@ -325,6 +326,17 @@ impl Reader<'_> {
             .any(|prefix| namespace.starts_with(prefix.as_str()))
     }
 
+    /// The exact version a record's ontology pin stands for: the number it
+    /// gives, or for `latest` the version of the definition the vault holds
+    /// for that id. `None` when the pin has no version or names an ontology
+    /// the vault does not hold.
+    fn exact_pin_version(&self, document: &Value) -> Option<String> {
+        let pin: OntologyReference =
+            serde_json::from_value(document.get("ontology")?.clone()).ok()?;
+        let loaded = self.ontology.version_of(&pin.id)?;
+        pin.resolved_version(loaded).map(str::to_owned)
+    }
+
     fn check_pin(&self, document: &Value, key: &str, findings: &mut Vec<Finding>) {
         let pin = |field: &str| {
             document
@@ -346,7 +358,13 @@ impl Reader<'_> {
                 .attribute("ontology.id"),
             );
         } else if id == self.ontology.id {
-            let fits = Version::parse(version)
+            // `latest` stands for the version of the definition the vault
+            // holds at this commit, which the profile's range has already
+            // been checked against. The manifest records that exact version.
+            let version = self
+                .exact_pin_version(document)
+                .unwrap_or_else(|| version.to_owned());
+            let fits = Version::parse(&version)
                 .ok()
                 .zip(self.accepted)
                 .is_some_and(|(version, accepted)| accepted.matches(&version));
@@ -412,6 +430,12 @@ impl Reader<'_> {
             attributes.shift_remove(fixed);
         }
         let mut document = document.clone();
+        // A release never says `latest`: it names the exact version.
+        if let Some(exact) = self.exact_pin_version(&document)
+            && let Some(pin) = document.get_mut("ontology").and_then(Value::as_object_mut)
+        {
+            pin.insert("version".to_owned(), Value::String(exact));
+        }
         for omitted in &shape.omit {
             attributes.shift_remove(omitted);
             if let Some(entity) = document.get_mut("entity").and_then(Value::as_object_mut) {

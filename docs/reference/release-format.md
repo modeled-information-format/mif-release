@@ -69,7 +69,7 @@ bytes.
 | `release.sourceCommit` | Yes | The `sourceCommit` the release was built from. |
 | `release.sourceRepository` | No | The `sourceRepository`, when the build names one. |
 | `profile` | Yes | The profile's `name`, `version`, and `interfaceVersion`. |
-| `ontology` | Yes | The ontology's `id` and `version`. |
+| `ontology` | Yes | The ontology's `id` and `version`. The version is always the exact version of the definition at the released commit, also when records say `latest`. |
 | `tool` | Yes | The `name` and `version` of the tool that built the release. |
 | `counts` | Yes | Counts of what the release holds. |
 | `counts.records` | Yes | `records` by entity type: `total`, `proposed`, `accepted`, `retiring`, and `retired`. |

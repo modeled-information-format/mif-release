@@ -55,7 +55,7 @@ statement. In brief, for each record you mean to release:
 | The record has | Where |
 |---|---|
 | A permanent key that never changes and is never reused | The document `id`, a UUID |
-| An ontology pin | `ontology.id` and `ontology.version` in the frontmatter |
+| An ontology pin | `ontology.id` and `ontology.version` in the frontmatter. The version is a number the profile accepts, or `latest` to follow the vault's own definition |
 | A name, an entity type, and a notation | `entity.name`, `entity.entity_type`, `entity.entity_id` |
 | A status | One attribute of the entity block, the same attribute for every record of a type |
 | References that resolve | A parent, a successor, or the end of a relationship names another record you release |
