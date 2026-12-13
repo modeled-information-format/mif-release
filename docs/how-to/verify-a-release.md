@@ -15,7 +15,7 @@ archives start with, and `0.2.0` is the release.
 
 > No release of a vault is published yet, so the `gh` commands in steps 1 and
 > 2 were not run on a vault's release. The same two commands, download and
-> `gh attestation verify`, were run on `mif-release`'s own release 0.1.0 and
+> `gh attestation verify`, were run on `mif-release`'s own releases 0.1.0 and 0.2.0 and
 > passed. Every other command was run on a release built from the fixture
 > vault.
 
@@ -51,15 +51,15 @@ vault-0.2.0.tar.gz: OK
 Take the version of `mif-release` you trust, not one the release names.
 
 ```bash
-gh release download v0.1.0 --repo modeled-information-format/mif-release --pattern 'mif-release-0.1.0.tar.gz' --dir tool
+gh release download v0.2.0 --repo modeled-information-format/mif-release --pattern 'mif-release-0.2.0.tar.gz' --dir tool
 ```
 
 ```bash
-gh attestation verify tool/mif-release-0.1.0.tar.gz --repo modeled-information-format/mif-release
+gh attestation verify tool/mif-release-0.2.0.tar.gz --repo modeled-information-format/mif-release
 ```
 
 ```bash
-tar -xzf tool/mif-release-0.1.0.tar.gz -C tool
+tar -xzf tool/mif-release-0.2.0.tar.gz -C tool
 ```
 
 The archive holds the `mif-release` binary. Put `tool` on your `PATH`.
