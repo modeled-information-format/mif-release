@@ -14,10 +14,13 @@ output, is declared in a profile. The first profile covers the
 > `describe`, with seven outputs and four loaders. The release holds a Linux
 > x86-64 binary, its checksums, and a CycloneDX bill of materials, and the
 > binary's attestation verifies; see
-> [Verifying a release of the tool](#verifying-a-release-of-the-tool). Not yet done: the
-> reusable workflow a vault calls to release itself has not run on GitHub,
-> and the Amazon Bedrock knowledge base loader has not been run against a
-> real knowledge base.
+> [Verifying a release of the tool](#verifying-a-release-of-the-tool). Version 0.2.0 has
+> built and verified a release from a real vault, on one machine, from a
+> clean clone: `check` passed, `verify` passed on all seven outputs, and a
+> second build of the same commit was byte for byte the same. That release
+> was not attested or published. Not yet done: the reusable workflow a vault
+> calls to release itself has not run on GitHub, and the Amazon Bedrock
+> knowledge base loader has not been run against a real knowledge base.
 
 ## How it works
 
