@@ -357,14 +357,11 @@ impl Reader<'_> {
                 .key(key)
                 .attribute("ontology.id"),
             );
-        } else if id == self.ontology.id {
-            // `latest` stands for the version of the definition the vault
-            // holds at this commit, which the profile's range has already
-            // been checked against. The manifest records that exact version.
-            let version = self
-                .exact_pin_version(document)
-                .unwrap_or_else(|| version.to_owned());
-            let fits = Version::parse(&version)
+        } else if id == self.ontology.id && version != OntologyReference::LATEST {
+            // A pin that says `latest` stands for the definition the vault
+            // holds, which is checked once against the profile's range and
+            // not again for each record.
+            let fits = Version::parse(version)
                 .ok()
                 .zip(self.accepted)
                 .is_some_and(|(version, accepted)| accepted.matches(&version));

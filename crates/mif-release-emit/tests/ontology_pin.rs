@@ -109,11 +109,88 @@ fn any_other_word_is_not_a_valid_document() {
     let _ = std::fs::remove_dir_all(&vault);
     assert_eq!(report["ok"], false);
     let findings = report["findings"].as_array().unwrap();
-    assert!(!findings.is_empty());
+    let invalid = findings
+        .iter()
+        .filter(|finding| {
+            finding["type"]
+                .as_str()
+                .unwrap()
+                .contains("invalid-mif-document")
+                && finding["detail"].as_str().unwrap().contains("\"newest\"")
+        })
+        .count();
+    assert_eq!(invalid, 14, "{findings:#?}");
+}
+
+#[test]
+fn a_definition_outside_the_profiles_range_is_reported_once_for_records_that_say_latest() {
+    let vault = vault_pinned_at("pin-latest-range", "latest");
+    let definition = vault.join("ontologies/enterprise-architecture.ontology.yaml");
+    let text = std::fs::read_to_string(&definition).unwrap();
+    assert!(text.contains(PINNED));
+    std::fs::write(&definition, text.replacen(PINNED, "  version: 9.0.0\n", 1)).unwrap();
+    let report = check(&vault);
+    let _ = std::fs::remove_dir_all(&vault);
+    assert_eq!(report["ok"], false);
+    let findings = report["findings"].as_array().unwrap();
+    assert_eq!(findings.len(), 1, "{findings:#?}");
     assert!(
-        findings
-            .iter()
-            .any(|f| f.to_string().contains("ontology") && f.to_string().contains("version")),
+        findings[0]["detail"].as_str().unwrap().contains("9.0.0"),
         "{findings:#?}"
+    );
+}
+
+#[test]
+fn a_pin_on_an_extending_ontology_that_says_latest_is_released_as_that_ontologys_version() {
+    let vault = vault_pinned_at("pin-latest-extending", "latest");
+    std::fs::write(
+        vault.join("ontologies/harbour-practice.ontology.yaml"),
+        "ontology:\n  id: harbour-practice\n  version: \"2.3.0\"\n  description: \"An invented practice ontology that extends the fixture's.\"\n  extends:\n    - enterprise-architecture\n",
+    )
+    .unwrap();
+    let record = vault.join("records/capabilities/berth-upkeep.md");
+    let text = std::fs::read_to_string(&record).unwrap();
+    let pin = "  id: enterprise-architecture\n";
+    assert!(text.contains(pin));
+    std::fs::write(&record, text.replacen(pin, "  id: harbour-practice\n", 1)).unwrap();
+
+    let out = common::scratch("pin-latest-extending-out");
+    std::fs::remove_dir_all(&out).unwrap();
+    let request = BuildRequest {
+        source: Source::at(&vault),
+        version: "0.1.0".to_owned(),
+        out: out.clone(),
+        previous: Previous::Initial,
+        identity: Some(common::fixture_identity()),
+    };
+    mif_release_core::build(&request, &mif_release_emit::registry()).unwrap();
+    let graph: Value =
+        serde_json::from_str(&std::fs::read_to_string(out.join("graph/records.jsonld")).unwrap())
+            .unwrap();
+    let _ = std::fs::remove_dir_all(&out);
+    let _ = std::fs::remove_dir_all(&vault);
+    let pins: Vec<(&str, &str)> = graph["@graph"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|record| {
+            (
+                record["ontology"]["id"].as_str().unwrap(),
+                record["ontology"]["version"].as_str().unwrap(),
+            )
+        })
+        .collect();
+    assert_eq!(pins.len(), 14);
+    assert_eq!(
+        pins.iter()
+            .filter(|pin| **pin == ("harbour-practice", "2.3.0"))
+            .count(),
+        1
+    );
+    assert_eq!(
+        pins.iter()
+            .filter(|pin| **pin == ("enterprise-architecture", "0.4.0"))
+            .count(),
+        13
     );
 }

@@ -1,6 +1,6 @@
 ---
 title: "A Record's Ontology Pin May Say latest"
-description: "The source contract accepts the word latest as a record's ontology version, resolves it to the exact version of the vault's definition at the released commit, and records that exact version in the manifest."
+description: "The source contract accepts the word latest as a record's ontology version, resolves it to the exact version of the vault's definition at the released commit, and writes that exact version in the manifest and in the pin of each released record."
 type: adr
 category: architecture
 tags:
