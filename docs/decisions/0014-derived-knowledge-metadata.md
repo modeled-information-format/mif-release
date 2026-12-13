@@ -181,8 +181,12 @@ Not settled here: no knowledge base has been loaded, so no filter has been run a
 | Finding | Files | Lines | Assessment |
 |---------|-------|-------|------------|
 | The mapping schema and the page define each derived field | `crates/mif-release-emit/src/outputs/knowledge.rs`, `docs/reference/outputs/knowledge.md` | - | done with this record |
-| The output derives each field, and the fixture profile uses each | `crates/mif-release-emit/src/outputs/knowledge.rs`, `fixtures/vault/release-profile.yaml` | - | not yet done: the output refuses a derived field until it is implemented |
+| The output derives each field, and the fixture profile uses each | `crates/mif-release-emit/src/outputs/knowledge.rs`, `fixtures/vault/release-profile.yaml` | - | done 2026-12-12 |
+| A derived list is unique and sorted, and the fixture builds twice to the same bytes | `crates/mif-release-emit/tests/knowledge.rs`, `crates/mif-release-emit/tests/release.rs` | - | done 2026-12-12 |
+| A record that binds records under 11 top-level ancestors fails, naming the record and the attribute; one under 10 is carried | `crates/mif-release-emit/tests/knowledge.rs` | - | done 2026-12-12 |
+| The fixture history reports no `output-reshaped` change | `crates/mif-release-emit/tests/history.rs` | - | done 2026-12-12 |
+| A filter on a derived attribute, run against a real knowledge base | - | - | not done; the measure ADR-0008 sets before version 1.0 |
 
-**Summary:** The interface is recorded before the code, as ADR-0001 requires.
+**Summary:** The interface was merged before the code, as ADR-0001 requires, and the code now implements it.
 
-**Action Required:** Implement the derived fields and update this table.
+**Action Required:** None beyond the last row.

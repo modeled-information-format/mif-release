@@ -6,6 +6,7 @@
     "notation": "HM",
     "status": "proposed",
     "sha256": "457d3137466045b04779a113d1e904a04c4df86c837a4511c3d0190ce252ab1b",
-    "tier": "enabling"
+    "tier": "enabling",
+    "pillar": "HM"
   }
 }

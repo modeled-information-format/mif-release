@@ -6,6 +6,7 @@
     "notation": "PS",
     "status": "accepted",
     "sha256": "b3c5345e9c2a0cf092d071e794720b7929313d54ce01fcc49c9eb0546711d5a1",
-    "tier": "core"
+    "tier": "core",
+    "pillar": "PS"
   }
 }

@@ -305,8 +305,8 @@ fn check_fails_where_build_would_for_a_mapped_attribute_outside_the_contract() {
     let profile = vault.join("release-profile.yaml");
     let text = std::fs::read_to_string(&profile).unwrap();
     let changed = text.replace(
-        "constraint: [constraint_type, hardness, bound]",
-        "constraint: [constraint_type, nonesuch_field]",
+        "        - hardness\n        - bound\n",
+        "        - nonesuch_field\n",
     );
     assert_ne!(
         text, changed,

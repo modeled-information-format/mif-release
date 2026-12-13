@@ -76,6 +76,20 @@
               "type": "STRING",
               "stringValue": "core"
             }
+          },
+          {
+            "key": "parent_notation",
+            "value": {
+              "type": "STRING",
+              "stringValue": "PS"
+            }
+          },
+          {
+            "key": "pillar",
+            "value": {
+              "type": "STRING",
+              "stringValue": "PS"
+            }
           }
         ]
       }
@@ -153,6 +167,20 @@
             "value": {
               "type": "STRING",
               "stringValue": "enabling"
+            }
+          },
+          {
+            "key": "parent_notation",
+            "value": {
+              "type": "STRING",
+              "stringValue": "HM"
+            }
+          },
+          {
+            "key": "pillar",
+            "value": {
+              "type": "STRING",
+              "stringValue": "HM"
             }
           }
         ]

@@ -10,6 +10,13 @@
     "hardness": "soft",
     "bound": [
       "dad01100-c2d0-5d5b-bdf4-0d5f3dbb4079"
-    ]
+    ],
+    "checked_at": [
+      "records audit"
+    ],
+    "pillars_bound": [
+      "PS"
+    ],
+    "capabilities_bound": 1
   }
 }

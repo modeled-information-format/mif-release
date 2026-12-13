@@ -10,6 +10,13 @@
     "hardness": "firm",
     "bound": [
       "2fb1765f-ff29-5858-873c-0e50e30c1bab"
-    ]
+    ],
+    "checked_at": [
+      "signal log review"
+    ],
+    "pillars_bound": [
+      "VO"
+    ],
+    "capabilities_bound": 1
   }
 }

@@ -7,6 +7,8 @@
     "status": "retiring",
     "sha256": "d55216551b16b018524536741607eb921794349bbc040fd6beeaec273fd9038e",
     "parent": "8d0fcc26-f377-5435-b372-59bc98cbc609",
-    "tier": "enabling"
+    "tier": "enabling",
+    "parent_notation": "PS",
+    "pillar": "PS"
   }
 }

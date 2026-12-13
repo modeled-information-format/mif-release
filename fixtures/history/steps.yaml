@@ -134,7 +134,7 @@ steps:
     edits:
       - file: release-profile.yaml
         replace:
-          - ["      - tier\n", ""]
+          - ["      - tier\n      - status\n", "      - status\n"]
           - ["outcome, tier, status]", "outcome, status]"]
     version: 0.12.0
     expect:

@@ -123,7 +123,16 @@ fn the_ingest_request_for_two_fixture_records_has_the_documented_shape() {
     assert_eq!(
         names,
         [
-            "key", "release", "type", "notation", "status", "sha256", "parent", "tier"
+            "key",
+            "release",
+            "type",
+            "notation",
+            "status",
+            "sha256",
+            "parent",
+            "tier",
+            "parent_notation",
+            "pillar"
         ]
     );
     assert!(request.get("clientToken").is_none());

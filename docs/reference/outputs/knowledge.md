@@ -56,6 +56,7 @@ outputs:
   knowledge:
     metadata:
       business-capability:
+        - parent
         - tier
         - name: parent_notation
           notationOf: parent
@@ -64,6 +65,7 @@ outputs:
       constraint:
         - constraint_type
         - hardness
+        - bound
         - name: checked_at
           distinctOf: verification
         - name: pillars_bound
@@ -72,6 +74,11 @@ outputs:
         - name: capabilities_bound
           countOf: constrains
 ```
+
+This is the fixture profile's section. For the fixture's constraint that
+binds one capability under `PS` and one under `VO`, it gives `bound` as two
+permanent keys, `pillars_bound` as `["PS", "VO"]`, and `capabilities_bound`
+as `2`.
 
 | Option | Default | Meaning |
 |---|---|---|

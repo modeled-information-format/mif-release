@@ -212,3 +212,273 @@ fn the_mapping_schema_refuses_a_derived_field_that_is_not_one_form() {
         assert!(result.is_err(), "{entry} was accepted");
     }
 }
+
+const CONSTRAINT: &str = "constraint";
+
+/// The metadata attributes `emit` writes for the record with this notation.
+fn attributes_of(model: &mif_release_core::model::Model, mapping: &Value, notation: &str) -> Value {
+    let key = &model
+        .records
+        .iter()
+        .find(|record| record.notation == notation)
+        .unwrap()
+        .key;
+    let files = Knowledge.emit(model, mapping).unwrap();
+    let file = files
+        .iter()
+        .find(|file| file.path == format!("{key}.md.metadata.json"))
+        .unwrap();
+    let metadata: Value = serde_json::from_slice(&file.bytes).unwrap();
+    metadata["metadataAttributes"].clone()
+}
+
+/// The fixture model with `count` more top-level capabilities, each bound by
+/// the constraint with this notation. Returns the constraint's key.
+fn with_more_pillars(
+    model: &mut mif_release_core::model::Model,
+    constraint: &str,
+    count: usize,
+) -> String {
+    let from = model
+        .records
+        .iter()
+        .find(|record| record.notation == constraint)
+        .unwrap()
+        .key
+        .clone();
+    let root = model
+        .records
+        .iter()
+        .find(|record| record.entity_type == CAPABILITY && record.parent.is_none())
+        .unwrap()
+        .clone();
+    for number in 0..count {
+        let mut added = root.clone();
+        added.key = format!("urn:example:added-pillar-{number:02}");
+        added.notation = format!("ZZ{number:02}");
+        model
+            .relationships
+            .push(mif_release_core::model::Relationship {
+                rel_type: "constrains".to_owned(),
+                from: from.clone(),
+                to: added.key.clone(),
+                binding: true,
+            });
+        model.records.push(added);
+    }
+    model.records.sort_by(|a, b| a.key.cmp(&b.key));
+    model.relationships.sort();
+    from
+}
+
+#[test]
+fn each_derived_field_is_written_for_the_fixture() {
+    let model = common::fixture_model();
+    let mapping = model.profile.outputs["knowledge"].clone();
+
+    let capability = attributes_of(&model, &mapping, "VO.2");
+    assert_eq!(capability["parent_notation"], "VO");
+    assert_eq!(capability["pillar"], "VO");
+    // A record at the level is its own ancestor, and it has no parent to name.
+    let pillar = attributes_of(&model, &mapping, "VO");
+    assert_eq!(pillar["pillar"], "VO");
+    assert!(pillar.get("parent_notation").is_none(), "{pillar}");
+
+    let constraint = attributes_of(&model, &mapping, "C-002");
+    assert_eq!(constraint["pillars_bound"], json!(["PS", "VO"]));
+    assert_eq!(constraint["capabilities_bound"], 2);
+    assert_eq!(constraint["checked_at"], json!(["timetable release check"]));
+    // The field beside them is unchanged: permanent keys, as before.
+    assert_eq!(constraint["bound"].as_array().unwrap().len(), 2);
+}
+
+#[test]
+fn a_derived_list_holds_each_value_once_and_is_sorted() {
+    let mut model = common::fixture_model();
+    // C-002 binds one capability under PS and one under VO. Bind it to every
+    // capability, in reverse order of key.
+    let from = model
+        .records
+        .iter()
+        .find(|record| record.notation == "C-002")
+        .unwrap()
+        .key
+        .clone();
+    let mut capabilities: Vec<String> = model
+        .records_of(CAPABILITY)
+        .map(|record| record.key.clone())
+        .collect();
+    capabilities.reverse();
+    model
+        .relationships
+        .retain(|relationship| relationship.from != from);
+    for to in &capabilities {
+        model
+            .relationships
+            .push(mif_release_core::model::Relationship {
+                rel_type: "constrains".to_owned(),
+                from: from.clone(),
+                to: to.clone(),
+                binding: true,
+            });
+    }
+    let record = model
+        .records
+        .iter_mut()
+        .find(|record| record.key == from)
+        .unwrap();
+    record
+        .attributes
+        .insert("verification".to_owned(), json!(["b", "a", "b", "a"]));
+    let mapping = json!({ "metadata": { CONSTRAINT: [
+        { "name": "pillars_bound", "rollUp": "constrains", "to": 1 },
+        { "name": "capabilities_bound", "countOf": "constrains" },
+        { "name": "bound_notations", "notationOf": "bound" },
+        { "name": "checked_at", "distinctOf": "verification" },
+    ] } });
+    let attributes = attributes_of(&model, &mapping, "C-002");
+    assert_eq!(attributes["pillars_bound"], json!(["HM", "PS", "VO"]));
+    assert_eq!(attributes["capabilities_bound"], capabilities.len());
+    assert_eq!(attributes["checked_at"], json!(["a", "b"]));
+    let notations: Vec<&str> = attributes["bound_notations"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(Value::as_str)
+        .collect();
+    let mut sorted = notations.clone();
+    sorted.sort_unstable();
+    sorted.dedup();
+    assert_eq!(notations, sorted);
+    assert_eq!(notations.len(), capabilities.len());
+}
+
+#[test]
+fn a_roll_up_of_ten_is_carried_and_one_of_eleven_fails_naming_the_record_and_attribute() {
+    let mapping = json!({ "metadata": { CONSTRAINT: [
+        { "name": "pillars_bound", "rollUp": "constrains", "to": 1 },
+        { "name": "capabilities_bound", "countOf": "constrains" },
+    ] } });
+    // C-001 binds one capability, under one pillar.
+    let mut model = common::fixture_model();
+    with_more_pillars(&mut model, "C-001", 9);
+    let attributes = attributes_of(&model, &mapping, "C-001");
+    assert_eq!(attributes["pillars_bound"].as_array().unwrap().len(), 10);
+    assert_eq!(attributes["capabilities_bound"], 10);
+
+    let mut model = common::fixture_model();
+    let key = with_more_pillars(&mut model, "C-001", 10);
+    let problem = Knowledge.emit(&model, &mapping).unwrap_err().to_problem();
+    assert_eq!(problem.exit_code, Some(4));
+    for term in ["knowledge", key.as_str(), "pillars_bound", "11"] {
+        assert!(
+            problem.detail.contains(term),
+            "the problem does not name {term}: {}",
+            problem.detail
+        );
+    }
+}
+
+#[test]
+fn a_record_above_the_level_has_no_ancestor_there() {
+    let model = common::fixture_model();
+    let mapping = json!({ "metadata": {
+        CAPABILITY: [{ "name": "second_level", "ancestorAt": 2 }],
+        CONSTRAINT: [
+            { "name": "second_level_bound", "rollUp": "constrains", "to": 2 },
+            { "name": "replaced_by", "notationOf": "successors" },
+        ],
+    } });
+    assert!(
+        attributes_of(&model, &mapping, "VO")
+            .get("second_level")
+            .is_none()
+    );
+    assert_eq!(
+        attributes_of(&model, &mapping, "VO.2")["second_level"],
+        "VO.2"
+    );
+    // C-002 binds two second-level capabilities; neither is above the level.
+    let constraint = attributes_of(&model, &mapping, "C-002");
+    assert_eq!(
+        constraint["second_level_bound"].as_array().unwrap().len(),
+        2
+    );
+    // A derived list with no items is left out.
+    assert!(constraint.get("replaced_by").is_none(), "{constraint}");
+
+    // Bound to a top-level capability alone, the roll-up to level 2 is empty.
+    let mut model = common::fixture_model();
+    let from = model
+        .records
+        .iter()
+        .find(|record| record.notation == "C-001")
+        .unwrap()
+        .key
+        .clone();
+    let top = model
+        .records
+        .iter()
+        .find(|record| record.notation == "VO")
+        .unwrap()
+        .key
+        .clone();
+    for relationship in &mut model.relationships {
+        if relationship.from == from {
+            relationship.to.clone_from(&top);
+        }
+    }
+    let constraint = attributes_of(&model, &mapping, "C-001");
+    assert!(
+        constraint.get("second_level_bound").is_none(),
+        "{constraint}"
+    );
+}
+
+#[test]
+fn a_derived_field_that_cannot_be_derived_fails_naming_the_record_and_attribute() {
+    let model = common::fixture_model();
+    for (entity_type, entries, said) in [
+        (
+            CONSTRAINT,
+            json!([{ "name": "wrong", "countOf": "realizes" }]),
+            "realizes",
+        ),
+        (
+            CAPABILITY,
+            json!([{ "name": "wrong", "rollUp": "constrains", "to": 1 }]),
+            "constrains",
+        ),
+        (
+            CONSTRAINT,
+            json!([{ "name": "wrong", "ancestorAt": 1 }]),
+            "hierarchy",
+        ),
+        (
+            CONSTRAINT,
+            json!([{ "name": "wrong", "distinctOf": "hardness" }]),
+            "list of strings",
+        ),
+        (
+            CONSTRAINT,
+            json!([{ "name": "wrong", "distinctOf": "modalities" }]),
+            "contract",
+        ),
+        (
+            CONSTRAINT,
+            json!(["hardness", { "name": "hardness", "countOf": "constrains" }]),
+            "two entries",
+        ),
+    ] {
+        let mapping = json!({ "metadata": { entity_type: entries } });
+        let problem = Knowledge.emit(&model, &mapping).unwrap_err().to_problem();
+        let key = &model.records_of(entity_type).next().unwrap().key;
+        for term in ["knowledge", key.as_str(), said] {
+            assert!(
+                problem.detail.contains(term),
+                "{mapping}: the problem does not name {term}: {}",
+                problem.detail
+            );
+        }
+    }
+}

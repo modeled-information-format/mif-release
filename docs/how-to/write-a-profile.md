@@ -267,7 +267,7 @@ outputs:
 | `policy` | `roots`: the path rules read the data under; `statuses` | [policy](../reference/outputs/policy.md) |
 | `schema` | Nothing | [schema](../reference/outputs/schema.md) |
 | `archimate` | `elements` and `relationships`: an ArchiMate type for each of yours | [archimate](../reference/outputs/archimate.md) |
-| `knowledge` | `metadata`: for each type, the fields to carry beside each document | [knowledge](../reference/outputs/knowledge.md) |
+| `knowledge` | `metadata`: for each type, the fields to carry beside each document, and the derived fields: a roll-up or a count where a list can pass 10 items | [knowledge](../reference/outputs/knowledge.md) |
 
 Columns and metadata fields name fixed fields, such as `key`, `parent`, and
 `bound`, or contract attributes. They use the fixed field `status`, not the
