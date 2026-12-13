@@ -10,6 +10,14 @@
     "hardness": "firm",
     "bound": [
       "a09b61a5-3169-539d-bb14-4ce6fe559594"
-    ]
+    ],
+    "checked_at": [
+      "timetable release check",
+      "withdrawal log review"
+    ],
+    "pillars_bound": [
+      "VO"
+    ],
+    "capabilities_bound": 1
   }
 }

@@ -10,6 +10,13 @@
     "hardness": "hard",
     "bound": [
       "fda9217c-d684-51ba-a667-b7f4a6281fc0"
-    ]
+    ],
+    "checked_at": [
+      "roster review"
+    ],
+    "pillars_bound": [
+      "VO"
+    ],
+    "capabilities_bound": 1
   }
 }

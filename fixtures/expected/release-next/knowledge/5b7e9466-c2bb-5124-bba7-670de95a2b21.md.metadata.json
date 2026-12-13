@@ -6,6 +6,7 @@
     "notation": "HM",
     "status": "accepted",
     "sha256": "59ebde85c03aed57a9e24d963fb7c3c9d5a83302e3bf63d56d4e46cd0555ebf8",
-    "tier": "enabling"
+    "tier": "enabling",
+    "pillar": "HM"
   }
 }

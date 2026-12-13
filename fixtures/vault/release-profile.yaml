@@ -116,9 +116,27 @@ outputs:
     statuses: [accepted, retiring]
   schema: {}
   knowledge:
+    # A plain name is a field. An entry with `name` is a derived field:
+    # docs/reference/outputs/knowledge.md defines the five forms.
     metadata:
-      business-capability: [parent, tier]
-      constraint: [constraint_type, hardness, bound]
+      business-capability:
+        - parent
+        - tier
+        - name: parent_notation
+          notationOf: parent
+        - name: pillar
+          ancestorAt: 1
+      constraint:
+        - constraint_type
+        - hardness
+        - bound
+        - name: checked_at
+          distinctOf: verification
+        - name: pillars_bound
+          rollUp: constrains
+          to: 1
+        - name: capabilities_bound
+          countOf: constrains
 
 changeRules:
   levels: {}

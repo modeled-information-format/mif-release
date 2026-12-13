@@ -7,6 +7,8 @@
     "status": "accepted",
     "sha256": "5b599f95a92f687b762e58a2536fb80c279e1abd6150052ff51164ea7883cfd2",
     "parent": "abde7fd1-0c6d-58a3-b4d8-c2fb145da7cb",
-    "tier": "core"
+    "tier": "core",
+    "parent_notation": "VO",
+    "pillar": "VO"
   }
 }

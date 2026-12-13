@@ -7,6 +7,8 @@
     "status": "accepted",
     "sha256": "7164d2244260ff47f4371e38b4a37e7536987486f5471be5e4d2c307101cdcda",
     "parent": "8d0fcc26-f377-5435-b372-59bc98cbc609",
-    "tier": "core"
+    "tier": "core",
+    "parent_notation": "PS",
+    "pillar": "PS"
   }
 }

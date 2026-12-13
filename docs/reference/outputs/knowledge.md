@@ -56,6 +56,7 @@ outputs:
   knowledge:
     metadata:
       business-capability:
+        - parent
         - tier
         - name: parent_notation
           notationOf: parent
@@ -64,6 +65,7 @@ outputs:
       constraint:
         - constraint_type
         - hardness
+        - bound
         - name: checked_at
           distinctOf: verification
         - name: pillars_bound
@@ -72,6 +74,11 @@ outputs:
         - name: capabilities_bound
           countOf: constrains
 ```
+
+This is the fixture profile's section. For the fixture's constraint that
+binds one capability under `PS` and one under `VO`, it gives `bound` as two
+permanent keys, `pillars_bound` as `["PS", "VO"]`, and `capabilities_bound`
+as `2`.
 
 | Option | Default | Meaning |
 |---|---|---|
@@ -115,8 +122,8 @@ left out.
 `rollUp` and `countOf` name a relationship type from the profile's
 `relationships` that starts at the record's type. `distinctOf` names a
 contract attribute of the type whose value is a list of strings, or null.
-`ancestorAt` needs a type with a hierarchy, and `rollUp` needs the type the
-relationship ends at to have one. A derived field that breaks one of these
+`ancestorAt` and `notationOf: parent` need a type with a hierarchy, and
+`rollUp` needs the type the relationship ends at to have one. A derived field that breaks one of these
 rules fails `check` with a problem that names the output, the record, and
 the attribute.
 

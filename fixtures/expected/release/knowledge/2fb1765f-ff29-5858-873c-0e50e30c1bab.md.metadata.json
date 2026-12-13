@@ -7,6 +7,8 @@
     "status": "proposed",
     "sha256": "17b6c5e4c76fcfe9561ca28f65947ef848f9b824f92c0568a50b564a4c1083ca",
     "parent": "5b7e9466-c2bb-5124-bba7-670de95a2b21",
-    "tier": "enabling"
+    "tier": "enabling",
+    "parent_notation": "HM",
+    "pillar": "HM"
   }
 }

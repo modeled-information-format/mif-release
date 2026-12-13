@@ -7,6 +7,8 @@
     "status": "proposed",
     "sha256": "3a2c94d03cfa0e1bbd55d2ee5e57debf72ccfeebd53b2d5fc0d7873c382d1dc8",
     "parent": "abde7fd1-0c6d-58a3-b4d8-c2fb145da7cb",
-    "tier": "enabling"
+    "tier": "enabling",
+    "parent_notation": "VO",
+    "pillar": "VO"
   }
 }

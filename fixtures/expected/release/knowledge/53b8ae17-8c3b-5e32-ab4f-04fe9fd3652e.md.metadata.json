@@ -10,6 +10,13 @@
     "hardness": "hard",
     "bound": [
       "12132760-98b9-5625-a402-9727301f6e95"
-    ]
+    ],
+    "checked_at": [
+      "ticket office inspection"
+    ],
+    "pillars_bound": [
+      "PS"
+    ],
+    "capabilities_bound": 1
   }
 }

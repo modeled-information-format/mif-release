@@ -279,25 +279,31 @@ fn attributes(
         .get("metadata")
         .and_then(|metadata| metadata.get(record.entity_type.as_str()))
         .and_then(Value::as_array);
+    // The names seen so far, whether or not the record has a value for each:
+    // a repeated name is a fault of the profile, not of one record.
+    let mut seen = BTreeSet::new();
     for entry in names.into_iter().flatten() {
-        let Some(name) = entry.as_str() else {
-            let name = entry.get("name").and_then(Value::as_str);
-            return Err(crate::support::fail(
-                NAME,
-                Some(&record.key),
-                name,
-                "derived fields are defined for this output and are not yet implemented".to_owned(),
-            ));
-        };
+        let name = entry
+            .as_str()
+            .or_else(|| entry.get("name").and_then(Value::as_str))
+            .unwrap_or_default();
+        let wrong = |detail: String| crate::support::fail(NAME, Some(&record.key), Some(name), detail);
         if BUILT_IN.contains(&name) {
-            return Err(crate::support::fail(
-                NAME,
-                Some(&record.key),
-                Some(name),
-                format!("{name} is a built-in attribute of the {NAME} output and cannot be named in its metadata option"),
-            ));
+            return Err(wrong(format!(
+                "{name} is a built-in attribute of the {NAME} output and cannot be named in its metadata option"
+            )));
         }
-        let value = crate::support::field(NAME, model, record, name)?;
+        if !seen.insert(name) {
+            return Err(wrong(format!(
+                "two entries of the metadata option for {} are named {name}",
+                record.entity_type
+            )));
+        }
+        let value = if entry.is_string() {
+            crate::support::field(NAME, model, record, name)?
+        } else {
+            derived(model, record, entry).map_err(wrong)?
+        };
         if value.is_null() {
             continue;
         }
@@ -305,6 +311,181 @@ fn attributes(
         attributes.insert(name.to_owned(), value);
     }
     Ok(attributes)
+}
+
+/// The value of a derived field of a record, or what is wrong with the
+/// field. A derived list holds each value once, sorted by code point, and is
+/// null when it has no items.
+fn derived(model: &Model, record: &Record, entry: &Value) -> Result<Value, String> {
+    let text = |option: &str| entry.get(option).and_then(Value::as_str);
+    let level = |option: &str| {
+        entry
+            .get(option)
+            .and_then(Value::as_u64)
+            .and_then(|level| usize::try_from(level).ok())
+            .filter(|level| *level > 0)
+    };
+    if let Some(field) = text("notationOf") {
+        return notation_of(model, record, field);
+    }
+    if let Some(level) = level("ancestorAt") {
+        if !model.has_hierarchy(&record.entity_type) {
+            return Err(format!(
+                "ancestorAt needs a type with a hierarchy, and {} has no parent in the profile",
+                record.entity_type
+            ));
+        }
+        return Ok(json!(
+            ancestor_at(model, record, level).map(|ancestor| ancestor.notation.as_str())
+        ));
+    }
+    if let Some(rel_type) = text("rollUp") {
+        let level = level("to").ok_or_else(|| "rollUp needs a level in to".to_owned())?;
+        let mut ancestors = Vec::new();
+        for key in ends_of(model, record, rel_type, true)? {
+            let end = model.record(key).ok_or_else(|| {
+                format!("{rel_type} ends at {key}, which is not a record of the release")
+            })?;
+            ancestors.extend(ancestor_at(model, end, level).map(|ancestor| ancestor.notation.clone()));
+        }
+        return Ok(list(ancestors));
+    }
+    if let Some(rel_type) = text("countOf") {
+        return Ok(json!(ends_of(model, record, rel_type, false)?.len()));
+    }
+    if let Some(attribute) = text("distinctOf") {
+        return distinct_of(model, record, attribute);
+    }
+    Err("the entry is not a field name or one of the derived fields".to_owned())
+}
+
+/// A reference field of a record, written as notations in place of
+/// permanent keys.
+fn notation_of(model: &Model, record: &Record, field: &str) -> Result<Value, String> {
+    let notation = |key: &str| {
+        model
+            .record(key)
+            .map(|referred| referred.notation.clone())
+            .ok_or_else(|| format!("{field} refers to {key}, which is not a record of the release"))
+    };
+    let keys = match field {
+        "parent" => {
+            if !model.has_hierarchy(&record.entity_type) {
+                return Err(format!(
+                    "notationOf: parent needs a type with a hierarchy, and {} has no parent in the profile",
+                    record.entity_type
+                ));
+            }
+            return record
+                .parent
+                .as_deref()
+                .map_or(Ok(Value::Null), |key| notation(key).map(Value::String));
+        },
+        "successors" => record.successors.iter().map(String::as_str).collect(),
+        "bound" => bound(model, record),
+        other => return Err(format!("notationOf takes parent, successors, or bound, not {other}")),
+    };
+    let notations: Result<Vec<String>, String> = keys.into_iter().map(notation).collect();
+    Ok(list(notations?))
+}
+
+/// The permanent keys a record binds, as the fixed field `bound` holds them.
+fn bound<'a>(model: &'a Model, record: &Record) -> Vec<&'a str> {
+    model
+        .relationships
+        .iter()
+        .filter(|relationship| relationship.binding && relationship.from == record.key)
+        .map(|relationship| relationship.to.as_str())
+        .collect()
+}
+
+/// The permanent keys that the relationships of one type from a record end
+/// at, one for each relationship. The type must be one the profile gives the
+/// record's entity type, and for a roll-up each type it ends at must have a
+/// hierarchy.
+fn ends_of<'a>(
+    model: &'a Model,
+    record: &Record,
+    rel_type: &str,
+    needs_hierarchy: bool,
+) -> Result<Vec<&'a str>, String> {
+    let mut rules = model
+        .profile
+        .relationships
+        .iter()
+        .filter(|rule| rule.rel_type == rel_type && rule.from == record.entity_type)
+        .peekable();
+    if rules.peek().is_none() {
+        return Err(format!(
+            "{rel_type} is not a relationship type of the profile that starts at {}",
+            record.entity_type
+        ));
+    }
+    if needs_hierarchy && let Some(rule) = rules.find(|rule| !model.has_hierarchy(&rule.to)) {
+        return Err(format!(
+            "rollUp needs the type {rel_type} ends at to have a hierarchy, and {} has no parent in the profile",
+            rule.to
+        ));
+    }
+    Ok(model
+        .relationships
+        .iter()
+        .filter(|relationship| relationship.rel_type == rel_type && relationship.from == record.key)
+        .map(|relationship| relationship.to.as_str())
+        .collect())
+}
+
+/// The distinct values of a contract attribute that holds a list of strings.
+fn distinct_of(model: &Model, record: &Record, attribute: &str) -> Result<Value, String> {
+    if !model
+        .profile
+        .contract(&record.entity_type)
+        .iter()
+        .any(|name| name == attribute)
+    {
+        return Err(format!(
+            "distinctOf names {attribute}, which is not in the contract of {}",
+            record.entity_type
+        ));
+    }
+    let not_a_list = || format!("distinctOf names {attribute}, whose value is not a list of strings");
+    match record.attributes.get(attribute) {
+        None | Some(Value::Null) => Ok(Value::Null),
+        Some(Value::Array(items)) => {
+            let values: Option<Vec<String>> = items
+                .iter()
+                .map(|item| item.as_str().map(str::to_owned))
+                .collect();
+            values.map(list).ok_or_else(not_a_list)
+        },
+        Some(_) => Err(not_a_list()),
+    }
+}
+
+/// The ancestor of a record at a level of its hierarchy, where a record with
+/// no parent is at level 1. A record at the level is its own ancestor; a
+/// record above the level has none, and neither has a record whose parents
+/// form a loop.
+fn ancestor_at<'a>(model: &'a Model, record: &'a Record, level: usize) -> Option<&'a Record> {
+    let mut chain = vec![record];
+    let mut current = record;
+    // The bound stops a walk through parents that form a loop.
+    while chain.len() <= model.records.len()
+        && let Some(parent) = current.parent.as_deref().and_then(|key| model.record(key))
+    {
+        chain.push(parent);
+        current = parent;
+    }
+    if chain.len() > model.records.len() {
+        return None;
+    }
+    chain.len().checked_sub(level).and_then(|index| chain.get(index).copied())
+}
+
+/// A derived list: each value once, sorted by code point; null when empty.
+fn list(values: impl IntoIterator<Item = String>) -> Value {
+    let values: BTreeSet<String> = values.into_iter().collect();
+    if values.is_empty() { Value::Null } else { json!(values) }
 }
 
 /// Fails unless a value is a string, a number, a boolean, or a list of

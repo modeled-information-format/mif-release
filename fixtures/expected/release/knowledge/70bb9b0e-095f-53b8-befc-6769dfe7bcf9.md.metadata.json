@@ -11,6 +11,14 @@
     "bound": [
       "12132760-98b9-5625-a402-9727301f6e95",
       "a09b61a5-3169-539d-bb14-4ce6fe559594"
-    ]
+    ],
+    "checked_at": [
+      "timetable release check"
+    ],
+    "pillars_bound": [
+      "PS",
+      "VO"
+    ],
+    "capabilities_bound": 2
   }
 }
