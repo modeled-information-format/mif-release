@@ -466,7 +466,22 @@ fn a_derived_field_that_cannot_be_derived_fails_naming_the_record_and_attribute(
         ),
         (
             CONSTRAINT,
+            json!([{ "name": "wrong", "notationOf": "parent" }]),
+            "hierarchy",
+        ),
+        (
+            CONSTRAINT,
             json!(["hardness", { "name": "hardness", "countOf": "constrains" }]),
+            "two entries",
+        ),
+        // The first entry has no value on a record with no successors, and
+        // the repeat is still refused.
+        (
+            CONSTRAINT,
+            json!([
+                { "name": "twice", "notationOf": "successors" },
+                { "name": "twice", "countOf": "constrains" }
+            ]),
             "two entries",
         ),
     ] {
@@ -481,4 +496,46 @@ fn a_derived_field_that_cannot_be_derived_fails_naming_the_record_and_attribute(
             );
         }
     }
+}
+
+#[test]
+fn a_relationship_is_counted_once_and_a_parent_loop_gives_no_ancestor() {
+    let mut model = common::fixture_model();
+    let mapping = json!({ "metadata": {
+        CAPABILITY: [{ "name": "pillar", "ancestorAt": 1 }],
+        CONSTRAINT: [{ "name": "capabilities_bound", "countOf": "constrains" }],
+    } });
+    let bound = attributes_of(
+        &model,
+        &json!({ "metadata": { CONSTRAINT: ["bound"] } }),
+        "C-002",
+    )["bound"]
+        .as_array()
+        .unwrap()
+        .len();
+    assert_eq!(
+        attributes_of(&model, &mapping, "C-002")["capabilities_bound"],
+        bound
+    );
+
+    // VO.1 and VO.2 name each other as parent.
+    let key_of = |model: &mif_release_core::model::Model, notation: &str| {
+        model
+            .records
+            .iter()
+            .find(|record| record.notation == notation)
+            .unwrap()
+            .key
+            .clone()
+    };
+    let (first, second) = (key_of(&model, "VO.1"), key_of(&model, "VO.2"));
+    for record in &mut model.records {
+        if record.key == first {
+            record.parent = Some(second.clone());
+        } else if record.key == second {
+            record.parent = Some(first.clone());
+        }
+    }
+    let looped = attributes_of(&model, &mapping, "VO.1");
+    assert!(looped.get("pillar").is_none(), "{looped}");
 }

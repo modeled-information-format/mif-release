@@ -279,6 +279,9 @@ fn attributes(
         .get("metadata")
         .and_then(|metadata| metadata.get(record.entity_type.as_str()))
         .and_then(Value::as_array);
+    // The names seen so far, whether or not the record has a value for each:
+    // a repeated name is a fault of the profile, not of one record.
+    let mut seen = BTreeSet::new();
     for entry in names.into_iter().flatten() {
         let name = entry
             .as_str()
@@ -290,7 +293,7 @@ fn attributes(
                 "{name} is a built-in attribute of the {NAME} output and cannot be named in its metadata option"
             )));
         }
-        if attributes.contains_key(name) {
+        if !seen.insert(name) {
             return Err(wrong(format!(
                 "two entries of the metadata option for {} are named {name}",
                 record.entity_type
@@ -338,10 +341,14 @@ fn derived(model: &Model, record: &Record, entry: &Value) -> Result<Value, Strin
     }
     if let Some(rel_type) = text("rollUp") {
         let level = level("to").ok_or_else(|| "rollUp needs a level in to".to_owned())?;
-        let ends = ends_of(model, record, rel_type, true)?;
-        return Ok(list(ends.into_iter().filter_map(|end| {
-            ancestor_at(model, end, level).map(|ancestor| ancestor.notation.clone())
-        })));
+        let mut ancestors = Vec::new();
+        for key in ends_of(model, record, rel_type, true)? {
+            let end = model.record(key).ok_or_else(|| {
+                format!("{rel_type} ends at {key}, which is not a record of the release")
+            })?;
+            ancestors.extend(ancestor_at(model, end, level).map(|ancestor| ancestor.notation.clone()));
+        }
+        return Ok(list(ancestors));
     }
     if let Some(rel_type) = text("countOf") {
         return Ok(json!(ends_of(model, record, rel_type, false)?.len()));
@@ -363,6 +370,12 @@ fn notation_of(model: &Model, record: &Record, field: &str) -> Result<Value, Str
     };
     let keys = match field {
         "parent" => {
+            if !model.has_hierarchy(&record.entity_type) {
+                return Err(format!(
+                    "notationOf: parent needs a type with a hierarchy, and {} has no parent in the profile",
+                    record.entity_type
+                ));
+            }
             return record
                 .parent
                 .as_deref()
@@ -386,15 +399,16 @@ fn bound<'a>(model: &'a Model, record: &Record) -> Vec<&'a str> {
         .collect()
 }
 
-/// The records that the relationships of one type from a record end at. The
-/// type must be one the profile gives the record's entity type, and for a
-/// roll-up each type it ends at must have a hierarchy.
+/// The permanent keys that the relationships of one type from a record end
+/// at, one for each relationship. The type must be one the profile gives the
+/// record's entity type, and for a roll-up each type it ends at must have a
+/// hierarchy.
 fn ends_of<'a>(
     model: &'a Model,
     record: &Record,
     rel_type: &str,
     needs_hierarchy: bool,
-) -> Result<Vec<&'a Record>, String> {
+) -> Result<Vec<&'a str>, String> {
     let mut rules = model
         .profile
         .relationships
@@ -417,7 +431,7 @@ fn ends_of<'a>(
         .relationships
         .iter()
         .filter(|relationship| relationship.rel_type == rel_type && relationship.from == record.key)
-        .filter_map(|relationship| model.record(&relationship.to))
+        .map(|relationship| relationship.to.as_str())
         .collect())
 }
 
@@ -450,7 +464,8 @@ fn distinct_of(model: &Model, record: &Record, attribute: &str) -> Result<Value,
 
 /// The ancestor of a record at a level of its hierarchy, where a record with
 /// no parent is at level 1. A record at the level is its own ancestor; a
-/// record above the level has none.
+/// record above the level has none, and neither has a record whose parents
+/// form a loop.
 fn ancestor_at<'a>(model: &'a Model, record: &'a Record, level: usize) -> Option<&'a Record> {
     let mut chain = vec![record];
     let mut current = record;
@@ -460,6 +475,9 @@ fn ancestor_at<'a>(model: &'a Model, record: &'a Record, level: usize) -> Option
     {
         chain.push(parent);
         current = parent;
+    }
+    if chain.len() > model.records.len() {
+        return None;
     }
     chain.len().checked_sub(level).and_then(|index| chain.get(index).copied())
 }

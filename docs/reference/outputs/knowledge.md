@@ -122,8 +122,8 @@ left out.
 `rollUp` and `countOf` name a relationship type from the profile's
 `relationships` that starts at the record's type. `distinctOf` names a
 contract attribute of the type whose value is a list of strings, or null.
-`ancestorAt` needs a type with a hierarchy, and `rollUp` needs the type the
-relationship ends at to have one. A derived field that breaks one of these
+`ancestorAt` and `notationOf: parent` need a type with a hierarchy, and
+`rollUp` needs the type the relationship ends at to have one. A derived field that breaks one of these
 rules fails `check` with a problem that names the output, the record, and
 the attribute.
 
