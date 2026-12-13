@@ -4,7 +4,7 @@
   "title": "Source record",
   "description": "What a record must carry, beyond a valid MIF document, to be released. Applied to the JSON-LD projection of each selected document. Rules that depend on the profile (the status attribute, the parent attribute) are checked by the tool, not by this schema.",
   "x-interface": "source-contract",
-  "x-interface-version": "0.1.0",
+  "x-interface-version": "0.2.0",
   "type": "object",
   "required": ["@id", "ontology", "entity"],
   "properties": {
@@ -14,7 +14,7 @@
       "pattern": "^urn:mif:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
     },
     "ontology": {
-      "description": "The ontology pin. The id must be the profile's ontology or one that extends it, and the version must satisfy the profile's accepted versions.",
+      "description": "The ontology pin. The id must be the profile's ontology or one that extends it. The version is a version the profile accepts, or the word latest: the version of the ontology definition the vault holds at the released commit.",
       "type": "object",
       "required": ["id", "version"],
       "properties": {

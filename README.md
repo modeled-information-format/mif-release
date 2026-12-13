@@ -39,7 +39,7 @@ version of its own, and tests that fail when the code and the schema disagree.
 
 | Interface | Version | Reference |
 |---|---|---|
-| Source contract | 0.1.0 | [docs/reference/source-contract.md](docs/reference/source-contract.md) |
+| Source contract | 0.2.0 | [docs/reference/source-contract.md](docs/reference/source-contract.md) |
 | Profile | 0.1.0 | [docs/reference/profile.md](docs/reference/profile.md) |
 | Release format | 0.2.0 | [docs/reference/release-format.md](docs/reference/release-format.md) |
 | Output contract | 0.1.0 | [docs/reference/output-contract.md](docs/reference/output-contract.md) |

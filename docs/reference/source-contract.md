@@ -6,7 +6,7 @@ description: What a vault must provide for mif-release to release it.
 
 # Source contract
 
-Interface version: 0.1.0
+Interface version: 0.2.0
 
 The source contract states what a vault must provide to be released. A vault
 that meets it can be released by any profile written for its ontology. The
@@ -42,7 +42,7 @@ to the MIF document schema; it does not replace it.
 | `@id` | Yes | The permanent key in its Internationalized Resource Identifier (IRI) form, `urn:mif:<uuid>`. The frontmatter holds the bare value as `id`. |
 | `ontology` | Yes | The ontology pin, with an `id` and a `version`. |
 | `ontology.id` | Yes | The profile's ontology, or an ontology whose `extends` chain reaches it. |
-| `ontology.version` | Yes | A version the profile accepts. |
+| `ontology.version` | Yes | A version the profile accepts, or the word `latest`. See [The ontology pin](#the-ontology-pin). |
 | `entity` | Yes | The entity block. |
 | `entity.name` | Yes | The record's name. |
 | `entity.entity_type` | Yes | An entity type the profile selects. A document of any other type is not a record and is skipped. |
@@ -82,13 +82,32 @@ file, the permanent key, and the attribute at fault.
 | Each selected document parses, projects, and round-trips without loss. | The error `mif-frontmatter` reports. |
 | Each projection is a valid MIF document. | The violations `mif-schema` reports. |
 | Each projection meets the record schema. | The violations, by field. |
-| The ontology pin names the profile's ontology or one that extends it, at an accepted version. | The pin and the versions accepted. |
+| The ontology pin names the profile's ontology or one that extends it, at an accepted version or at `latest`. | The pin and the versions accepted. |
 | The entity block is valid for its entity type in the ontology. | The attribute and the ontology's rule. |
 | The status attribute holds a value the profile maps. | The value and the mapped values. |
 | No two records share a permanent key. | Both files. |
 | No two records share a notation, and no notation equals an earlier notation of another record. | Both files. |
 | Every reference resolves: a parent, a successor, and each end of a relationship names a record in the selection. | The reference and where it is. |
 | A hierarchy has no cycle. | The records in the cycle. |
+
+## The ontology pin
+
+A record's `ontology.version` takes one of two forms.
+
+| Form | Meaning | What `check` does |
+|---|---|---|
+| A version number, for example `"0.4.0"` | The record was written against that version of the ontology. | Fails the record when the profile's `ontology.versions` does not accept the number. |
+| `latest` | The version of the ontology definition the vault holds at the commit being released. | Nothing more for the record. The vault's definition is checked once against the profile's `ontology.versions`. |
+
+`latest` is a value of MIF 1.5.0 (specification section 4.3). A record that
+uses it does not change when the ontology's version rises. Any other word is
+not a valid MIF document.
+
+A release never says `latest`. The manifest's `ontology.version` is the exact
+version of the definition at the released commit, and each record an output
+carries has its pin written as that exact version. A release built from
+records that say `latest` and one built from records that give that number are
+the same, byte for byte.
 
 ## Permanent key and notation
 
