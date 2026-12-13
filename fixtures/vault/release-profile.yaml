@@ -124,7 +124,7 @@ outputs:
         - tier
         - name: parent_notation
           notationOf: parent
-        - name: pillar
+        - name: top_level
           ancestorAt: 1
       constraint:
         - constraint_type
@@ -132,7 +132,7 @@ outputs:
         - bound
         - name: checked_at
           distinctOf: verification
-        - name: pillars_bound
+        - name: top_levels_bound
           rollUp: constrains
           to: 1
         - name: capabilities_bound

@@ -1,0 +1,89 @@
+# The second fixture profile. It releases a vault whose ontology, names, and
+# hierarchy are unlike the first fixture's, with the same tool: everything
+# specific to the ontology is declared here. It is the profile that
+# docs/how-to/write-a-profile.md builds, with derived knowledge metadata.
+interfaceVersion: 0.1.0
+name: tool-lending
+version: 0.1.0
+description: Tool classes and the rules for lending them.
+
+ontology:
+  id: tool-lending
+  versions: ">=1.2.0, <2.0.0"
+
+selection:
+  types: [tool-class, lending-rule]
+  roots: [records]
+
+types:
+  tool-class:
+    status:
+      attribute: state
+      map: { draft: proposed, stocked: accepted, winding-down: retiring }
+    notation:
+      earlier: { frontmatter: aliases }
+    parent: { attribute: broader, refersTo: notation }
+    contract: [name, broader, summary, care_level, state]
+    omit: [shelf]
+    changes: { name: renamed, summary: redefined, broader: moved, state: status-changed }
+
+  lending-rule:
+    status:
+      attribute: state
+      map: { draft: proposed, in-force: accepted, withdrawn: retired }
+    successors: { attribute: replaced_by, refersTo: notation }
+    contract: [name, wording, force, state, checked_by]
+    changes: { name: renamed, wording: redefined, force: strength-changed, state: status-changed }
+
+relationships:
+  - type: applies-to
+    from: lending-rule
+    to: tool-class
+    source: { attribute: covers, refersTo: notation }
+    binding: true
+
+outputs:
+  graph: {}
+  tables:
+    columns:
+      tool-class: [key, notation, name, parent, care_level, status]
+      lending-rule: [key, notation, name, force, status, bound]
+  vocab:
+    scheme: tool-classes
+    types: [tool-class]
+    baseIri: "https://example.org/fennhollow/tool-classes/"
+  policy:
+    roots: [fennhollow/lending]
+  schema: {}
+  archimate:
+    elements:
+      tool-class: Grouping
+      lending-rule: Requirement
+    relationships:
+      parent: Aggregation
+      applies-to: Association
+  knowledge:
+    # The same five derived fields as the first fixture, with this ontology's
+    # relationship, attribute, and a different level: families are level 2.
+    metadata:
+      tool-class:
+        - care_level
+        - name: broader_notation
+          notationOf: parent
+        - name: family
+          ancestorAt: 2
+      lending-rule:
+        - force
+        - name: replaced_by
+          notationOf: successors
+        - name: checkers
+          distinctOf: checked_by
+        - name: families_covered
+          rollUp: applies-to
+          to: 2
+        - name: classes_covered
+          countOf: applies-to
+
+changeRules:
+  levels:
+    redefined: major

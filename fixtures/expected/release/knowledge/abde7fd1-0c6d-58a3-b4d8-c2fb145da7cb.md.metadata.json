@@ -7,6 +7,6 @@
     "status": "accepted",
     "sha256": "bb192bcfe03da66adefd25b5e94e8e8457522b8efac5a8d572c615275c3efddb",
     "tier": "core",
-    "pillar": "VO"
+    "top_level": "VO"
   }
 }

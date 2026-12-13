@@ -85,7 +85,7 @@
             }
           },
           {
-            "key": "pillar",
+            "key": "top_level",
             "value": {
               "type": "STRING",
               "stringValue": "PS"
@@ -177,7 +177,7 @@
             }
           },
           {
-            "key": "pillar",
+            "key": "top_level",
             "value": {
               "type": "STRING",
               "stringValue": "HM"

@@ -20,7 +20,7 @@ seven interface pages under `docs/reference/`.
 | `crates/mif-release-loader-opa`, `-site`, `-kb` | The three loaders |
 | `crates/mif-release-cli` | The `mif-release` binary |
 | `crates/mif-release-core/schemas/` | The interface schemas and `interfaces.json`, the index of interface versions |
-| `fixtures/` | The invented vault, its expected releases, and the adopter example |
+| `fixtures/` | The invented vault, its expected releases, a second invented vault under another ontology (`vault-tool-lending`), and the adopter example |
 | `docs/` | Reference, how-to, explanation, tutorial, and decision records |
 | `scripts/` | The demo, the acceptance evidence, the adopter dry run, and the content scan |
 

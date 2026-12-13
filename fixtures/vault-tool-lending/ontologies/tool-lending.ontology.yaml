@@ -1,0 +1,105 @@
+---
+# Tool lending ontology: the classes of tool a lending library holds and the
+# rules for lending them. Invented for the second fixture vault, to show that a
+# release profile, and nothing in the tool, carries what is specific to an
+# ontology. Its names and its hierarchy are unlike the first fixture's on
+# purpose: a class names its parent with `broader`, the hierarchy is three
+# levels deep, and a rule covers classes through `covers`.
+ontology:
+  id: tool-lending
+  version: "1.2.0"
+  description: "Tool classes of a lending library and the rules for lending them"
+  schema_url: >-
+    https://mif-spec.dev/schema/ontology/ontology.schema.json
+  extends:
+    - mif-base
+
+entity_types:
+  - name: tool-class
+    description: "A class of tool the library holds, nested in a broader class"
+    base: semantic
+    schema:
+      required:
+        - name
+        - state
+      properties:
+        name:
+          type: string
+          description: "Class name"
+        broader:
+          type: string
+          description: "Notation of the class this one is nested in; absent on a top class"
+        summary:
+          type: string
+          description: "What the class holds"
+        care_level:
+          type: string
+          enum:
+            - basic
+            - trained
+            - supervised
+          description: "How much care a borrower needs to take"
+        state:
+          type: string
+          enum:
+            - draft
+            - stocked
+            - winding-down
+          description: "Whether the library stocks the class"
+        shelf:
+          type: string
+          description: "Where the class is kept"
+
+  - name: lending-rule
+    description: "A rule a loan of the classes it covers must meet"
+    base: semantic
+    schema:
+      required:
+        - name
+        - wording
+        - force
+        - state
+      properties:
+        name:
+          type: string
+          description: "Rule name"
+        wording:
+          type: string
+          description: "The rule, as one sentence using shall"
+        force:
+          type: string
+          enum:
+            - must
+            - should
+          description: "How strongly the rule binds"
+        state:
+          type: string
+          enum:
+            - draft
+            - in-force
+            - withdrawn
+          description: "Whether the rule is in force"
+        covers:
+          type: array
+          items:
+            type: string
+          description: "Notations of the tool classes the rule covers"
+        checked_by:
+          type: array
+          items:
+            type: string
+          description: "The role that checks each clause of the rule, in the order of the clauses"
+        replaced_by:
+          type: array
+          items:
+            type: string
+          description: "Notations of the rules that replace a withdrawn rule"
+
+relationships:
+  applies-to:
+    description: "A lending rule applies to a tool class and to the classes nested in it"
+    from:
+      - lending-rule
+    to:
+      - tool-class
+    symmetric: false

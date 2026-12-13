@@ -1,0 +1,3 @@
+# The second fixture's consumer registry. It registers no consumer.
+interfaceVersion: 0.1.0
+consumers: []
