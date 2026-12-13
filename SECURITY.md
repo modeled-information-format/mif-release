@@ -38,7 +38,7 @@ gh attestation verify <artifact-file> \
 Replace `<artifact-file>` with the downloaded release file, e.g.:
 
 ```bash
-gh attestation verify mif-release-0.1.0.tar.gz \
+gh attestation verify mif-release-0.2.0.tar.gz \
   --repo modeled-information-format/mif-release \
   --predicate-type "https://slsa.dev/provenance/v1"
 ```
@@ -78,18 +78,18 @@ echo "All attestations verified for: $ARTIFACT"
 Usage:
 
 ```bash
-bash verify-artifact.sh mif-release-0.1.0.tar.gz
+bash verify-artifact.sh mif-release-0.2.0.tar.gz
 ```
 
 ### What a Passing Verification Looks Like
 
 ```
-Loaded digest sha256:abc123... for file://mif-release-0.1.0.tar.gz
+Loaded digest sha256:abc123... for file://mif-release-0.2.0.tar.gz
 Loaded 1 attestation from GitHub API
 ✓ Verification succeeded!
 
-repo:          modeled-information-format/mif-release@refs/tags/v0.1.0
-workflow:      .github/workflows/release.yml@refs/tags/v0.1.0
+repo:          modeled-information-format/mif-release@refs/tags/v0.2.0
+workflow:      .github/workflows/release.yml@refs/tags/v0.2.0
 ```
 
 A failed verification exits non-zero and prints an error. **Treat any
