@@ -21,20 +21,20 @@ You will add three files to the vault and change no record:
 
 > **Not yet exercised.** The local steps below, 1 to 7, were run on the
 > fixture vault as written. The reusable workflow that steps 8 to 11 call has
-> not run on GitHub yet. `mif-release` 0.2.0 is published, so the `uses:`
+> not run on GitHub yet. `mif-release` 0.3.0 is published, so the `uses:`
 > line below is pinned to the commit of that release and `tool-version` is
-> `0.2.0`. `scripts/adopter-dry-run.sh` runs the workflow's steps on one
+> `0.3.0`. `scripts/adopter-dry-run.sh` runs the workflow's steps on one
 > machine, without attesting, verifying an attestation, or publishing.
 
 ## 1. Build the tool
 
-On Linux x86-64, download release 0.2.0 and check its attestation before
+On Linux x86-64, download release 0.3.0 and check its attestation before
 you unpack it:
 
 ```bash
-gh release download v0.2.0 --repo modeled-information-format/mif-release --pattern 'mif-release-0.2.0.tar.gz' --dir tool
-gh attestation verify tool/mif-release-0.2.0.tar.gz --repo modeled-information-format/mif-release
-tar -xzf tool/mif-release-0.2.0.tar.gz -C tool
+gh release download v0.3.0 --repo modeled-information-format/mif-release --pattern 'mif-release-0.3.0.tar.gz' --dir tool
+gh attestation verify tool/mif-release-0.3.0.tar.gz --repo modeled-information-format/mif-release
+tar -xzf tool/mif-release-0.3.0.tar.gz -C tool
 ```
 
 The binary is `tool/mif-release`. On any other platform, build it from this
@@ -191,16 +191,16 @@ jobs:
       contents: write
       id-token: write
       attestations: write
-    uses: modeled-information-format/mif-release/.github/workflows/adopter-release.yml@3daa279bba213287015c79eaa1ff81c5d2f791c3
+    uses: modeled-information-format/mif-release/.github/workflows/adopter-release.yml@c89986458e6dd8caca14b595157b079fd4506fda
     with:
-      tool-version: 0.2.0
+      tool-version: 0.3.0
 ```
 
 Then set these:
 
 1. **The commit in `uses:`.** The full 40-character commit of `mif-release`
    whose reusable workflow you call. The one shown is the commit of release
-   0.2.0; replace it when you move to a later release. Pin to a commit,
+   0.3.0; replace it when you move to a later release. Pin to a commit,
    never to a branch or a tag: a branch or tag can be moved to other code,
    and that code would run with the permissions below.
 
