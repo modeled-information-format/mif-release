@@ -73,6 +73,12 @@ fn documented_names(schema: &Value) -> BTreeSet<String> {
 fn every_interface_has_a_schema_a_page_and_a_version() {
     let all = interfaces().unwrap();
     assert_eq!(all.len(), 7, "there are seven interfaces");
+    let readme = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../README.md");
+    let readme = std::fs::read_to_string(readme).unwrap();
+    for interface in &all {
+        let row = format!("| {} | {} |", interface.title, interface.version);
+        assert!(readme.contains(&row), "README.md has no row '{row}'");
+    }
     let mut owned = BTreeSet::new();
     for interface in &all {
         assert!(

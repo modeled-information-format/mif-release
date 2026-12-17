@@ -20,6 +20,17 @@
       "type": "string",
       "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
     },
+    "userDefaults": {
+      "description": "The options the command took from the user's configuration file, with their values. Absent when it took none.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "source": { "type": "string" },
+        "profile": { "type": "string" },
+        "consumers": { "type": "string" }
+      }
+    },
     "finding": {
       "description": "One thing a check found. Each is a problem details document that names the file, the record, and the attribute at fault where there is one.",
       "type": "object",
@@ -41,6 +52,7 @@
       "required": ["command", "ok", "profile", "records", "findings"],
       "properties": {
         "command": { "const": "check" },
+        "userDefaults": { "$ref": "#/$defs/userDefaults" },
         "ok": { "type": "boolean" },
         "profile": { "type": "string" },
         "records": {
@@ -57,6 +69,7 @@
       "required": ["command", "changes"],
       "properties": {
         "command": { "const": "diff" },
+        "userDefaults": { "$ref": "#/$defs/userDefaults" },
         "changes": {
           "description": "A change list, as changes.schema.json defines it, with version null.",
           "$ref": "https://modeled-information-format.github.io/mif-release/schema/changes.schema.json"
@@ -69,6 +82,7 @@
       "required": ["command", "version", "directory", "manifestSha256", "files"],
       "properties": {
         "command": { "const": "build" },
+        "userDefaults": { "$ref": "#/$defs/userDefaults" },
         "version": { "$ref": "#/$defs/semver" },
         "directory": { "type": "string" },
         "manifestSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },

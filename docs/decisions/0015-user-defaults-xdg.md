@@ -1,6 +1,6 @@
 ---
 title: "User Defaults in the XDG Configuration Folder"
-description: "A user may set defaults for four options in $XDG_CONFIG_HOME/mif-release/config.toml. The command line comes before the file, and no setting there decides what is released."
+description: "A user may set defaults for four options in $XDG_CONFIG_HOME/mif-release/config.toml. The command line comes before the file, and the output names the settings a command used."
 type: adr
 category: architecture
 tags:
@@ -48,7 +48,7 @@ Consistent with the other tools. A setting can change which source a command rea
 
 ## Decision
 
-`$XDG_CONFIG_HOME/mif-release/config.toml` sets the defaults of `--format`, `--source`, `--profile`, and `--consumers`. The command definitions mark them with `userDefault`. The options that decide what is released, where it is written, and where it is loaded are not settings. An unknown setting is an error.
+`$XDG_CONFIG_HOME/mif-release/config.toml` sets the defaults of `--format`, `--source`, `--profile`, and `--consumers`. The command definitions mark them with `userDefault`. The version, where a release is written, what it is compared with, and where it is loaded are not settings. An unknown setting is an error. `check`, `diff`, and `build` name the settings they used in their output.
 
 ## Consequences
 

@@ -4,8 +4,11 @@
 //! with `userDefault`, and nothing else. An option on the command line comes
 //! before it.
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
+use clap::ArgMatches;
+use clap::parser::ValueSource;
 use mif_problem::ProblemDetails;
 use mif_release_core::PROBLEM_TYPE_BASE_URI;
 use serde_json::Value;
@@ -25,13 +28,17 @@ fn path(variable: Option<PathBuf>, home: Option<&Path>) -> Option<PathBuf> {
         .map(|base| base.join("mif-release").join("config.toml"))
 }
 
-/// Puts the defaults that `file` sets into `definitions`.
-pub fn apply(definitions: &mut Value, file: &Path) -> Result<(), Box<ProblemDetails>> {
+/// The defaults that `file` sets, by the name of the option; none when there
+/// is no such file.
+pub fn read(
+    definitions: &Value,
+    file: &Path,
+) -> Result<BTreeMap<String, String>, Box<ProblemDetails>> {
     let refuse = |reason: String| {
         Box::new(
             ProblemDetails::new(
                 format!("{PROBLEM_TYPE_BASE_URI}/user-config-invalid/v1"),
-                "Invalid user configuration",
+                "user config invalid",
                 400,
                 format!("cannot use '{}': {reason}", file.display()),
                 "urn:mif-release-cli:user-config-invalid",
@@ -41,57 +48,57 @@ pub fn apply(definitions: &mut Value, file: &Path) -> Result<(), Box<ProblemDeta
     };
     let text = match std::fs::read_to_string(file) {
         Ok(text) => text,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(BTreeMap::new()),
         Err(error) => return Err(refuse(error.to_string())),
     };
-    let settings: Table = toml::from_str(&text).map_err(|error| refuse(error.to_string()))?;
+    let table: Table = toml::from_str(&text).map_err(|error| refuse(error.to_string()))?;
     let folder = file.parent().unwrap_or_else(|| Path::new(""));
-    for (name, value) in &settings {
+    let mut defaults = BTreeMap::new();
+    for (name, value) in table {
         let Some(value) = value.as_str() else {
             return Err(refuse(format!("'{name}' must be a string")));
         };
-        let mut known = false;
-        for option in options(definitions).filter(|option| option["long"] == name.as_str()) {
-            if option["userDefault"] != true {
-                continue;
-            }
-            known = true;
-            let values = option["values"].as_array();
-            if values.is_some_and(|values| !values.iter().any(|allowed| allowed == value)) {
-                return Err(refuse(format!("'{value}' is not a value of '{name}'")));
-            }
-            // The other paths are relative to the source.
-            option["default"] = if name == "source" {
-                folder.join(value).to_string_lossy().into()
-            } else {
-                value.into()
-            };
-        }
-        if !known {
+        let mut options = options(definitions).filter(|o| o["userDefault"] == true);
+        let Some(option) = options.find(|option| option["long"] == name.as_str()) else {
             return Err(refuse(format!("there is no setting '{name}'")));
+        };
+        let values = option["values"].as_array();
+        if values.is_some_and(|values| !values.iter().any(|allowed| allowed == value)) {
+            return Err(refuse(format!("'{value}' is not a value of '{name}'")));
         }
+        // The other paths are relative to the source.
+        let value = if name == "source" {
+            folder.join(value).to_string_lossy().into_owned()
+        } else {
+            value.to_owned()
+        };
+        defaults.insert(name, value);
     }
-    Ok(())
+    Ok(defaults)
+}
+
+/// The options of the command `name` that a user may set the default of and
+/// that `matches` did not get from the command line, the global ones included.
+pub fn left_open(definitions: &Value, name: &str, matches: &ArgMatches) -> Vec<String> {
+    let commands = definitions["commands"].as_array().into_iter().flatten();
+    let command = commands.filter(|command| command["name"] == name);
+    list(&definitions["globalOptions"])
+        .chain(command.flat_map(|command| list(&command["options"])))
+        .filter(|option| option["userDefault"] == true)
+        .filter_map(|option| option["long"].as_str())
+        .filter(|long| matches.value_source(long) != Some(ValueSource::CommandLine))
+        .map(str::to_owned)
+        .collect()
 }
 
 /// Every option of `definitions`, global or of a command.
-fn options(definitions: &mut Value) -> impl Iterator<Item = &mut Value> {
-    let mut lists = Vec::new();
-    if let Some(definitions) = definitions.as_object_mut() {
-        for (name, part) in definitions {
-            match name.as_str() {
-                "globalOptions" => lists.push(part),
-                "commands" => lists.extend(
-                    part.as_array_mut()
-                        .into_iter()
-                        .flatten()
-                        .filter_map(|command| command.get_mut("options")),
-                ),
-                _ => {},
-            }
-        }
-    }
-    lists.into_iter().filter_map(Value::as_array_mut).flatten()
+fn options(definitions: &Value) -> impl Iterator<Item = &Value> {
+    let commands = definitions["commands"].as_array().into_iter().flatten();
+    list(&definitions["globalOptions"]).chain(commands.flat_map(|c| list(&c["options"])))
+}
+
+fn list(value: &Value) -> impl Iterator<Item = &Value> {
+    value.as_array().into_iter().flatten()
 }
 
 #[cfg(test)]

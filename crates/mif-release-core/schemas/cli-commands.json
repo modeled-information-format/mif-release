@@ -6,7 +6,7 @@
       "userDefault": true,
       "value": "FORMAT",
       "values": ["pretty", "json"],
-      "help": "Output form. Defaults to pretty on a terminal and json otherwise."
+      "help": "Output form. Unless given or set by the user, pretty on a terminal and json otherwise."
     }
   ],
   "commands": [

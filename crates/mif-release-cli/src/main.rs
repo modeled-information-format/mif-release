@@ -4,6 +4,7 @@
 //! `cli-commands.json`, which is also the source of the reference page. The
 //! argument parser is built from that data, so the two cannot drift.
 
+use std::collections::BTreeMap;
 use std::io::{IsTerminal, Write};
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -11,14 +12,14 @@ use std::process::ExitCode;
 use clap::{Arg, ArgMatches, Command};
 use mif_problem::{OutputFormat, ProblemDetails, ToProblem};
 use mif_release_core::{BuildRequest, CoreError, Outputs, PROBLEM_TYPE_BASE_URI, Previous, Source};
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 
 mod load;
 mod pretty;
 mod settings;
 
-/// The parser, built from the command definitions.
-fn parser(definitions: &Value) -> Command {
+/// The parser, built from the command definitions and the user's defaults.
+fn parser(definitions: &Value, defaults: &BTreeMap<String, String>) -> Command {
     let text = |value: &Value, field: &str| value[field].as_str().unwrap_or_default().to_owned();
     let option = |definition: &Value| {
         let mut arg = Arg::new(text(definition, "long"))
@@ -26,7 +27,11 @@ fn parser(definitions: &Value) -> Command {
             .value_name(text(definition, "value"))
             .help(text(definition, "help"))
             .required(definition["required"] == true);
-        if let Some(default) = definition["default"].as_str() {
+        let default = defaults
+            .get(&text(definition, "long"))
+            .filter(|_| definition["userDefault"] == true)
+            .map(String::as_str);
+        if let Some(default) = default.or_else(|| definition["default"].as_str()) {
             arg = arg.default_value(default.to_owned());
         }
         if let Some(values) = definition["values"].as_array() {
@@ -191,8 +196,7 @@ fn fail(problem: &ProblemDetails) -> ExitCode {
 }
 
 fn main() -> ExitCode {
-    let mut definitions: Value = match serde_json::from_str(mif_release_core::schema::CLI_COMMANDS)
-    {
+    let definitions: Value = match serde_json::from_str(mif_release_core::schema::CLI_COMMANDS) {
         Ok(definitions) => definitions,
         Err(error) => {
             return fail(
@@ -201,12 +205,13 @@ fn main() -> ExitCode {
             );
         },
     };
-    if let Some(file) = settings::file()
-        && let Err(problem) = settings::apply(&mut definitions, &file)
-    {
-        return fail(&problem);
-    }
-    let matches = match parser(&definitions).try_get_matches() {
+    let read = settings::file().map(|file| settings::read(&definitions, &file));
+    // A file that cannot be used matters only to a command that needs it.
+    let (defaults, unusable) = match read.transpose() {
+        Ok(defaults) => (defaults.unwrap_or_default(), None),
+        Err(problem) => (BTreeMap::new(), Some(problem)),
+    };
+    let matches = match parser(&definitions, &defaults).try_get_matches() {
         Ok(matches) => matches,
         Err(error) if !error.use_stderr() => {
             // Help and version are answers, not errors.
@@ -218,6 +223,10 @@ fn main() -> ExitCode {
     let Some((name, arguments)) = matches.subcommand() else {
         return fail(&usage_problem("no command was given".to_owned()));
     };
+    let left_open = settings::left_open(&definitions, name, arguments);
+    if let Some(problem) = unusable.filter(|_| !left_open.is_empty()) {
+        return fail(&problem);
+    }
     let format = OutputFormat::select(
         value(arguments, "format").as_deref(),
         std::io::stdout().is_terminal(),
@@ -229,7 +238,15 @@ fn main() -> ExitCode {
         run(name, arguments, &outputs).map_err(|error| Box::new(error.to_problem()))
     };
     match outcome {
-        Ok(outcome) => {
+        Ok(mut outcome) => {
+            let used: Map<String, Value> = defaults
+                .into_iter()
+                .filter(|(option, _)| option != "format" && left_open.contains(option))
+                .map(|(option, value)| (option, value.into()))
+                .collect();
+            if !used.is_empty() {
+                outcome.document["userDefaults"] = used.into();
+            }
             let text = if matches!(format, OutputFormat::Json) {
                 serde_json::to_string_pretty(&outcome.document).unwrap_or_default()
             } else {

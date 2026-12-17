@@ -8,6 +8,8 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
 work="$(mktemp -d)"
 trap 'git worktree remove --force "$work/added" >/dev/null 2>&1; rm -rf "$work"' EXIT
+# Not the settings of whoever runs this.
+export XDG_CONFIG_HOME="$work/config"
 fails=0
 measure() { printf '\n==== %s\n' "$1"; }
 verdict() { if [[ "$1" -eq 0 ]]; then echo "RESULT: met here"; else echo "RESULT: NOT MET"; fails=$((fails + 1)); fi; }

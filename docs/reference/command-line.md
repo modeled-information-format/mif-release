@@ -33,7 +33,7 @@ and a `meaning`.
 
 | Option | Values | Meaning |
 |---|---|---|
-| `--format FORMAT` | `pretty`, `json` | Output form. Defaults to `pretty` on a terminal and `json` otherwise. |
+| `--format FORMAT` | `pretty`, `json` | Output form. Unless given or set by the user, `pretty` on a terminal and `json` otherwise. |
 
 ## User defaults
 
@@ -51,10 +51,13 @@ default. `--help` shows the defaults in effect.
 | `profile` | `--profile` |
 | `consumers` | `--consumers` |
 
-Every value is a string. No other option has a user default, since the rest
-decide what is released and where it is loaded. A file that cannot be read,
-does not parse, or holds another setting stops every command with the problem
-`user-config-invalid` and exit code 4. A pipeline should pass its options, or
+Every value is a string. No other option has a user default: not the version,
+where a release is written, what it is compared with, or where it is loaded.
+`check`, `diff`, and `build` name each default they took from the file in the
+`userDefaults` field of their output. A file that cannot be read, does not
+parse, or holds another setting stops, with the problem `user-config-invalid`
+and exit code 4, every command that was not given all of these options that it
+has. A pipeline should pass its options, or
 set `XDG_CONFIG_HOME` to a folder of its own, so that no user's file applies.
 
 ## Commands
@@ -157,7 +160,9 @@ and the loaders it holds.
 ## Output
 
 Under `--format json` a command that succeeds writes one document to standard
-output. Each has a `command` field that names the command.
+output. Each has a `command` field that names the command. Those of `check`,
+`diff`, and `build` have `userDefaults` when the command took an option from the
+[user's defaults](#user-defaults).
 
 | Command | Fields |
 |---|---|

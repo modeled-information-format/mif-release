@@ -602,10 +602,14 @@ format = 'pretty'",
     );
     let output = run(&settings, &["check"]);
     assert_eq!(output.status.code(), Some(0));
-    assert!(serde_json::from_slice::<Value>(&output.stdout).is_err());
+    let printed = String::from_utf8(output.stdout).unwrap();
+    let line = format!("--source {} (user default)", vault.display());
+    assert!(printed.starts_with(&line), "{printed}");
 
     let output = run(&settings, &["check", "--format", "json"]);
-    assert_eq!(document(&output)["ok"], true);
+    let checked = document(&output);
+    assert_eq!(checked["ok"], true);
+    assert_eq!(checked["userDefaults"]["source"], vault.to_str().unwrap());
     let nowhere = folder.to_str().unwrap();
     let output = run(&settings, &["check", "--source", nowhere]);
     assert_ne!(output.status.code(), Some(0));
@@ -627,5 +631,27 @@ format = 'pretty'",
                 .ends_with("/user-config-invalid/v1")
         );
     }
+    // A file that cannot be used stops only a command that needs it.
+    let given = [
+        ["--source", vault.to_str().unwrap()],
+        ["--profile", "release-profile.yaml"],
+        ["--consumers", "consumers.yaml"],
+        ["--format", "json"],
+    ];
+    let given: Vec<&str> = std::iter::once("check").chain(given.concat()).collect();
+    for arguments in [
+        &["--help"][..],
+        &["--version"],
+        &["build", "--help"],
+        &given,
+    ] {
+        let output = run("sauce = '.'", arguments);
+        assert_eq!(output.status.code(), Some(0), "{arguments:?}");
+    }
+    assert!(
+        document(&run("sauce = '.'", &given))
+            .get("userDefaults")
+            .is_none()
+    );
     std::fs::remove_dir_all(&folder).unwrap();
 }

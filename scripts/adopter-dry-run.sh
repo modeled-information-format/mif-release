@@ -10,6 +10,8 @@ cargo build --quiet --manifest-path "$root/Cargo.toml" -p mif-release-cli
 tool="$root/target/debug/mif-release"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
+# Not the settings of whoever runs this.
+export XDG_CONFIG_HOME="$work/config"
 
 cp -R "$root/fixtures/vault" "$work/vault"
 git -C "$work/vault" init --quiet --initial-branch main

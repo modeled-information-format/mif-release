@@ -12,6 +12,8 @@ cargo build --quiet --manifest-path "$root/Cargo.toml" -p mif-release-cli || exi
 bin="$root/target/debug/mif-release"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
+# Not the settings of whoever runs this.
+export XDG_CONFIG_HOME="$work/config"
 vault="$work/vault"
 cp -R "$root/fixtures/vault" "$vault"
 git_() { git -C "$vault" -c user.name=demo -c user.email=demo@example.invalid -c commit.gpgsign=false -c tag.gpgsign=false "$@"; }
