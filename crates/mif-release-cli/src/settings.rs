@@ -68,13 +68,23 @@ pub fn read(
         }
         // The other paths are relative to the source.
         let value = if name == "source" {
-            folder.join(value).to_string_lossy().into_owned()
+            absolute(folder, std::env::home_dir().as_deref(), value)
+                .to_string_lossy()
+                .into_owned()
         } else {
             value.to_owned()
         };
         defaults.insert(name, value);
     }
     Ok(defaults)
+}
+
+/// `path` relative to `folder`, or to `home` if it starts with `~`.
+fn absolute(folder: &Path, home: Option<&Path>, path: &str) -> PathBuf {
+    match (Path::new(path).strip_prefix("~"), home) {
+        (Ok(rest), Some(home)) => home.join(rest),
+        _ => folder.join(path),
+    }
 }
 
 /// The options of the command `name` that a user may set the default of and
@@ -119,5 +129,13 @@ mod tests {
             Some(Path::new("/x/mif-release/config.toml"))
         );
         assert_eq!(path(None, None), None);
+    }
+
+    #[test]
+    fn a_path_is_relative_to_the_folder_of_the_file_or_to_the_home_folder() {
+        let (folder, home) = (Path::new("/c"), Some(Path::new("/home/a")));
+        assert_eq!(absolute(folder, home, "v"), Path::new("/c/v"));
+        assert_eq!(absolute(folder, home, "/v"), Path::new("/v"));
+        assert_eq!(absolute(folder, home, "~/v"), Path::new("/home/a/v"));
     }
 }

@@ -47,7 +47,7 @@ default. `--help` shows the defaults in effect.
 | Setting | Sets the default of |
 |---|---|
 | `format` | `--format` |
-| `source` | `--source`. A relative path is relative to the folder of the file. |
+| `source` | `--source`. A relative path is relative to the folder of the file, and `~` is the home folder. |
 | `profile` | `--profile` |
 | `consumers` | `--consumers` |
 
