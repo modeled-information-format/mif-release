@@ -17,7 +17,7 @@
     "relationships": { "constrains": 6 }
   },
   "outputs": [
-    { "name": "graph", "version": "0.1.0" },
+    { "name": "graph", "version": "0.2.0" },
     { "name": "tables", "version": "0.1.0" }
   ],
   "files": [

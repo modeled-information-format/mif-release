@@ -47,7 +47,7 @@
     },
     {
       "name": "graph",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "name": "knowledge",
@@ -92,15 +92,15 @@
     },
     {
       "path": "graph/records.jsonld",
-      "size": 23892,
-      "sha256": "31104948643b1b8545434072434dee0929e02c81edf8896a0711cea7bf61ea17",
+      "size": 25490,
+      "sha256": "c035205e85ac76e487133ccfd1496e0917bb54f494a552aa90e6513d0ba58903",
       "mediaType": "application/ld+json",
       "output": "graph"
     },
     {
       "path": "index.json",
       "size": 17948,
-      "sha256": "4443bfe56dc0c990bf28db27016147ed0e1a73c0689a867ca10d34247200a53d",
+      "sha256": "3f497d86774fe39b1933835e675656715120b059e7ca941b0fb19d986c9a46cb",
       "mediaType": "application/json"
     },
     {
