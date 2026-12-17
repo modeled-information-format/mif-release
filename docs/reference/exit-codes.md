@@ -41,6 +41,7 @@ The code sets no other value.
 |---|---|---|
 | 0 | `--help` or `--version` was given. The text goes to standard output. | None |
 | 2 | No command, an unknown command, an unknown option, a missing required argument or option, or a value outside an option's list. | `usage` |
+| 4 | The user's [configuration file](command-line.md#user-defaults) is there but cannot be read, does not parse, or holds a setting or value that is not allowed, and the command was not given every option the file may set. | `user-config-invalid` |
 | 70 | An embedded schema or the embedded command definitions cannot be used, or a problem carries no code. | `embedded-schema-unusable`, `unknown-schema`, `not-implemented`, `usage` |
 
 No command given to a released build is known to produce code 70. It marks a

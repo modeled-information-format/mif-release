@@ -83,6 +83,9 @@ fn changes(into: &mut String, list: &Value) {
 /// Renders a command's document as text.
 pub fn render(document: &Value) -> String {
     let mut out = String::new();
+    for (option, value) in document["userDefaults"].as_object().into_iter().flatten() {
+        let _ = writeln!(out, "--{option} {} (user default)", text(value));
+    }
     match document["command"].as_str().unwrap_or_default() {
         "check" => {
             let _ = writeln!(

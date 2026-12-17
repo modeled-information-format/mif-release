@@ -6,7 +6,7 @@ description: The mif-release commands, their options, their output, and their ex
 
 # Command line
 
-Interface version: 0.1.0
+Interface version: 0.2.0
 
 Every command prints a document in JSON when asked, exits with a documented
 code, and reports errors as problem details.
@@ -25,14 +25,40 @@ The definitions file has four parts: the `binary` name, the `globalOptions`,
 the `commands`, and the `exitCodes`. Each command has a `name`, a `summary`,
 its `positionals`, and its `options`. An option has a `long` name, a `value`
 placeholder, the allowed `values` when the set is closed, a `default`,
-whether it is `required`, and its `help`. An exit code has a `code`, a `name`,
+whether it is `required`, whether the user may set its default (`userDefault`),
+and its `help`. An exit code has a `code`, a `name`,
 and a `meaning`.
 
 ## Global options
 
 | Option | Values | Meaning |
 |---|---|---|
-| `--format FORMAT` | `pretty`, `json` | Output form. Defaults to `pretty` on a terminal and `json` otherwise. |
+| `--format FORMAT` | `pretty`, `json` | Output form. Unless given or set by the user, `pretty` on a terminal and `json` otherwise. |
+
+## User defaults
+
+`$XDG_CONFIG_HOME/mif-release/config.toml` sets the user's own defaults. The
+folder follows the [XDG Base Directory
+Specification](https://specifications.freedesktop.org/basedir-spec/latest/) on
+every platform: `$XDG_CONFIG_HOME` is `~/.config` unless it is set. An option on
+the command line comes before the file, and the file before the built-in
+default. `--help` shows the defaults in effect.
+
+| Setting | Sets the default of |
+|---|---|
+| `format` | `--format` |
+| `source` | `--source`. A relative path is relative to the folder of the file, and `~` is the home folder. |
+| `profile` | `--profile` |
+| `consumers` | `--consumers` |
+
+Every value is a string. No other option has a user default: not the version,
+where a release is written, what it is compared with, or where it is loaded.
+`check`, `diff`, and `build` name each default they took from the file in the
+`userDefaults` field of their output. A file that cannot be read, does not
+parse, or holds another setting stops, with the problem `user-config-invalid`
+and exit code 4, every command that was not given all of these options that it
+has. A pipeline should pass its options, or
+set `XDG_CONFIG_HOME` to a folder of its own, so that no user's file applies.
 
 ## Commands
 
@@ -134,7 +160,9 @@ and the loaders it holds.
 ## Output
 
 Under `--format json` a command that succeeds writes one document to standard
-output. Each has a `command` field that names the command.
+output. Each has a `command` field that names the command. Those of `check`,
+`diff`, and `build` have `userDefaults` when the command took an option from the
+[user's defaults](#user-defaults).
 
 | Command | Fields |
 |---|---|
@@ -170,7 +198,7 @@ problem's `type` is an address under
 | 1 | `findings` | The command ran and found something: `check` or `verify` failed, `load … apply` could not carry out every action, or `load … drift` reported a difference. Also `diff` or `build` stopped with the `findings` problem because the source did not pass `check`. |
 | 2 | `usage` | The command line was wrong. |
 | 3 | `refused` | The tool refused the request: a version not above the previous release, lower than `diff` computes, or below a release tag; a permanent key changed or reused; a record removed; a source with changes that are not committed; a release that does not verify; or an output directory that is not empty. |
-| 4 | `input` | A file or the git history of the source could not be read; a profile, registry, or loader configuration is invalid; the `--version` value is not three numbers separated by full stops; the previous release has no readable index; a release lacks an output a loader reads; or an output could not be written. |
+| 4 | `input` | A file or the git history of the source could not be read; a profile, registry, loader configuration, or user configuration is invalid; the `--version` value is not three numbers separated by full stops; the previous release has no readable index; a release lacks an output a loader reads; or an output could not be written. |
 | 5 | `target` | A loader could not reach its target, or the target refused a request. |
 | 70 | `internal` | A fault in the tool: an embedded schema or the embedded command definitions cannot be used. No input is known to cause it. |
 

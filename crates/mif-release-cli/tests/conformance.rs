@@ -14,11 +14,13 @@ use serde_json::Value;
 fn interface_command_line_describe_prints_the_seven_interfaces() {
     let output = Command::new(env!("CARGO_BIN_EXE_mif-release"))
         .args(["describe", "--format", "json"])
+        // Not the settings of whoever runs the tests.
+        .env("XDG_CONFIG_HOME", env!("CARGO_MANIFEST_DIR"))
         .output()
         .unwrap();
     assert!(
         output.status.success(),
-        "interface command-line 0.1.0: describe must exit 0; it exited {:?} with {}",
+        "interface command-line 0.2.0: describe must exit 0; it exited {:?} with {}",
         output.status.code(),
         String::from_utf8_lossy(&output.stderr).trim()
     );
@@ -35,6 +37,8 @@ fn interface_loader_contract_every_fixture_loader_is_known() {
         serde_norway::from_str(&std::fs::read_to_string(registry).unwrap()).unwrap();
     let output = Command::new(env!("CARGO_BIN_EXE_mif-release"))
         .args(["describe", "--format", "json"])
+        // Not the settings of whoever runs the tests.
+        .env("XDG_CONFIG_HOME", env!("CARGO_MANIFEST_DIR"))
         .output()
         .unwrap();
     let document: Value = serde_json::from_slice(&output.stdout).unwrap();
@@ -63,6 +67,8 @@ fn interface_loader_contract_every_fixture_loader_is_known() {
 fn every_loader_has_a_valid_description_and_a_reference_page_that_names_its_fields() {
     let output = Command::new(env!("CARGO_BIN_EXE_mif-release"))
         .args(["describe", "--format", "json"])
+        // Not the settings of whoever runs the tests.
+        .env("XDG_CONFIG_HOME", env!("CARGO_MANIFEST_DIR"))
         .output()
         .unwrap();
     let document: Value = serde_json::from_slice(&output.stdout).unwrap();
