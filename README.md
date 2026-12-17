@@ -9,7 +9,7 @@ output, is declared in a profile. The first profile covers the
 `business-capability` and `constraint` entity types of the
 `enterprise-architecture` ontology.
 
-> **Status: version 0.3.0, released on 2026-12-12.** Every command works on
+> **Status: version 0.4.0, released on 2026-12-16.** Every command works on
 > the invented fixture: `check`, `diff`, `build`, `verify`, `load`, and
 > `describe`, with seven outputs and four loaders. The release holds a Linux
 > x86-64 binary, its checksums, and a CycloneDX bill of materials, and the
