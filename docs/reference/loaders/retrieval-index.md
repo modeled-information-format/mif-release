@@ -90,7 +90,7 @@ is named and does not exist is a failure with exit code 4.
 
 | Variable | Required | Secret | Meaning |
 |---|---|---|---|
-| `HF_HOME` | No | No | The folder in which the files of the embedding model are kept. They are downloaded on first use. |
+| `XDG_CACHE_HOME` | No | No | On Linux, the folder under which the files of the embedding model are kept, in `mif/models`. Unset, it is `~/.cache`; on macOS the files are always in `~/Library/Caches/mif/models`. They are downloaded on first use. |
 | `RAYON_NUM_THREADS` | No | No | How many threads the embedding model may use. |
 
 The loader reads no credential.

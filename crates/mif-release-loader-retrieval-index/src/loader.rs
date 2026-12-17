@@ -212,9 +212,9 @@ impl<T: Transport> Loader for RetrievalIndex<T> {
             "The release_version entry of the index",
         )
         .with_variable(Variable::plain(
-            "HF_HOME",
+            "XDG_CACHE_HOME",
             false,
-            "The folder in which the files of the embedding model are kept.",
+            "On Linux, the folder under which the files of the embedding model are kept.",
         ))
         .with_variable(Variable::plain(
             mif_retrieval_models::THREADS_VARIABLE,
