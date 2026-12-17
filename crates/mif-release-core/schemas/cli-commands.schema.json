@@ -4,7 +4,7 @@
   "title": "Command definitions",
   "description": "The commands, their options, and the exit codes, as data. cli-commands.json holds the definitions; a test compares it with the binary's own argument definitions, and the command line reference page is generated from the binary.",
   "x-interface": "command-line",
-  "x-interface-version": "0.1.0",
+  "x-interface-version": "0.2.0",
   "type": "object",
   "additionalProperties": false,
   "required": ["binary", "globalOptions", "commands", "exitCodes"],
@@ -50,6 +50,7 @@
         "values": { "description": "The allowed values, when the set is closed.", "type": "array", "items": { "type": "string" } },
         "default": { "type": "string" },
         "required": { "type": "boolean", "default": false },
+        "userDefault": { "description": "Whether the user configuration file may set the default.", "type": "boolean", "default": false },
         "help": { "type": "string", "minLength": 1 }
       }
     },

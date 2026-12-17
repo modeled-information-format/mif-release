@@ -15,6 +15,7 @@ use serde_json::{Value, json};
 
 mod load;
 mod pretty;
+mod settings;
 
 /// The parser, built from the command definitions.
 fn parser(definitions: &Value) -> Command {
@@ -190,7 +191,8 @@ fn fail(problem: &ProblemDetails) -> ExitCode {
 }
 
 fn main() -> ExitCode {
-    let definitions: Value = match serde_json::from_str(mif_release_core::schema::CLI_COMMANDS) {
+    let mut definitions: Value = match serde_json::from_str(mif_release_core::schema::CLI_COMMANDS)
+    {
         Ok(definitions) => definitions,
         Err(error) => {
             return fail(
@@ -199,6 +201,11 @@ fn main() -> ExitCode {
             );
         },
     };
+    if let Some(file) = settings::file()
+        && let Err(problem) = settings::apply(&mut definitions, &file)
+    {
+        return fail(&problem);
+    }
     let matches = match parser(&definitions).try_get_matches() {
         Ok(matches) => matches,
         Err(error) if !error.use_stderr() => {

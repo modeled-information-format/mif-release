@@ -4,7 +4,7 @@
   "title": "Command output",
   "description": "What each command writes to standard output under --format json when it succeeds. A failure writes a problem details document to standard error instead and exits with the problem's exit code.",
   "x-interface": "command-line",
-  "x-interface-version": "0.1.0",
+  "x-interface-version": "0.2.0",
   "type": "object",
   "required": ["command"],
   "oneOf": [

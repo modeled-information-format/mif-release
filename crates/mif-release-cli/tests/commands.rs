@@ -18,6 +18,8 @@ fn repo() -> PathBuf {
 fn run(arguments: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_mif-release"))
         .args(arguments)
+        // Not the settings of whoever runs the tests.
+        .env("XDG_CONFIG_HOME", repo().join("fixtures"))
         .output()
         .unwrap()
 }
@@ -577,4 +579,53 @@ fn check_leaves_a_fault_in_a_mapping_to_the_output_that_owns_it() {
     let findings = report["findings"].as_array().unwrap();
     assert_eq!(findings.len(), 1, "{findings:?}");
     assert!(findings[0]["detail"].as_str().unwrap().contains("colour"));
+}
+
+#[test]
+fn interface_command_line_user_defaults_come_before_the_built_in_ones_only() {
+    let folder = scratch("settings");
+    let file = folder.join("mif-release/config.toml");
+    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+    let run = |settings: &str, arguments: &[&str]| {
+        std::fs::write(&file, settings).unwrap();
+        Command::new(env!("CARGO_BIN_EXE_mif-release"))
+            .args(arguments)
+            .env("XDG_CONFIG_HOME", &folder)
+            .output()
+            .unwrap()
+    };
+    let vault = repo().join("fixtures/vault");
+    let settings = format!(
+        "source = '{}'
+format = 'pretty'",
+        vault.display()
+    );
+    let output = run(&settings, &["check"]);
+    assert_eq!(output.status.code(), Some(0));
+    assert!(serde_json::from_slice::<Value>(&output.stdout).is_err());
+
+    let output = run(&settings, &["check", "--format", "json"]);
+    assert_eq!(document(&output)["ok"], true);
+    let nowhere = folder.to_str().unwrap();
+    let output = run(&settings, &["check", "--source", nowhere]);
+    assert_ne!(output.status.code(), Some(0));
+
+    // Only what the definitions allow: not, for one, the version to build.
+    for refused in [
+        "version = '1.0.0'",
+        "sauce = '.'",
+        "format = 'xml'",
+        "source = 1",
+        "=",
+    ] {
+        let output = run(refused, &["describe"]);
+        assert_eq!(output.status.code(), Some(4), "{refused}");
+        assert!(
+            problem(&output)["type"]
+                .as_str()
+                .unwrap()
+                .ends_with("/user-config-invalid/v1")
+        );
+    }
+    std::fs::remove_dir_all(&folder).unwrap();
 }
