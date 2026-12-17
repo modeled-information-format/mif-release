@@ -6,7 +6,7 @@ description: The loader that generates a static site and Confluence page bodies 
 
 # The `site` loader
 
-Loader version: 0.3.0
+Loader version: 0.4.0
 
 Generates, from a release, a small site to browse and the same pages as
 Confluence storage-format bodies with a page manifest, and writes both into a
