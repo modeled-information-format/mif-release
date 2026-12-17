@@ -63,6 +63,7 @@ The schemas are in `crates/mif-release-core/schemas/`, indexed by
 | `mif-release-loader-opa` | The Open Policy Agent bundle loader |
 | `mif-release-loader-site` | The static site and Confluence body loader |
 | `mif-release-loader-kb` | The Amazon Bedrock knowledge base loader |
+| `mif-release-loader-retrieval-index` | The `mif-retrieval` index loader |
 | `mif-release-cli` | The `mif-release` binary |
 
 The crates are built on the [`mif-rs`](https://github.com/modeled-information-format/mif-rs)

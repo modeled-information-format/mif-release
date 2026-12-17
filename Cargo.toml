@@ -7,6 +7,7 @@ members = [
     "crates/mif-release-loader-opa",
     "crates/mif-release-loader-site",
     "crates/mif-release-loader-kb",
+    "crates/mif-release-loader-retrieval-index",
     "crates/mif-release-cli",
 ]
 
@@ -69,6 +70,29 @@ version = "0.4.0"
 [workspace.dependencies.mif-release-loader-kb]
 path = "crates/mif-release-loader-kb"
 version = "0.4.0"
+
+[workspace.dependencies.mif-release-loader-retrieval-index]
+path = "crates/mif-release-loader-retrieval-index"
+version = "0.4.0"
+
+# The index that the retrieval-index loader writes. These crates are not
+# published yet, so they come from a checkout of mif-retrieval beside this
+# repository, and a branch that needs them is not merged.
+[workspace.dependencies.mif-retrieval-core]
+path = "../mif-retrieval/crates/mif-retrieval-core"
+version = "0.1.0"
+
+[workspace.dependencies.mif-retrieval-ingest]
+path = "../mif-retrieval/crates/mif-retrieval-ingest"
+version = "0.1.0"
+
+[workspace.dependencies.mif-retrieval-models]
+path = "../mif-retrieval/crates/mif-retrieval-models"
+version = "0.1.0"
+
+[workspace.dependencies.mif-retrieval-store]
+path = "../mif-retrieval/crates/mif-retrieval-store"
+version = "0.1.0"
 
 [profile.dev]
 debug = 1

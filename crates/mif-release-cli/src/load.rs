@@ -18,6 +18,11 @@ pub fn loaders() -> Loaders {
         .with(Box::new(mif_release_loader_opa::Opa))
         .with(Box::new(mif_release_loader_site::Site))
         .with(Box::new(mif_release_loader_kb::Kb::default()))
+        .with(Box::new(
+            mif_release_loader_retrieval_index::RetrievalIndex::<
+                mif_release_loader_retrieval_index::LocalFile,
+            >::default(),
+        ))
 }
 
 fn usage(detail: String) -> Box<ProblemDetails> {

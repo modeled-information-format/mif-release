@@ -17,7 +17,7 @@ seven interface pages under `docs/reference/`.
 | `crates/mif-release-core` | Profile, source reading, change classification, the release model, `check` |
 | `crates/mif-release-emit` | The outputs, the output registry, the output conformance kit |
 | `crates/mif-release-loader` | The loader contract and the loader conformance kit |
-| `crates/mif-release-loader-opa`, `-site`, `-kb` | The three loaders |
+| `crates/mif-release-loader-opa`, `-site`, `-kb`, `-retrieval-index` | The four loaders |
 | `crates/mif-release-cli` | The `mif-release` binary |
 | `crates/mif-release-core/schemas/` | The interface schemas and `interfaces.json`, the index of interface versions |
 | `fixtures/` | The invented vault, its expected releases, a second invented vault under another ontology (`vault-tool-lending`), and the adopter example |
