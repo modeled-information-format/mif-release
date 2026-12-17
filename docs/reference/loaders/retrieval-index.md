@@ -58,6 +58,10 @@ about a day on which the record still held. It keeps the date of the first
 release loaded into the index that retired it, so an index first loaded with a
 later release has the date of that one.
 
+When a record had ended by itself before it was retired, the index cannot tell
+that it knows of the retirement. `plan` then names any later change of that
+record `retire` too. What `apply` writes is the same.
+
 ### What the release does not hold
 
 The loader never deletes. `drift` reports a document that the index holds and
