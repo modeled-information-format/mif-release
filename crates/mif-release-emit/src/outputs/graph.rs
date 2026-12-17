@@ -114,8 +114,15 @@ impl Output for Graph {
     }
 }
 
-/// Checks that every record, and nothing else, has a source path. A release
-/// made before the output carried them has none.
+/// Whether `path` is one of a file under the root of its source, as the build
+/// writes them.
+fn is_source_path(path: &str) -> bool {
+    path.split('/').all(|part| !matches!(part, "" | "." | ".."))
+}
+
+/// Checks that every record, and nothing else, has a source path, and that no
+/// two records have the same one. A release made before the output carried them
+/// has none.
 fn check_sources(
     release: &Release,
     document: &Value,
@@ -132,15 +139,17 @@ fn check_sources(
     }
     let sources = document.get("sources").and_then(Value::as_object);
     let complete = sources.is_some_and(|sources| {
-        sources.keys().eq(keys)
-            && sources
-                .values()
-                .all(|source| source.as_str().is_some_and(|source| !source.is_empty()))
+        let paths: BTreeSet<&str> = sources
+            .values()
+            .filter_map(Value::as_str)
+            .filter(|path| is_source_path(path))
+            .collect();
+        sources.keys().eq(keys) && paths.len() == sources.len()
     });
     (!complete).then(|| {
         Finding::new(
             "sources-differ",
-            format!("{path} does not give the source path of exactly the records it holds"),
+            format!("{path} does not give a source path of its own to exactly the records it holds"),
         )
         .at(path)
     })
@@ -176,6 +185,21 @@ mod tests {
     fn a_release_made_before_sources_were_carried_still_verifies() {
         assert!(Graph.verify(&release(WITHOUT_SOURCES, None)).is_empty());
         assert_eq!(Graph.verify(&release("0.2.0", None)).len(), 1);
+    }
+
+    #[test]
+    fn a_source_path_stays_under_its_root_and_is_of_one_record() {
+        let differs = |first: &str, second: &str| {
+            let release = release("0.2.0", Some(json!({ "a": first, "b": second })));
+            let document = json!({ "sources": { "a": first, "b": second } });
+            let keys = ["a", "b"].map(str::to_owned).into();
+            check_sources(&release, &document, &keys, FILE).is_some()
+        };
+        assert!(!differs("x/a.md", "x/b.md"));
+        assert!(differs("x/a.md", "x/a.md"));
+        for path in ["", "/a.md", "../a.md", "x/../a.md", "x/./a.md", "x//a.md"] {
+            assert!(differs(path, "b.md"), "{path}");
+        }
     }
 
     #[test]

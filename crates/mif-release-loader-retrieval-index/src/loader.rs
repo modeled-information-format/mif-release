@@ -60,6 +60,7 @@ fn failed(error: &IngestError) -> LoadError {
         IngestError::BundleConfig { .. } | IngestError::Ontology(_) => {
             LoadError::configuration(NAME, error.to_string())
         },
+        // A path that another document of the index has, or the index itself.
         _ => LoadError::target(NAME, error.to_string()),
     }
 }
@@ -141,7 +142,8 @@ impl<T: Transport> RetrievalIndex<T> {
             })?;
             let ends = before.get(&id).map(|(_, until)| *until);
             let retired = record.status == mif_release_core::profile::Status::Retired;
-            let newly = retired && ends.is_some_and(|until| until.is_none_or(|t| t > records.date));
+            let own = records.ends.get(&record.key).copied();
+            let newly = retired && ends.is_some_and(|until| not_yet(until, own, records.date));
             let action = match build.changes.get(&id) {
                 Some(Change::Unchanged) => Action::Unchanged,
                 Some(Change::Updated) if newly => Action::Retire,
@@ -178,6 +180,13 @@ impl<T: Transport> RetrievalIndex<T> {
             plan,
         })
     }
+}
+
+/// Whether an index that says a record ends at `until` may not know that it is
+/// retired, which the release of `date` says it is. `own` is the end that the
+/// record itself states: an index that has it says nothing of a retirement.
+fn not_yet(until: Option<Instant>, own: Option<Instant>, date: Instant) -> bool {
+    until.is_none_or(|until| until > date || own == Some(until))
 }
 
 /// The item for the index as a whole.
@@ -262,5 +271,22 @@ impl<T: Transport> Loader for RetrievalIndex<T> {
                 ))
         });
         Ok(Drift::of_plan(&prepared.plan, run.release).with(unexpected.collect()))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_record_that_had_ended_by_itself_is_still_to_be_retired() {
+        let day = |text: &str| Instant::parse(text).unwrap();
+        let (own, date) = (day("2026-01-01"), day("2026-06-01"));
+        assert!(not_yet(None, None, date));
+        assert!(not_yet(Some(day("2027-01-01")), None, date));
+        assert!(not_yet(Some(own), Some(own), date));
+        // It was retired by an earlier release, or by this one.
+        assert!(!not_yet(Some(day("2026-03-01")), None, date));
+        assert!(!not_yet(Some(date), Some(day("2027-01-01")), date));
     }
 }

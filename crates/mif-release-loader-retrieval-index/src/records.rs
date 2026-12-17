@@ -22,6 +22,8 @@ pub struct Records {
     pub all: Vec<(Document, IndexRecord)>,
     /// The date of the release.
     pub date: Instant,
+    /// The end of its validity that a record itself states, by its key.
+    pub ends: BTreeMap<String, Instant>,
 }
 
 impl Records {
@@ -50,6 +52,11 @@ impl Records {
             .flatten()
             .filter_map(|record| Some((record["@id"].as_str()?.strip_prefix("urn:mif:")?, record)))
             .collect();
+        let ends = projections.iter().filter_map(|(key, record)| {
+            let end = record["temporal"]["validUntil"].as_str()?;
+            Some(((*key).to_owned(), Instant::parse(end).ok()?))
+        });
+        let ends = ends.collect();
         let all = records
             .into_iter()
             .map(|record| {
@@ -69,7 +76,7 @@ impl Records {
                 Ok((document, record))
             })
             .collect::<Result<_, _>>()?;
-        Ok(Self { all, date })
+        Ok(Self { all, date, ends })
     }
 }
 

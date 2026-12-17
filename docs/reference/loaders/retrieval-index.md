@@ -55,7 +55,8 @@ problem names the first such record.
 A retired record stays in the index. It gets the date of the release as the end
 of its validity, or keeps an earlier one. A search leaves it out unless it asks
 about a day on which the record still held. It keeps the date of the first
-release that retired it.
+release loaded into the index that retired it, so an index first loaded with a
+later release has the date of that one.
 
 ### What the release does not hold
 
@@ -67,6 +68,12 @@ the release does not as `unexpected`, and `apply` leaves it.
 The line numbers the index gives for a section count the lines of the Markdown
 made from the release. They can differ from those of the file in the vault,
 whose frontmatter may be laid out in another way.
+
+### Planning
+
+`plan` and `drift` leave the index as it is, but they find out what a load would
+do by doing it and taking it back. They need to be allowed to write the file, and
+while they run nothing else can write to it.
 
 ## Configuration
 
@@ -101,5 +108,6 @@ The loader reads no credential.
 |---|---|
 | The configuration, or a file it names, cannot be used | 4 |
 | The release does not give the source path of each record, or holds a record the indexer refuses | 4 |
-| The index is not one, was made by a newer or an older version of `mif-retrieval`, or cannot be made | 5 |
+| The index is not one, was made by a newer or an older version of `mif-retrieval`, cannot be made, or cannot be written | 5 |
+| The source path of a record is the path of another document in the index | 5 |
 | The embedding model cannot be loaded | 5 |
