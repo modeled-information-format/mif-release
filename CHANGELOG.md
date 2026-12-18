@@ -20,6 +20,11 @@ of the tool. An entry names an interface version when a release changes one.
 
 - **`graph` output 0.2.0**: gives the source path of each record, so a reader can tell which record a relationship that names its target by path points to. A release made before still verifies. ([#18](https://github.com/modeled-information-format/mif-release/pull/18))
 
+### Fixed
+
+- **Documentation**: decision record 0015 is a valid Structured MADR record. It lacked the primary and secondary decision drivers, the advantages, disadvantages, and risks of each option, and the audit summary. The decision is unchanged.
+- **Project**: the workflow `decisions.yml` validates every decision record with the organization's `structured-madr` action on each pull request, so a record that is not valid is found before the merge.
+
 ## [0.4.0] - 2026-12-16
 
 ### Added
