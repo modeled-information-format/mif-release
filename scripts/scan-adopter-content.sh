@@ -28,7 +28,7 @@ while IFS= read -r file; do
 done < <(find fixtures -name '*.md' -path '*records*' | sort)
 
 # 2. Deny list.
-if [ -d .git ]; then
+if [ -e .git ]; then
   files="$(git ls-files --cached --others --exclude-standard)"
 else
   files="$(find . -type f -not -path './target/*' | sed 's#^\./##')"
