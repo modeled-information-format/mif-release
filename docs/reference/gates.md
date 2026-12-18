@@ -1,7 +1,7 @@
 ---
 diataxis_type: reference
 title: Quality gates and workflows
-description: Reference listing for every workflow this repository holds: triggers, jobs, gate verdicts, predicate types, and attestation subjects.
+description: "Reference listing for every workflow this repository holds: triggers, jobs, gate verdicts, predicate types, and attestation subjects."
 ---
 
 # Quality gates and workflows
@@ -73,6 +73,31 @@ The invariant: `build → attest-provenance → generate+attest-SBOM → fail-cl
 | VEX disposition | `reusable-vex.yml` (self-signed) | `https://openvex.dev/ns/v0.2.0` |
 
 `verify` checks all six predicates before `publish` is allowed to execute.
+
+---
+
+## `site.yml` — Documentation site check
+
+Trigger: pull request to `main`; `workflow_dispatch`.
+
+| Job | Purpose |
+|---|---|
+| `build` | Installs the packages of `site/` with `npm ci`, builds the site, and runs `npm run check-links`, which fails when an internal link of the built pages leads nowhere |
+
+It produces no attestation. Links into the Rust API pages are counted and skipped here, since `deploy.yml` builds those pages.
+
+---
+
+## `deploy.yml` — Documentation site deployment
+
+Trigger: push to `main`; `workflow_dispatch`.
+
+| Job | Depends on | Key permissions | What it produces |
+|---|---|---|---|
+| `build` | — | `contents: read` | The Rust API pages (`cargo doc`), the site built from `site/` with those pages copied into `rustdoc/`, a check of every internal link, and the Pages artifact |
+| `deploy` | `build` (on `main` only) | `pages: write`, `id-token: write` | The deployment to GitHub Pages at `https://modeled-information-format.github.io/mif-release/` |
+
+It uses the run's own token and no organization App. It produces no attestation: the site is not a release artifact.
 
 ---
 

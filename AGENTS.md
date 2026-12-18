@@ -17,11 +17,12 @@ seven interface pages under `docs/reference/`.
 | `crates/mif-release-core` | Profile, source reading, change classification, the release model, `check` |
 | `crates/mif-release-emit` | The outputs, the output registry, the output conformance kit |
 | `crates/mif-release-loader` | The loader contract and the loader conformance kit |
-| `crates/mif-release-loader-opa`, `-site`, `-kb`, `-retrieval-index` | The four loaders |
+| `crates/mif-release-loader-opa`, `-site`, `-kb`, `-retrieval-index` | Four loaders. The fifth, `tables`, is the reference loader in `crates/mif-release-loader` |
 | `crates/mif-release-cli` | The `mif-release` binary |
 | `crates/mif-release-core/schemas/` | The interface schemas and `interfaces.json`, the index of interface versions |
 | `fixtures/` | The invented vault, its expected releases, a second invented vault under another ontology (`vault-tool-lending`), and the adopter example |
 | `docs/` | Reference, how-to, explanation, tutorial, and decision records |
+| `site/` | The documentation site: an Astro and Starlight project that reads `docs/` through symlinks |
 | `scripts/` | The demo, the acceptance evidence, the adopter dry run, and the content scan |
 
 ## Rules
@@ -78,16 +79,40 @@ A test fails when its tool is missing, unless
 ## Workflows
 
 Every `uses:` is pinned to a full commit SHA. `rust.yml`, the build step of
-`release.yml`, and `adopter-release.yml` are this project's own. `ci.yml`,
+`release.yml`, `adopter-release.yml`, `site.yml`, and `deploy.yml` are this
+project's own. `ci.yml`,
 `quality-gates.yml`, and the rest of `release.yml` come from the organization's
 release template (`docs/instance.md`). `dast.yml` is an unused example. Run
 `actionlint` after changing a workflow. `.github/dependabot.yml` proposes
-weekly updates to the crates and the workflow pins; the `mif-rs` crates move
-together in one group.
+weekly updates to the crates, the workflow pins, and the site's packages; the
+`mif-rs` crates move together in one group.
 
 ## Documentation
 
 Diátaxis: reference, how-to, explanation, tutorial, under `docs/`. Decisions
 are Structured MADR records under `docs/decisions/`. Write plainly, and keep a
 document true to the code: when behavior changes, the page changes in the same
-commit.
+commit. A change a user will notice gets an entry under `Unreleased` in
+`CHANGELOG.md`.
+
+Every page the site serves opens with front matter holding a `title` and a
+`description`; `docs/instance.md` has none and is linked to on GitHub. A
+link to another page is relative to the file and ends in `.md`, so it works on
+GitHub; the site rewrites it when it is built
+(`site/src/plugins/remark-repo-links.mjs`). Tests read some of these pages, so
+do not rewrite links into site routes.
+
+The site in `site/` serves `docs/` at
+<https://modeled-information-format.github.io/mif-release/>. `site.yml` builds
+it on every pull request and `deploy.yml` deploys it from `main`. After a
+change to `docs/` or `site/`, run:
+
+```bash
+cd site && npm ci && npm run build && npm run check-links
+```
+
+The build must end with `Complete!`, and the link check must pass. Visual
+surfaces follow the organization's brand: the colors are mapped onto
+Starlight's theme variables in `site/src/styles/mif-brand.css`. Only the
+brand's own graphics (the logos, the favicon and the hero) carry colors of
+their own.

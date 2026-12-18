@@ -1,0 +1,61 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+Each of the seven interfaces has a version of its own, apart from the version
+of the tool. An entry names an interface version when a release changes one.
+
+## [Unreleased]
+
+### Added
+
+- **Loaders**: `retrieval-index`, in the new crate `mif-release-loader-retrieval-index`. It brings the index that `mif-retrieval` searches up to date with a release. The `mif-retrieval` crates are not on crates.io, so they are taken from that repository at one commit. ([#18](https://github.com/modeled-information-format/mif-release/pull/18))
+- **Documentation**: a documentation site at <https://modeled-information-format.github.io/mif-release/>, built from `docs/` by the Astro and Starlight project in `site/`, with a check of every internal link of the built pages.
+- **Project**: this changelog, `CONTRIBUTING.md`, `CODEOWNERS`, a pull request template, and the hero graphic.
+
+### Changed
+
+- **`graph` output 0.2.0**: gives the source path of each record, so a reader can tell which record a relationship that names its target by path points to. A release made before still verifies. ([#18](https://github.com/modeled-information-format/mif-release/pull/18))
+
+## [0.4.0] - 2026-12-16
+
+### Added
+
+- **Command line 0.2.0**: `$XDG_CONFIG_HOME/mif-release/config.toml` sets a user's defaults for `--format`, `--source`, `--profile`, and `--consumers`. An option on the command line comes before the file, and no other option can be set there. A path in the file may start with `~`. `check`, `diff`, and `build` name the defaults they took in the `userDefaults` field of their output. A file that cannot be used stops a command only when the command needs it, with the problem `user-config-invalid`. Decision record 0015. ([#15](https://github.com/modeled-information-format/mif-release/pull/15))
+
+## [0.3.0] - 2026-12-12
+
+### Added
+
+- **`knowledge` output 0.1.1**: five derived metadata fields, declared in the profile: a reference as a notation, an ancestor at a level, a relationship rolled up to a level, the count of a relationship, and the distinct values of a list attribute. A derived list holds each value once, sorted, and is left out when empty. The limit of 10 items in a list stays. Decision record 0014. ([#9](https://github.com/modeled-information-format/mif-release/pull/9), [#10](https://github.com/modeled-information-format/mif-release/pull/10))
+- **Fixtures**: a second invented vault, `vault-tool-lending`, under another ontology, with tests that fail if the code of the `knowledge` output holds a name either profile declares. ([#12](https://github.com/modeled-information-format/mif-release/pull/12))
+
+### Changed
+
+- **Documentation**: the worked profile in the how-to "Write a profile for another ontology" is the second fixture's profile, kept equal to it by a test. ([#12](https://github.com/modeled-information-format/mif-release/pull/12))
+
+## [0.2.0] - 2026-12-12
+
+### Added
+
+- **Source contract 0.2.0**: a record's ontology version may be the word `latest`: the version of the definition the vault holds at the released commit. A release never says `latest`; the manifest and every record in the `graph` output name the exact version. Decision record 0013. ([#5](https://github.com/modeled-information-format/mif-release/pull/5))
+
+### Changed
+
+- **Dependencies**: the `mif-rs` crates move to 0.15.0. ([#5](https://github.com/modeled-information-format/mif-release/pull/5))
+
+## [0.1.0] - 2026-12-12
+
+### Added
+
+- The first release: the seven versioned interfaces with their schemas and reference pages; the commands `check`, `diff`, `build`, `verify`, `load`, and `describe`; seven outputs (`graph`, `tables`, `vocab`, `archimate`, `policy`, `schema`, `knowledge`); the loader contract with its conformance kit and four loaders (`tables`, `opa`, `site`, `kb`); change classification and the version rules; the invented fixture vault; and the reusable workflow a vault calls to release itself.
+- An attested release pipeline: each release holds a Linux x86-64 binary in a `tar.gz` archive, its checksums, and a CycloneDX bill of materials, with build provenance and a signed verdict for each gate.
+
+[Unreleased]: https://github.com/modeled-information-format/mif-release/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/modeled-information-format/mif-release/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/modeled-information-format/mif-release/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/modeled-information-format/mif-release/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/modeled-information-format/mif-release/releases/tag/v0.1.0
