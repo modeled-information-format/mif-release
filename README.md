@@ -192,6 +192,7 @@ what each one proves.
 | [MIF specification](https://mif-spec.dev) | The normative specification and the JSON Schemas |
 | [modeled-information-format](https://modeled-information-format.github.io/) | The organization's home, with the [ecosystem documentation](https://modeled-information-format.github.io/docs/) |
 | [`mif-rs`](https://modeled-information-format.github.io/mif-rs/) | The Rust implementation of MIF that this tool is built on |
+| [`mif-retrieval`](https://modeled-information-format.github.io/mif-retrieval/) | Retrieval over MIF documents; the `retrieval-index` loader brings its index up to date with a release |
 | [Ontology corpus](https://modeled-information-format.github.io/ontologies/) | The ontologies a vault's records are typed by |
 
 ## Contributing
