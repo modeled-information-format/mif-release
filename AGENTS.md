@@ -95,7 +95,8 @@ document true to the code: when behavior changes, the page changes in the same
 commit. A change a user will notice gets an entry under `Unreleased` in
 `CHANGELOG.md`.
 
-Every page opens with front matter holding a `title` and a `description`. A
+Every page the site serves opens with front matter holding a `title` and a
+`description`; `docs/instance.md` has none and is linked to on GitHub. A
 link to another page is relative to the file and ends in `.md`, so it works on
 GitHub; the site rewrites it when it is built
 (`site/src/plugins/remark-repo-links.mjs`). Tests read some of these pages, so
@@ -112,5 +113,6 @@ cd site && npm ci && npm run build && npm run check-links
 
 The build must end with `Complete!`, and the link check must pass. Visual
 surfaces follow the organization's brand: the colors are mapped onto
-Starlight's theme variables in `site/src/styles/mif-brand.css`, and nowhere
-else in the site.
+Starlight's theme variables in `site/src/styles/mif-brand.css`. Only the
+brand's own graphics (the logos, the favicon and the hero) carry colors of
+their own.

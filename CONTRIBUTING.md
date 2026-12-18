@@ -75,7 +75,8 @@ The documentation is in `docs/`, by [Diátaxis](https://diataxis.fr/) type:
 page true to the code: when behavior changes, the page changes in the same
 commit.
 
-Every page opens with front matter that holds a `title` and a `description`.
+Every page the site serves opens with front matter that holds a `title` and a
+`description`.
 Write a link to another page as a path relative to the file, ending in `.md`,
 so that it works on GitHub. The site turns it into the page's route when it
 is built.

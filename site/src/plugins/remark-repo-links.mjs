@@ -89,9 +89,15 @@ export default function remarkRepoLinks(options) {
     });
 
     const isDecision = toPosix(relative(repoRoot, real)).startsWith("docs/decisions/");
-    if (!isDecision) {
-      const first = tree.children.findIndex((node) => node.type !== "yaml" && node.type !== "toml");
-      if (first !== -1 && tree.children[first].type === "heading" && tree.children[first].depth === 1) {
+    const first = tree.children.findIndex((node) => node.type !== "yaml" && node.type !== "toml");
+    if (first !== -1 && tree.children[first].type === "heading" && tree.children[first].depth === 1) {
+      if (isDecision) {
+        // A decision record's own heading carries its number. The page
+        // already has one top heading, the title, so this one is kept as a
+        // line of bold text and not as a second top heading.
+        const heading = tree.children[first];
+        tree.children[first] = { type: "paragraph", children: [{ type: "strong", children: heading.children }] };
+      } else {
         tree.children.splice(first, 1);
       }
     }
