@@ -1,6 +1,22 @@
 {
   "@context": "https://mif-spec.dev/schema/context.jsonld",
   "release": "0.1.0",
+  "sources": {
+    "12132760-98b9-5625-a402-9727301f6e95": "records/capabilities/ticket-sales.md",
+    "2fb1765f-ff29-5858-873c-0e50e30c1bab": "records/capabilities/tide-signalling.md",
+    "53b8ae17-8c3b-5e32-ab4f-04fe9fd3652e": "records/constraints/fare-display.md",
+    "5b7e9466-c2bb-5124-bba7-670de95a2b21": "records/capabilities/harbour-maintenance.md",
+    "64a5548b-7f07-50bc-9878-81a825b97b9e": "records/constraints/crew-rest.md",
+    "70bb9b0e-095f-53b8-befc-6769dfe7bcf9": "records/constraints/timetable-lead-time.md",
+    "8d0fcc26-f377-5435-b372-59bc98cbc609": "records/capabilities/passenger-services.md",
+    "9e7fe7ce-90ac-5cec-a8be-8ee5c6b375f8": "records/constraints/fog-signal.md",
+    "a09b61a5-3169-539d-bb14-4ce6fe559594": "records/capabilities/crossing-scheduling.md",
+    "abde7fd1-0c6d-58a3-b4d8-c2fb145da7cb": "records/capabilities/vessel-operations.md",
+    "b92f5daf-8738-51a4-acb9-d19a1fe42569": "records/capabilities/berth-upkeep.md",
+    "dad01100-c2d0-5d5b-bdf4-0d5f3dbb4079": "records/capabilities/boarding-control.md",
+    "f3c1aa16-8c1c-510d-8f71-89f00d29e65b": "records/constraints/paper-manifest.md",
+    "fda9217c-d684-51ba-a667-b7f4a6281fc0": "records/capabilities/vessel-crewing.md"
+  },
   "@graph": [
     {
       "@context": "https://mif-spec.dev/schema/context.jsonld",

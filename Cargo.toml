@@ -7,6 +7,7 @@ members = [
     "crates/mif-release-loader-opa",
     "crates/mif-release-loader-site",
     "crates/mif-release-loader-kb",
+    "crates/mif-release-loader-retrieval-index",
     "crates/mif-release-cli",
 ]
 
@@ -69,6 +70,33 @@ version = "0.4.0"
 [workspace.dependencies.mif-release-loader-kb]
 path = "crates/mif-release-loader-kb"
 version = "0.4.0"
+
+[workspace.dependencies.mif-release-loader-retrieval-index]
+path = "crates/mif-release-loader-retrieval-index"
+version = "0.4.0"
+
+# The index that the retrieval-index loader writes. These crates are not on
+# crates.io, so they come from the mif-retrieval repository at one commit,
+# which deny.toml allows by name.
+[workspace.dependencies.mif-retrieval-core]
+git = "https://github.com/modeled-information-format/mif-retrieval"
+rev = "10253c29a9d3a23dcfdca6bbd86c78a07ac7d69e"
+version = "0.1.0"
+
+[workspace.dependencies.mif-retrieval-ingest]
+git = "https://github.com/modeled-information-format/mif-retrieval"
+rev = "10253c29a9d3a23dcfdca6bbd86c78a07ac7d69e"
+version = "0.1.0"
+
+[workspace.dependencies.mif-retrieval-models]
+git = "https://github.com/modeled-information-format/mif-retrieval"
+rev = "10253c29a9d3a23dcfdca6bbd86c78a07ac7d69e"
+version = "0.1.0"
+
+[workspace.dependencies.mif-retrieval-store]
+git = "https://github.com/modeled-information-format/mif-retrieval"
+rev = "10253c29a9d3a23dcfdca6bbd86c78a07ac7d69e"
+version = "0.1.0"
 
 [profile.dev]
 debug = 1

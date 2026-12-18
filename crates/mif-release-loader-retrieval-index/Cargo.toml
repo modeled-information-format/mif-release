@@ -1,0 +1,28 @@
+[package]
+name = "mif-release-loader-retrieval-index"
+description = "The mif-release loader that carries a release into a mif-retrieval index"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme = "README.md"
+keywords = ["mif", "release", "retrieval"]
+categories = ["data-structures"]
+
+[lints]
+workspace = true
+
+[dependencies]
+mif-release-core.workspace = true
+mif-release-loader.workspace = true
+mif-frontmatter.workspace = true
+mif-ontology.workspace = true
+mif-problem.workspace = true
+mif-retrieval-core.workspace = true
+mif-retrieval-ingest.workspace = true
+mif-retrieval-models.workspace = true
+mif-retrieval-store.workspace = true
+globset = "0.4.16"
+serde_json.workspace = true

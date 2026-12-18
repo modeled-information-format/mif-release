@@ -1,6 +1,6 @@
 //! The `graph` output: the canonical JSON-LD of every record.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use mif_frontmatter::{CONTEXT_URL, FrontmatterShape};
 use mif_release_core::model::Model;
@@ -13,6 +13,8 @@ use crate::support::contract_version;
 
 const NAME: &str = "graph";
 const FILE: &str = "records.jsonld";
+/// The output version that did not carry `sources` yet.
+const WITHOUT_SOURCES: &str = "0.1.0";
 
 /// The `graph` output.
 pub struct Graph;
@@ -22,7 +24,7 @@ impl Output for Graph {
         json!({
             "contractVersion": contract_version(),
             "name": NAME,
-            "version": "0.1.0",
+            "version": "0.2.0",
             "summary": "The JSON-LD projection of every record, in one file, for a reader that wants the whole model with every attribute.",
             "reads": ["identity", "records"],
             "mapping": { "schema": {
@@ -32,11 +34,11 @@ impl Output for Graph {
             } },
             "writes": [
                 { "pattern": FILE, "mediaType": "application/ld+json",
-                  "description": "Every record's projection under @graph, ordered by permanent key." }
+                  "description": "Every record's projection under @graph, ordered by permanent key, and the source path of each under sources." }
             ],
             "check": {
                 "kind": "round-trip",
-                "description": "Each record is a valid MIF document and projects back to markdown and forward again without loss; the keys are those of the release index."
+                "description": "Each record is a valid MIF document and projects back to markdown and forward again without loss; the keys, and those that have a source path, are those of the release index."
             },
             "carriesVersion": "The release member of records.jsonld",
             "referencePage": format!("docs/reference/outputs/{NAME}.md"),
@@ -49,6 +51,11 @@ impl Output for Graph {
         let document = json!({
             "@context": CONTEXT_URL,
             "release": model.identity.version,
+            "sources": model
+                .records
+                .iter()
+                .map(|record| (record.key.as_str(), record.path.as_str()))
+                .collect::<BTreeMap<_, _>>(),
             "@graph": records,
         });
         Ok(vec![OutputFile::json(FILE, "application/ld+json", &document)])
@@ -90,6 +97,7 @@ impl Output for Graph {
                 found("duplicate-key", format!("{key} appears more than once"));
             }
         }
+        findings.extend(check_sources(release, &document, &keys, &path));
         if let Some(index) = release.index() {
             let expected: BTreeSet<String> = index.records.into_iter().map(|record| record.key).collect();
             if expected != keys {
@@ -103,5 +111,101 @@ impl Output for Graph {
             }
         }
         findings
+    }
+}
+
+/// Whether `path` is one of a file under the root of its source, as the build
+/// writes them.
+fn is_source_path(path: &str) -> bool {
+    path.split('/').all(|part| !matches!(part, "" | "." | ".."))
+}
+
+/// Checks that every record, and nothing else, has a source path, and that no
+/// two records have the same one. A release made before the output carried them
+/// has none.
+fn check_sources(
+    release: &Release,
+    document: &Value,
+    keys: &BTreeSet<String>,
+    path: &str,
+) -> Option<Finding> {
+    let outputs = release.manifest["outputs"].as_array();
+    let without = outputs
+        .into_iter()
+        .flatten()
+        .any(|output| output["name"] == NAME && output["version"] == WITHOUT_SOURCES);
+    if without && document.get("sources").is_none() {
+        return None;
+    }
+    let sources = document.get("sources").and_then(Value::as_object);
+    let complete = sources.is_some_and(|sources| {
+        let paths: BTreeSet<&str> = sources
+            .values()
+            .filter_map(Value::as_str)
+            .filter(|path| is_source_path(path))
+            .collect();
+        sources.keys().eq(keys) && paths.len() == sources.len()
+    });
+    (!complete).then(|| {
+        Finding::new(
+            "sources-differ",
+            format!("{path} does not give a source path of its own to exactly the records it holds"),
+        )
+        .at(path)
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeMap;
+
+    use super::*;
+
+    /// A release whose graph output, of `version`, has no records and the
+    /// `sources` given.
+    fn release(version: &str, sources: Option<Value>) -> Release {
+        let mut document = json!({ "release": "1.0.0", "@graph": [] });
+        if let Some(sources) = sources {
+            document["sources"] = sources;
+        }
+        Release {
+            manifest: json!({
+                "release": { "version": "1.0.0" },
+                "outputs": [{ "name": NAME, "version": version }],
+            }),
+            files: BTreeMap::from([(
+                format!("{NAME}/{FILE}"),
+                document.to_string().into_bytes(),
+            )]),
+            manifest_sha256: String::new(),
+        }
+    }
+
+    #[test]
+    fn a_release_made_before_sources_were_carried_still_verifies() {
+        assert!(Graph.verify(&release(WITHOUT_SOURCES, None)).is_empty());
+        assert_eq!(Graph.verify(&release("0.2.0", None)).len(), 1);
+    }
+
+    #[test]
+    fn a_source_path_stays_under_its_root_and_is_of_one_record() {
+        let differs = |first: &str, second: &str| {
+            let release = release("0.2.0", Some(json!({ "a": first, "b": second })));
+            let document = json!({ "sources": { "a": first, "b": second } });
+            let keys = ["a", "b"].map(str::to_owned).into();
+            check_sources(&release, &document, &keys, FILE).is_some()
+        };
+        assert!(!differs("x/a.md", "x/b.md"));
+        assert!(differs("x/a.md", "x/a.md"));
+        for path in ["", "/a.md", "../a.md", "x/../a.md", "x/./a.md", "x//a.md"] {
+            assert!(differs(path, "b.md"), "{path}");
+        }
+    }
+
+    #[test]
+    fn sources_name_the_records_and_nothing_else() {
+        assert!(Graph.verify(&release("0.2.0", Some(json!({})))).is_empty());
+        let stray = json!({ "64a5548b-7f07-50bc-9878-81a825b97b9e": "a.md" });
+        assert_eq!(Graph.verify(&release("0.2.0", Some(stray))).len(), 1);
     }
 }

@@ -205,3 +205,4 @@ for that is later work.
 | [`opa`](loaders/opa.md) | An Open Policy Agent (OPA) bundle | The bundle manifest's revision |
 | [`site`](loaders/site.md) | Static pages and Confluence page bodies with a page manifest | Every page and the page manifest |
 | [`kb`](loaders/kb.md) | An Amazon Bedrock managed knowledge base | A metadata attribute on every document |
+| [`retrieval-index`](loaders/retrieval-index.md) | The index that `mif-retrieval` searches | The `release_version` entry of the index |

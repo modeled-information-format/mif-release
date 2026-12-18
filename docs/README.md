@@ -24,7 +24,7 @@ Organized by [Diátaxis](https://diataxis.fr/) type.
 | [Example documents](reference/examples/) | One valid example of each document, checked in every test run |
 | [Quality gates and workflows](reference/gates.md) | The workflows of the tool's own attested pipeline |
 | [graph](reference/outputs/graph.md), [tables](reference/outputs/tables.md), [vocab](reference/outputs/vocab.md), [archimate](reference/outputs/archimate.md), [policy](reference/outputs/policy.md), [knowledge](reference/outputs/knowledge.md), [schema](reference/outputs/schema.md) | One page for each output |
-| [tables](reference/loaders/tables.md), [opa](reference/loaders/opa.md), [site](reference/loaders/site.md), [kb](reference/loaders/kb.md) | One page for each loader |
+| [tables](reference/loaders/tables.md), [opa](reference/loaders/opa.md), [site](reference/loaders/site.md), [kb](reference/loaders/kb.md), [retrieval-index](reference/loaders/retrieval-index.md) | One page for each loader |
 
 ## How-to
 
