@@ -75,23 +75,27 @@ version = "0.4.0"
 path = "crates/mif-release-loader-retrieval-index"
 version = "0.4.0"
 
-# The index that the retrieval-index loader writes. These crates are not
-# published yet, so they come from a checkout of mif-retrieval beside this
-# repository, and a branch that needs them is not merged.
+# The index that the retrieval-index loader writes. These crates are not on
+# crates.io, so they come from the mif-retrieval repository at one commit,
+# which deny.toml allows by name.
 [workspace.dependencies.mif-retrieval-core]
-path = "../mif-retrieval/crates/mif-retrieval-core"
+git = "https://github.com/modeled-information-format/mif-retrieval"
+rev = "77635feecfacffec3e5b5bddc514ed79a764991f"
 version = "0.1.0"
 
 [workspace.dependencies.mif-retrieval-ingest]
-path = "../mif-retrieval/crates/mif-retrieval-ingest"
+git = "https://github.com/modeled-information-format/mif-retrieval"
+rev = "77635feecfacffec3e5b5bddc514ed79a764991f"
 version = "0.1.0"
 
 [workspace.dependencies.mif-retrieval-models]
-path = "../mif-retrieval/crates/mif-retrieval-models"
+git = "https://github.com/modeled-information-format/mif-retrieval"
+rev = "77635feecfacffec3e5b5bddc514ed79a764991f"
 version = "0.1.0"
 
 [workspace.dependencies.mif-retrieval-store]
-path = "../mif-retrieval/crates/mif-retrieval-store"
+git = "https://github.com/modeled-information-format/mif-retrieval"
+rev = "77635feecfacffec3e5b5bddc514ed79a764991f"
 version = "0.1.0"
 
 [profile.dev]

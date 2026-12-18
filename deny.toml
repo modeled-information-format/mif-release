@@ -83,4 +83,5 @@ unknown-git = "deny"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
 
 # Allow specific git repositories (add as needed)
-allow-git = []
+# mif-retrieval: the index that the retrieval-index loader writes.
+allow-git = ["https://github.com/modeled-information-format/mif-retrieval"]
