@@ -65,7 +65,9 @@ record `retire` too. What `apply` writes is the same.
 ### What the release does not hold
 
 The loader never deletes. `drift` reports a document that the index holds and
-the release does not as `unexpected`, and `apply` leaves it.
+the release does not as `unexpected`, and `apply` leaves it. It leaves the scope of such a document too: the
+`scopes` of this loader are for the records of the release, and a document of
+the index that none of its rules matches does not stop a load.
 
 ### Line numbers
 

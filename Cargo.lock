@@ -1713,7 +1713,7 @@ dependencies = [
 [[package]]
 name = "mif-retrieval-core"
 version = "0.1.0"
-source = "git+https://github.com/modeled-information-format/mif-retrieval?rev=77635feecfacffec3e5b5bddc514ed79a764991f#77635feecfacffec3e5b5bddc514ed79a764991f"
+source = "git+https://github.com/modeled-information-format/mif-retrieval?rev=10253c29a9d3a23dcfdca6bbd86c78a07ac7d69e#10253c29a9d3a23dcfdca6bbd86c78a07ac7d69e"
 dependencies = [
  "chrono",
  "mif-core",
@@ -1730,7 +1730,7 @@ dependencies = [
 [[package]]
 name = "mif-retrieval-ingest"
 version = "0.1.0"
-source = "git+https://github.com/modeled-information-format/mif-retrieval?rev=77635feecfacffec3e5b5bddc514ed79a764991f#77635feecfacffec3e5b5bddc514ed79a764991f"
+source = "git+https://github.com/modeled-information-format/mif-retrieval?rev=10253c29a9d3a23dcfdca6bbd86c78a07ac7d69e#10253c29a9d3a23dcfdca6bbd86c78a07ac7d69e"
 dependencies = [
  "globset",
  "mif-embed",
@@ -1753,7 +1753,7 @@ dependencies = [
 [[package]]
 name = "mif-retrieval-models"
 version = "0.1.0"
-source = "git+https://github.com/modeled-information-format/mif-retrieval?rev=77635feecfacffec3e5b5bddc514ed79a764991f#77635feecfacffec3e5b5bddc514ed79a764991f"
+source = "git+https://github.com/modeled-information-format/mif-retrieval?rev=10253c29a9d3a23dcfdca6bbd86c78a07ac7d69e#10253c29a9d3a23dcfdca6bbd86c78a07ac7d69e"
 dependencies = [
  "candle-core",
  "candle-nn",
@@ -1772,7 +1772,7 @@ dependencies = [
 [[package]]
 name = "mif-retrieval-store"
 version = "0.1.0"
-source = "git+https://github.com/modeled-information-format/mif-retrieval?rev=77635feecfacffec3e5b5bddc514ed79a764991f#77635feecfacffec3e5b5bddc514ed79a764991f"
+source = "git+https://github.com/modeled-information-format/mif-retrieval?rev=10253c29a9d3a23dcfdca6bbd86c78a07ac7d69e#10253c29a9d3a23dcfdca6bbd86c78a07ac7d69e"
 dependencies = [
  "chrono",
  "mif-problem",

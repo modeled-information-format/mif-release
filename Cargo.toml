@@ -80,22 +80,22 @@ version = "0.4.0"
 # which deny.toml allows by name.
 [workspace.dependencies.mif-retrieval-core]
 git = "https://github.com/modeled-information-format/mif-retrieval"
-rev = "77635feecfacffec3e5b5bddc514ed79a764991f"
+rev = "10253c29a9d3a23dcfdca6bbd86c78a07ac7d69e"
 version = "0.1.0"
 
 [workspace.dependencies.mif-retrieval-ingest]
 git = "https://github.com/modeled-information-format/mif-retrieval"
-rev = "77635feecfacffec3e5b5bddc514ed79a764991f"
+rev = "10253c29a9d3a23dcfdca6bbd86c78a07ac7d69e"
 version = "0.1.0"
 
 [workspace.dependencies.mif-retrieval-models]
 git = "https://github.com/modeled-information-format/mif-retrieval"
-rev = "77635feecfacffec3e5b5bddc514ed79a764991f"
+rev = "10253c29a9d3a23dcfdca6bbd86c78a07ac7d69e"
 version = "0.1.0"
 
 [workspace.dependencies.mif-retrieval-store]
 git = "https://github.com/modeled-information-format/mif-retrieval"
-rev = "77635feecfacffec3e5b5bddc514ed79a764991f"
+rev = "10253c29a9d3a23dcfdca6bbd86c78a07ac7d69e"
 version = "0.1.0"
 
 [profile.dev]
