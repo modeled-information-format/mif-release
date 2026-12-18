@@ -1,5 +1,5 @@
-# Weekly dependency updates for the Rust workspace and the workflow pins.
-# Same schedule and commit prefix as mif-rs.
+# Weekly dependency updates for the Rust workspace, the workflow pins, and the
+# documentation site. Same schedule and commit prefix as mif-rs.
 version: 2
 updates:
   - package-ecosystem: "cargo"
@@ -29,5 +29,20 @@ updates:
       prefix: "chore(deps)"
     groups:
       github-actions:
+        patterns:
+          - "*"
+
+  - package-ecosystem: "npm"
+    directory: "/site"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "America/Chicago"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      site:
         patterns:
           - "*"

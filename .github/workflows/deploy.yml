@@ -1,0 +1,94 @@
+---
+name: Deploy to GitHub Pages
+
+# Builds the documentation site in site/ and the Rust API pages, and deploys
+# both as one Pages site at /mif-release. Modeled on mif-rs's deploy.yml.
+# withastro/action is not used: it nests pnpm/action-setup, which the
+# organization's Actions allow-list rejects. Every action here is GitHub-owned
+# or already used by rust.yml, and pinned to a full commit SHA.
+
+"on":
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: stable
+
+      - name: Build the Rust API pages
+        run: cargo doc --workspace --no-deps --all-features --locked
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          # Node 24 is the current LTS. The pin is exact, as in the
+          # organization's other sites.
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      # The site has its own package.json and lockfile under site/, apart
+      # from the Rust workspace.
+      - name: Install site dependencies
+        run: npm ci
+        working-directory: site
+
+      - name: Build site
+        run: npm run build
+        working-directory: site
+
+      - name: Copy the Rust API pages into the site
+        run: |
+          set -euo pipefail
+          mkdir -p site/dist/rustdoc
+          cp -r target/doc/. site/dist/rustdoc/
+
+      - name: Check internal links
+        run: npm run check-links
+        working-directory: site
+
+      - name: Configure Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: ./site/dist
+
+  deploy:
+    name: Deploy
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -35,7 +35,7 @@ Put the binary on your path for this terminal session, and check that it runs:
 ```console
 $ export PATH="$PWD/target/debug:$PATH"
 $ mif-release --version
-mif-release 0.1.0
+mif-release 0.4.0
 ```
 
 ## 2. Copy the fixture vault

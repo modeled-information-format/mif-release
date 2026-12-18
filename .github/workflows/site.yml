@@ -1,0 +1,49 @@
+---
+name: Site
+
+# Builds the documentation site on every pull request and checks that each
+# internal link of the built pages leads somewhere, so a page that cannot be
+# built or a broken link is found before the merge. deploy.yml builds the
+# same site again on main, with the Rust API pages, and deploys it.
+
+"on":
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and check links
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install site dependencies
+        run: npm ci
+        working-directory: site
+
+      - name: Build site
+        run: npm run build
+        working-directory: site
+
+      # Links into the Rust API pages are counted and skipped here: those
+      # pages are built by deploy.yml, and rust.yml builds them on every
+      # pull request with warnings as errors.
+      - name: Check internal links
+        run: npm run check-links
+        working-directory: site

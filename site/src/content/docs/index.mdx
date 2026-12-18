@@ -1,0 +1,88 @@
+---
+title: mif-release
+description: "mif-release turns a vault of typed MIF records into numbered, immutable, verifiable releases, and carries each release to the systems that consume it through loaders."
+template: splash
+hero:
+  tagline: Numbered, immutable, verifiable releases of typed MIF records, carried one way to the systems that consume them.
+  image:
+    html: |
+      <svg viewBox="0 0 560 480" width="560" height="480" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="mif-release: verifiable releases of typed MIF records. A chevron-M mark of two halves, machine-cyan and human-amber, meeting at one node over a dark field, above its five working commands: check, diff, build, verify, load.">
+        <title>mif-release: verifiable releases of typed MIF records</title>
+        <desc>The chevron-M mark, the mif-release wordmark, the line "Numbered. Immutable. Verifiable.", and its five working commands.</desc>
+        <defs>
+          <linearGradient id="mif-release-home-field" x1="0" y1="0" x2="560" y2="480" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#0A0D13"/>
+            <stop offset="1" stop-color="#0E121B"/>
+          </linearGradient>
+        </defs>
+        <rect width="560" height="480" rx="20" fill="url(#mif-release-home-field)"/>
+        <rect x="12" y="12" width="536" height="456" rx="14" fill="none" stroke="#222C3C" stroke-width="1.5"/>
+
+        <g transform="translate(238 50) scale(1.55)" fill="none" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M6 42 L6 6 L24 29" stroke="#34D3E8"/>
+          <path d="M24 29 L42 6 L42 42" stroke="#F5B642"/>
+          <path d="M24 25.6 L27.4 29 L24 32.4 L20.6 29 Z" fill="#E8EEF6" stroke="none"/>
+        </g>
+
+        <text x="280" y="212" text-anchor="middle" font-family="Menlo, 'SF Mono', 'JetBrains Mono', monospace" font-size="46" font-weight="700" letter-spacing="0.02em" fill="#E8EEF6">mif-release</text>
+        <text x="280" y="246" text-anchor="middle" font-family="Menlo, 'SF Mono', 'JetBrains Mono', monospace" font-size="15" fill="#AEBCCF" letter-spacing="0.03em">Verifiable releases of typed MIF records</text>
+        <text x="280" y="292" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" fill="#E8EEF6" letter-spacing="-0.01em">Numbered. Immutable. Verifiable.</text>
+
+        <text x="280" y="356" text-anchor="middle" font-family="Menlo, 'SF Mono', 'JetBrains Mono', monospace" font-size="15" letter-spacing="0.01em">
+          <tspan fill="#34D3E8">check</tspan><tspan fill="#7C8AA0">  ·  </tspan><tspan fill="#F5B642">diff</tspan><tspan fill="#7C8AA0">  ·  </tspan><tspan fill="#34D3E8">build</tspan>
+        </text>
+        <text x="280" y="382" text-anchor="middle" font-family="Menlo, 'SF Mono', 'JetBrains Mono', monospace" font-size="15" letter-spacing="0.01em">
+          <tspan fill="#F5B642">verify</tspan><tspan fill="#7C8AA0">  ·  </tspan><tspan fill="#34D3E8">load</tspan>
+        </text>
+
+        <text x="280" y="438" text-anchor="middle" font-family="Menlo, 'SF Mono', 'JetBrains Mono', monospace" font-size="13" fill="#7C8AA0" letter-spacing="0.01em">modeled-information-format.github.io/mif-release</text>
+      </svg>
+  actions:
+    - text: Build a first release
+      link: /mif-release/tutorial/first-release/
+      icon: right-arrow
+      variant: primary
+    - text: Documentation overview
+      link: /mif-release/overview/
+      icon: open-book
+      variant: secondary
+    - text: GitHub
+      link: https://github.com/modeled-information-format/mif-release
+      icon: external
+      variant: minimal
+    - text: MIF home
+      link: https://modeled-information-format.github.io/
+      icon: external
+      variant: minimal
+    - text: MIF specification
+      link: https://mif-spec.dev/
+      icon: external
+      variant: minimal
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+`mif-release` reads a vault of typed [Modeled Information Format (MIF)](https://mif-spec.dev)
+records and builds a release from it: a directory with a fixed layout, a
+manifest, and one folder for each output. A release has a number, is never
+changed after it is built, and can be verified by anyone who holds it. A
+loader then carries it into a consuming system.
+
+What to release, and how to shape each output, is declared in a profile, so
+the tool is independent of any one vault. Data flows one way, from the vault
+to the release to each consumer, and a loader never deletes in its target.
+
+These pages follow [Diátaxis](https://diataxis.fr/): a tutorial, how-to
+guides, reference, and explanation, with the decision records beside them.
+
+<CardGrid>
+  <LinkCard title="New here? Build a first release" href="/mif-release/tutorial/first-release/" description="Learning-oriented. Build the tool, release the fixture vault, verify the release, change one record, release again, and load the result." />
+  <LinkCard title="Adopt mif-release in a vault" href="/mif-release/how-to/adopt-in-a-vault/" description="Task-oriented. Take a vault of your own to its first published release: the profile, the registry, the commands, and the workflow." />
+  <LinkCard title="Verify a release" href="/mif-release/how-to/verify-a-release/" description="Task-oriented. Check a release you received before you use it, and read its change list." />
+  <LinkCard title="Command line" href="/mif-release/reference/command-line/" description="Information-oriented. Every command and option, the output documents, and the exit codes." />
+  <LinkCard title="Profile" href="/mif-release/reference/profile/" description="Information-oriented. The release-profile.yaml file: what a vault releases and how each output is shaped." />
+  <LinkCard title="Release format" href="/mif-release/reference/release-format/" description="Information-oriented. The layout of a release directory, its manifest, and its change list." />
+  <LinkCard title="One master, one direction" href="/mif-release/explanation/one-master-one-direction/" description="Understanding-oriented. Why the vault is the only master and nothing flows back." />
+  <LinkCard title="Decisions" href="/mif-release/decisions/0001-seven-versioned-interfaces/" description="The Structured MADR records behind each choice, from the seven versioned interfaces onward." />
+  <LinkCard title="MIF ecosystem docs" href="https://modeled-information-format.github.io/docs/" description="The documentation of the wider MIF ecosystem, at the organization's site. The normative specification is at mif-spec.dev." />
+</CardGrid>
