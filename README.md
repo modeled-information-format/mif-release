@@ -1,7 +1,25 @@
 # mif-release
 
-`mif-release` turns a vault of typed Modeled Information Format (MIF) records
-into numbered, immutable, verifiable releases, and carries each release to the
+<p align="center">
+  <img src=".github/social-preview.png" width="860"
+       alt="mif-release, verifiable releases of typed MIF records. The chevron-M mark and
+            wordmark on a dark field, the promise Numbered. Immutable. Verifiable., and its
+            five working commands (check, diff, build, verify, load) as machine-cyan and
+            human-amber chips.">
+</p>
+
+<!-- Badges -->
+[![Rust](https://github.com/modeled-information-format/mif-release/actions/workflows/rust.yml/badge.svg)](https://github.com/modeled-information-format/mif-release/actions/workflows/rust.yml)
+[![CI](https://github.com/modeled-information-format/mif-release/actions/workflows/ci.yml/badge.svg)](https://github.com/modeled-information-format/mif-release/actions/workflows/ci.yml)
+[![Quality gates](https://github.com/modeled-information-format/mif-release/actions/workflows/quality-gates.yml/badge.svg)](https://github.com/modeled-information-format/mif-release/actions/workflows/quality-gates.yml)
+[![Docs](https://github.com/modeled-information-format/mif-release/actions/workflows/deploy.yml/badge.svg)](https://modeled-information-format.github.io/mif-release/)
+[![Release](https://img.shields.io/github/v/release/modeled-information-format/mif-release)](https://github.com/modeled-information-format/mif-release/releases/latest)
+[![Rust Version](https://img.shields.io/badge/rust-1.95%2B-dea584?logo=rust&logoColor=white)](https://www.rust-lang.org/)
+[![License](https://img.shields.io/badge/license-MIT-green)](https://github.com/modeled-information-format/mif-release/blob/main/LICENSE)
+[![Dependabot](https://img.shields.io/badge/dependabot-enabled-025e8c?logo=dependabot)](https://docs.github.com/en/code-security/dependabot)
+
+`mif-release` turns a vault of typed [Modeled Information Format (MIF)](https://mif-spec.dev)
+records into numbered, immutable, verifiable releases, and carries each release to the
 systems that consume it.
 
 It is independent of any one vault. What to release, and how to shape each
@@ -9,18 +27,73 @@ output, is declared in a profile. The first profile covers the
 `business-capability` and `constraint` entity types of the
 `enterprise-architecture` ontology.
 
-> **Status: version 0.4.0, released on 2026-12-16.** Every command works on
-> the invented fixture: `check`, `diff`, `build`, `verify`, `load`, and
-> `describe`, with seven outputs and four loaders. The release holds a Linux
-> x86-64 binary, its checksums, and a CycloneDX bill of materials, and the
-> binary's attestation verifies; see
-> [Verifying a release of the tool](#verifying-a-release-of-the-tool). Version 0.2.0 has
-> built and verified a release from a real vault, on one machine, from a
-> clean clone: `check` passed, `verify` passed on all seven outputs, and a
-> second build of the same commit was byte for byte the same. That release
-> was not attested or published. Not yet done: the reusable workflow a vault
-> calls to release itself has not run on GitHub, and the Amazon Bedrock
-> knowledge base loader has not been run against a real knowledge base.
+**Documentation:** <https://modeled-information-format.github.io/mif-release/>
+
+## Status
+
+The latest release is [0.4.0](https://github.com/modeled-information-format/mif-release/releases/tag/v0.4.0),
+of 2026-12-16. [CHANGELOG.md](CHANGELOG.md) lists what each release changed.
+
+- **What works.** Every command works on the invented fixture: `check`,
+  `diff`, `build`, `verify`, `load`, and `describe`, with seven outputs and
+  four loaders.
+- **What a release holds.** A Linux x86-64 binary, its checksums, and a
+  CycloneDX bill of materials. The binary's attestation verifies; see
+  [Verifying a release of the tool](#verifying-a-release-of-the-tool).
+- **On a real vault.** Version 0.2.0 has built and verified a release from a
+  real vault, on one machine, from a clean clone: `check` passed, `verify`
+  passed on all seven outputs, and a second build of the same commit was byte
+  for byte the same. That release was not attested or published.
+- **On `main`, not yet released.** A fifth loader, `retrieval-index`, and
+  version 0.2.0 of the `graph` output, which gives the source path of each
+  record.
+- **Not yet done.** The reusable workflow a vault calls to release itself has
+  not run on GitHub, and the Amazon Bedrock knowledge base loader has not been
+  run against a real knowledge base.
+
+## Install
+
+On Linux x86-64, download a release, check its attestation, and unpack it:
+
+```bash
+gh release download v0.4.0 --repo modeled-information-format/mif-release \
+  --pattern 'mif-release-0.4.0.tar.gz' --dir tool
+gh attestation verify tool/mif-release-0.4.0.tar.gz \
+  --repo modeled-information-format/mif-release
+tar -xzf tool/mif-release-0.4.0.tar.gz -C tool
+tool/mif-release --version
+```
+
+On any other platform, build it from a checkout. This needs Rust 1.95 or
+later:
+
+```bash
+git clone https://github.com/modeled-information-format/mif-release
+cd mif-release
+cargo build --release --locked -p mif-release-cli
+target/release/mif-release --version
+```
+
+The crates are not published on crates.io.
+
+## Run
+
+In a vault that holds a `release-profile.yaml`:
+
+```bash
+mif-release check                                     # the profile, the registry, and every selected record
+mif-release diff                                      # what changed, and the lowest version the next release may take
+mif-release build --version 0.1.0 --out release       # write the release directory
+mif-release verify release                            # layout, checksums, schemas, and a lossless round trip
+mif-release load tables plan --release release --config tables.yaml
+mif-release describe                                  # interface versions, outputs, and loaders of this build
+```
+
+[Build and verify a first release](docs/tutorial/first-release.md) walks
+through each command on the fixture vault.
+[Adopt mif-release in a vault](docs/how-to/adopt-in-a-vault.md) takes a vault
+of your own to its first published release, and the
+[command line reference](docs/reference/command-line.md) lists every option.
 
 ## How it works
 
@@ -92,12 +165,39 @@ may enter this repository; `just scan` is the gate for that.
 
 ## Documentation
 
-See [docs/README.md](docs/README.md). Decisions are recorded in
-[docs/decisions/](docs/decisions/).
+The documentation site is <https://modeled-information-format.github.io/mif-release/>.
+It is built from [docs/](docs/README.md), which follows
+[Diátaxis](https://diataxis.fr/): a tutorial, how-to guides, reference, and
+explanation. Decisions are recorded in [docs/decisions/](docs/decisions/) as
+[Structured MADR](https://smadr.dev/) records. The site itself is in `site/`;
+[CONTRIBUTING.md](CONTRIBUTING.md) says how to build it.
 
 ## Verifying a release of the tool
 
-See [SECURITY.md](SECURITY.md).
+Every release archive carries a build provenance attestation and a CycloneDX
+bill of materials, and a signed verdict for each gate that ran on it:
+
+```bash
+gh attestation verify mif-release-0.4.0.tar.gz \
+  --repo modeled-information-format/mif-release
+```
+
+[SECURITY.md](SECURITY.md) gives the command for each attestation and says
+what each one proves.
+
+## The MIF ecosystem
+
+| | |
+|---|---|
+| [MIF specification](https://mif-spec.dev) | The normative specification and the JSON Schemas |
+| [modeled-information-format](https://modeled-information-format.github.io/) | The organization's home, with the [ecosystem documentation](https://modeled-information-format.github.io/docs/) |
+| [`mif-rs`](https://modeled-information-format.github.io/mif-rs/) | The Rust implementation of MIF that this tool is built on |
+| [Ontology corpus](https://modeled-information-format.github.io/ontologies/) | The ontologies a vault's records are typed by |
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). To report a vulnerability, follow
+[SECURITY.md](SECURITY.md).
 
 ## License
 
