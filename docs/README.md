@@ -6,7 +6,8 @@ description: Index of the mif-release documentation, by Diátaxis type.
 
 # mif-release documentation
 
-Organized by [Diátaxis](https://diataxis.fr/) type.
+Organized by [Diátaxis](https://diataxis.fr/) type. The same pages are served
+as a site at <https://modeled-information-format.github.io/mif-release/>.
 
 ## Reference
 
@@ -75,5 +76,11 @@ Each is a Structured MADR record in [decisions/](decisions/).
 | [0014 Knowledge metadata may be derived to fit the list limit](decisions/0014-derived-knowledge-metadata.md) | Accepted |
 | [0015 User defaults in the XDG configuration folder](decisions/0015-user-defaults-xdg.md) | Accepted |
 
-The repository was instantiated from the organization's release template; see
-[instance.md](instance.md).
+## Project
+
+| Page | Summary |
+|---|---|
+| [Changelog](../CHANGELOG.md) | What each release of the tool changed |
+| [Contributing](../CONTRIBUTING.md) | How to set up, what to run, and how to build the site |
+| [Security](../SECURITY.md) | How to report a vulnerability and how to verify a release of the tool |
+| [Where the repository came from](instance.md) | The organization's release template and what it supplied |
