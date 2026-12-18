@@ -79,8 +79,8 @@ A test fails when its tool is missing, unless
 ## Workflows
 
 Every `uses:` is pinned to a full commit SHA. `rust.yml`, the build step of
-`release.yml`, `adopter-release.yml`, `site.yml`, and `deploy.yml` are this
-project's own. `ci.yml`,
+`release.yml`, `adopter-release.yml`, `site.yml`, `deploy.yml`, and
+`decisions.yml` are this project's own. `ci.yml`,
 `quality-gates.yml`, and the rest of `release.yml` come from the organization's
 release template (`docs/instance.md`). `dast.yml` is an unused example. Run
 `actionlint` after changing a workflow. `.github/dependabot.yml` proposes
@@ -90,7 +90,9 @@ weekly updates to the crates, the workflow pins, and the site's packages; the
 ## Documentation
 
 Diátaxis: reference, how-to, explanation, tutorial, under `docs/`. Decisions
-are Structured MADR records under `docs/decisions/`. Write plainly, and keep a
+are Structured MADR records under `docs/decisions/`; `decisions.yml` validates
+every one with the organization's `structured-madr` action, strictly and at
+MIF level 3. Write plainly, and keep a
 document true to the code: when behavior changes, the page changes in the same
 commit. A change a user will notice gets an entry under `Unreleased` in
 `CHANGELOG.md`.

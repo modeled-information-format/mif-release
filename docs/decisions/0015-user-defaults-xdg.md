@@ -33,18 +33,48 @@ The MIF tools are to follow one rule for a user's files: defaults in the XDG fol
 
 ## Decision Drivers
 
-- The same rule in every MIF tool.
-- The same source must give the same release on every machine.
+### Primary Decision Drivers
+
+1. **The same rule in every MIF tool.** A user's defaults are in the XDG folders, and a configuration file and then the command line come before them.
+2. **The same source must give the same release on every machine.** Nothing a user keeps may change what a release holds.
+
+### Secondary Decision Drivers
+
+1. **A user names a vault once.** A user who always works on one vault should not name it in every command.
 
 ## Considered Options
 
 ### Option 1: No user settings
 
-Nothing hidden can change what a command reads. The tool then differs from the others.
+**Description**: No change. `mif-release` keeps nothing per user, and every command is given its options.
+
+**Advantages**:
+- Nothing hidden can change what a command reads.
+
+**Disadvantages**:
+- The tool then differs from the others.
+- A user who always works on one vault names it in every command.
+
+**Risk Assessment**:
+- **Technical Risk**: Low. Nothing to build.
+- **Schedule Risk**: Low.
+- **Ecosystem Risk**: Medium. One MIF tool does not follow the rule the others follow.
 
 ### Option 2: Defaults for the options that say where the source is and how to print (chosen)
 
-Consistent with the other tools. A setting can change which source a command reads when none is named.
+**Description**: A file in the XDG configuration folder sets the defaults of the options that say where the source is and how to print. No other option has a user default.
+
+**Advantages**:
+- Consistent with the other tools.
+- A user names a vault once.
+
+**Disadvantages**:
+- A setting can change which source a command reads when none is named.
+
+**Risk Assessment**:
+- **Technical Risk**: Low. The file sets four defaults, and an unknown setting is an error.
+- **Schedule Risk**: Low.
+- **Ecosystem Risk**: Low. A pipeline passes its options or sets `XDG_CONFIG_HOME`, and the output names the settings a command used.
 
 ## Decision
 
@@ -95,5 +125,7 @@ Met when the test `interface_command_line_user_defaults_come_before_the_built_in
 | Finding | Files | Lines | Assessment |
 |---------|-------|-------|------------|
 | Only the marked options have user defaults | `crates/mif-release-cli/src/settings.rs`, `crates/mif-release-core/schemas/cli-commands.json` | - | compliant |
+
+**Summary:** The command line reads user defaults for the four marked options only, and refuses any other setting.
 
 **Action Required:** None.
