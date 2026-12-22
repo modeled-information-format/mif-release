@@ -195,7 +195,7 @@ jobs:
       contents: read
       actions: read
       packages: read   # reusable's analyze job declares it (CodeQL pkg resolution)
-    # modeled-information-format/.github main @ 0d1d922
+    # modeled-information-format/.github main @ 1ea131b
     uses: >-
       modeled-information-format/.github/.github/workflows/reusable-sast-codeql.yml@1ea131b22095a9543e314c5437c6f3b371e6a5b6
     with:
@@ -209,7 +209,7 @@ jobs:
       id-token: write
       attestations: write
       contents: read
-    # modeled-information-format/.github main @ 0d1d922
+    # modeled-information-format/.github main @ 1ea131b
     uses: >-
       modeled-information-format/.github/.github/workflows/reusable-attest-scan.yml@1ea131b22095a9543e314c5437c6f3b371e6a5b6
     with:
@@ -231,7 +231,7 @@ jobs:
       contents: read
       security-events: write
       pull-requests: write   # reusable's (skipped) dependency-review job declares it
-    # modeled-information-format/.github main @ 0d1d922
+    # modeled-information-format/.github main @ 1ea131b
     uses: >-
       modeled-information-format/.github/.github/workflows/reusable-sca-osv.yml@1ea131b22095a9543e314c5437c6f3b371e6a5b6
     with:
@@ -244,7 +244,7 @@ jobs:
       id-token: write
       attestations: write
       contents: read
-    # modeled-information-format/.github main @ 0d1d922
+    # modeled-information-format/.github main @ 1ea131b
     uses: >-
       modeled-information-format/.github/.github/workflows/reusable-attest-scan.yml@1ea131b22095a9543e314c5437c6f3b371e6a5b6
     with:
@@ -265,7 +265,7 @@ jobs:
       security-events: write
       actions: read
       packages: read   # reusable's (skipped) image job declares it
-    # modeled-information-format/.github main @ 0d1d922
+    # modeled-information-format/.github main @ 1ea131b
     uses: >-
       modeled-information-format/.github/.github/workflows/reusable-trivy.yml@1ea131b22095a9543e314c5437c6f3b371e6a5b6
     with:
@@ -278,7 +278,7 @@ jobs:
       id-token: write
       attestations: write
       contents: read
-    # modeled-information-format/.github main @ 0d1d922
+    # modeled-information-format/.github main @ 1ea131b
     uses: >-
       modeled-information-format/.github/.github/workflows/reusable-attest-scan.yml@1ea131b22095a9543e314c5437c6f3b371e6a5b6
     with:
@@ -300,7 +300,7 @@ jobs:
       id-token: write
       attestations: write
       contents: read
-    # modeled-information-format/.github main @ 0d1d922
+    # modeled-information-format/.github main @ 1ea131b
     uses: >-
       modeled-information-format/.github/.github/workflows/reusable-vex.yml@1ea131b22095a9543e314c5437c6f3b371e6a5b6
     with:

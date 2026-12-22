@@ -28,7 +28,7 @@ jobs:
   # central `pin-check.yml` reusable, not an inline re-implementation. The
   # reusable is itself pinned by the central `.github` repo's commit SHA.
   # ---------------------------------------------------------------------------
-  # modeled-information-format/.github main @ 0d1d922
+  # modeled-information-format/.github main @ 1ea131b
   pin-check:
     permissions:
       contents: read
@@ -62,7 +62,7 @@ jobs:
   # Thin caller of the central reusable-actionlint — the verified, pinned
   # actionlint download lives in the reusable (consume the central reusables,
   # never reinvent them). Pinned by the .github repo's commit SHA.
-  # modeled-information-format/.github main @ 0d1d922
+  # modeled-information-format/.github main @ 1ea131b
   validate-workflows:
     permissions:
       contents: read
