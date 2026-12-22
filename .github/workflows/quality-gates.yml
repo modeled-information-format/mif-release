@@ -37,9 +37,9 @@ jobs:
       contents: read
       actions: read
       packages: read
-    # modeled-information-format/.github main @ 0d1d922
+    # modeled-information-format/.github main @ 1ea131b
     uses: >-
-      modeled-information-format/.github/.github/workflows/reusable-sast-codeql.yml@0d1d922afecafee20f87cd6784ed708c58c82c29
+      modeled-information-format/.github/.github/workflows/reusable-sast-codeql.yml@1ea131b22095a9543e314c5437c6f3b371e6a5b6
     with:
       languages: actions,rust
       build-mode: none
@@ -50,9 +50,9 @@ jobs:
       contents: read
       security-events: write
       pull-requests: write
-    # modeled-information-format/.github main @ 0d1d922
+    # modeled-information-format/.github main @ 1ea131b
     uses: >-
-      modeled-information-format/.github/.github/workflows/reusable-sca-osv.yml@0d1d922afecafee20f87cd6784ed708c58c82c29
+      modeled-information-format/.github/.github/workflows/reusable-sca-osv.yml@1ea131b22095a9543e314c5437c6f3b371e6a5b6
     with:
       fail-on-severity: high
 
@@ -63,9 +63,9 @@ jobs:
       id-token: write
       contents: read
       actions: read
-    # modeled-information-format/.github main @ 0d1d922
+    # modeled-information-format/.github main @ 1ea131b
     uses: >-
-      modeled-information-format/.github/.github/workflows/reusable-scorecard.yml@0d1d922afecafee20f87cd6784ed708c58c82c29
+      modeled-information-format/.github/.github/workflows/reusable-scorecard.yml@1ea131b22095a9543e314c5437c6f3b371e6a5b6
     with:
       publish-results: false
     secrets:
@@ -79,8 +79,8 @@ jobs:
       security-events: write
       actions: read
       packages: read
-    # modeled-information-format/.github main @ 0d1d922
+    # modeled-information-format/.github main @ 1ea131b
     uses: >-
-      modeled-information-format/.github/.github/workflows/reusable-trivy.yml@0d1d922afecafee20f87cd6784ed708c58c82c29
+      modeled-information-format/.github/.github/workflows/reusable-trivy.yml@1ea131b22095a9543e314c5437c6f3b371e6a5b6
     with:
       scan-iac: true

@@ -28,12 +28,12 @@ jobs:
   # central `pin-check.yml` reusable, not an inline re-implementation. The
   # reusable is itself pinned by the central `.github` repo's commit SHA.
   # ---------------------------------------------------------------------------
-  # modeled-information-format/.github main @ 0d1d922
+  # modeled-information-format/.github main @ 1ea131b
   pin-check:
     permissions:
       contents: read
     uses: >-
-      modeled-information-format/.github/.github/workflows/pin-check.yml@0d1d922afecafee20f87cd6784ed708c58c82c29
+      modeled-information-format/.github/.github/workflows/pin-check.yml@1ea131b22095a9543e314c5437c6f3b371e6a5b6
 
   # ---------------------------------------------------------------------------
   # Lint: count TODO/FIXME/HACK/XXX markers in YAML, shell, and Markdown.
@@ -62,9 +62,9 @@ jobs:
   # Thin caller of the central reusable-actionlint — the verified, pinned
   # actionlint download lives in the reusable (consume the central reusables,
   # never reinvent them). Pinned by the .github repo's commit SHA.
-  # modeled-information-format/.github main @ 0d1d922
+  # modeled-information-format/.github main @ 1ea131b
   validate-workflows:
     permissions:
       contents: read
     uses: >-
-      modeled-information-format/.github/.github/workflows/reusable-actionlint.yml@0d1d922afecafee20f87cd6784ed708c58c82c29
+      modeled-information-format/.github/.github/workflows/reusable-actionlint.yml@1ea131b22095a9543e314c5437c6f3b371e6a5b6
