@@ -223,7 +223,12 @@ impl<T: Transport> Loader for RetrievalIndex<T> {
         .with_variable(Variable::plain(
             "XDG_CACHE_HOME",
             false,
-            "On Linux, the folder under which the files of the embedding model are kept.",
+            "The folder under which the files of the embedding model are kept.",
+        ))
+        .with_variable(Variable::plain(
+            "XDG_CONFIG_HOME",
+            false,
+            "The folder of mif/config.toml, whose cache_dir names another folder for them.",
         ))
         .with_variable(Variable::plain(
             mif_retrieval_models::THREADS_VARIABLE,

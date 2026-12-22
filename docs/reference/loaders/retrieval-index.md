@@ -103,7 +103,8 @@ is named and does not exist is a failure with exit code 4.
 
 | Variable | Required | Secret | Meaning |
 |---|---|---|---|
-| `XDG_CACHE_HOME` | No | No | On Linux, the folder under which the files of the embedding model are kept, in `mif/models`. Unset, it is `~/.cache`; on macOS the files are always in `~/Library/Caches/mif/models`. They are downloaded on first use. |
+| `XDG_CACHE_HOME` | No | No | The folder under which the files of the embedding model are kept, in `mif/models`, on every platform, macOS and Windows included. Unset, it is `~/.cache`. They are downloaded on first use. |
+| `XDG_CONFIG_HOME` | No | No | The folder of the file `mif/config.toml`. Unset, it is `~/.config`. `cache_dir` in that file names the folder that holds `models`, in place of `$XDG_CACHE_HOME/mif`. A file that is there and cannot be read is a failure. |
 | `RAYON_NUM_THREADS` | No | No | How many threads the embedding model may use. |
 
 The loader reads no credential.
