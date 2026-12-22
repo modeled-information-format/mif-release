@@ -23,6 +23,7 @@
     "css-what": "^8.1.0",
     "starlight-llms-txt": {
       "astro": "$astro"
-    }
+    },
+    "domutils": "^4.1.2"
   }
 }
