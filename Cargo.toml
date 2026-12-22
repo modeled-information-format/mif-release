@@ -23,11 +23,11 @@ homepage = "https://mif-spec.dev"
 # The MIF crates this tool is built on. Document parsing, projection, ontology
 # resolution, validation, and problem details come from these and are never
 # reimplemented here (docs/decisions/0002, 0003).
-mif-core = "0.15.0"
-mif-frontmatter = "0.15.0"
-mif-ontology = "0.15.0"
-mif-problem = "0.15.0"
-mif-schema = "0.15.0"
+mif-core = "0.17.0"
+mif-frontmatter = "0.17.0"
+mif-ontology = "0.17.0"
+mif-problem = "0.17.0"
+mif-schema = "0.17.0"
 
 thiserror = "2.0.18"
 serde = { version = "1.0.228", features = ["derive"] }
@@ -80,22 +80,22 @@ version = "0.4.0"
 # which deny.toml allows by name.
 [workspace.dependencies.mif-retrieval-core]
 git = "https://github.com/modeled-information-format/mif-retrieval"
-rev = "10253c29a9d3a23dcfdca6bbd86c78a07ac7d69e"
+rev = "d39e49be44a249ef87b7d86c39779457f56c36ec"
 version = "0.1.0"
 
 [workspace.dependencies.mif-retrieval-ingest]
 git = "https://github.com/modeled-information-format/mif-retrieval"
-rev = "10253c29a9d3a23dcfdca6bbd86c78a07ac7d69e"
+rev = "d39e49be44a249ef87b7d86c39779457f56c36ec"
 version = "0.1.0"
 
 [workspace.dependencies.mif-retrieval-models]
 git = "https://github.com/modeled-information-format/mif-retrieval"
-rev = "10253c29a9d3a23dcfdca6bbd86c78a07ac7d69e"
+rev = "d39e49be44a249ef87b7d86c39779457f56c36ec"
 version = "0.1.0"
 
 [workspace.dependencies.mif-retrieval-store]
 git = "https://github.com/modeled-information-format/mif-retrieval"
-rev = "10253c29a9d3a23dcfdca6bbd86c78a07ac7d69e"
+rev = "d39e49be44a249ef87b7d86c39779457f56c36ec"
 version = "0.1.0"
 
 [profile.dev]

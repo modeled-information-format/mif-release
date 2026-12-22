@@ -18,6 +18,7 @@ of the tool. An entry names an interface version when a release changes one.
 
 ### Changed
 
+- **Dependencies**: the `mif-*` crates move from 0.15.0 to 0.17.0, and the `mif-retrieval` crates to the commit that made the same move, so both use one version. ([#29](https://github.com/modeled-information-format/mif-release/pull/29))
 - **`graph` output 0.2.0**: gives the source path of each record, so a reader can tell which record a relationship that names its target by path points to. A release made before still verifies. ([#18](https://github.com/modeled-information-format/mif-release/pull/18))
 
 ### Fixed

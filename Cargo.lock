@@ -614,15 +614,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "dirs"
-version = "7.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8d57d423b3c82e89b9a24ca3091fee61f456a26edbd28d26c65906f4bc1dcd8f"
-dependencies = [
- "dirs-sys",
-]
-
-[[package]]
 name = "dirs-sys"
 version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1125,7 +1116,7 @@ version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "aef3982638978efa195ff11b305f51f1f22f4f0a6cabee7af79b383ebee6a213"
 dependencies = [
- "dirs 6.0.0",
+ "dirs",
  "http",
  "indicatif",
  "libc",
@@ -1598,26 +1589,29 @@ checksum = "c2a86d3146ed3995b5913c414f6664344b9617457320782e64f0bb44afd49d74"
 
 [[package]]
 name = "mif-core"
-version = "0.15.0"
+version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f3d25e2653b5aad64979e22342f0f085637a3e740d844e067af127ab4251ffe0"
+checksum = "1749cf61acc499ea9d3cf61cd89ee30851b6758d3db40f361ebef6003a72664f"
 dependencies = [
+ "mif-problem",
  "serde",
  "serde_json",
+ "thiserror 2.0.21",
+ "toml",
  "uuid",
 ]
 
 [[package]]
 name = "mif-embed"
-version = "0.15.0"
+version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fce22304398f89dce9c0a0076c8218ee49d2cf9a20d96875001aa3e1f3612679"
+checksum = "d90c83560483d3552acccffe336416eb8399fd962f70be7bbbf6b5bd72f5d207"
 dependencies = [
  "candle-core",
  "candle-nn",
  "candle-transformers",
- "dirs 7.0.0",
  "hf-hub",
+ "mif-core",
  "mif-problem",
  "serde_json",
  "thiserror 2.0.21",
@@ -1626,9 +1620,9 @@ dependencies = [
 
 [[package]]
 name = "mif-frontmatter"
-version = "0.15.0"
+version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d00ebb6066ffa47f9861aa57fd64604cef3b5bcfa761cdbd1ab17b1ce9256939"
+checksum = "2aeb90e527c7238c1b5b756f0dcf071f802e308fd02065aa9d6629e67f2b01b5"
 dependencies = [
  "mif-problem",
  "serde",
@@ -1639,9 +1633,9 @@ dependencies = [
 
 [[package]]
 name = "mif-ontology"
-version = "0.15.0"
+version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "466093e4e43ea3c8477b22f82a7bfe5b48bc507b9c5c6414eed3aa9763ff90fd"
+checksum = "8f0e9788c051bd0d3a3bff056de433a929d81d1cee72e66b29cb21ba7a9c1b00"
 dependencies = [
  "jsonschema 0.65.0",
  "mif-core",
@@ -1655,9 +1649,9 @@ dependencies = [
 
 [[package]]
 name = "mif-problem"
-version = "0.15.0"
+version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f467e6c4cae488dfb20f4892ba9a7287d7432385cb4ab4f3477690b95ddcc004"
+checksum = "c88e59b95bb7bad835438dee64c13d9e0f035d63ae3cb3f553b27aa113c16663"
 dependencies = [
  "serde",
  "serde_json",
@@ -1787,7 +1781,7 @@ dependencies = [
 [[package]]
 name = "mif-retrieval-core"
 version = "0.1.0"
-source = "git+https://github.com/modeled-information-format/mif-retrieval?rev=10253c29a9d3a23dcfdca6bbd86c78a07ac7d69e#10253c29a9d3a23dcfdca6bbd86c78a07ac7d69e"
+source = "git+https://github.com/modeled-information-format/mif-retrieval?rev=d39e49be44a249ef87b7d86c39779457f56c36ec#d39e49be44a249ef87b7d86c39779457f56c36ec"
 dependencies = [
  "chrono",
  "mif-core",
@@ -1804,7 +1798,7 @@ dependencies = [
 [[package]]
 name = "mif-retrieval-ingest"
 version = "0.1.0"
-source = "git+https://github.com/modeled-information-format/mif-retrieval?rev=10253c29a9d3a23dcfdca6bbd86c78a07ac7d69e#10253c29a9d3a23dcfdca6bbd86c78a07ac7d69e"
+source = "git+https://github.com/modeled-information-format/mif-retrieval?rev=d39e49be44a249ef87b7d86c39779457f56c36ec#d39e49be44a249ef87b7d86c39779457f56c36ec"
 dependencies = [
  "globset",
  "mif-embed",
@@ -1827,13 +1821,13 @@ dependencies = [
 [[package]]
 name = "mif-retrieval-models"
 version = "0.1.0"
-source = "git+https://github.com/modeled-information-format/mif-retrieval?rev=10253c29a9d3a23dcfdca6bbd86c78a07ac7d69e#10253c29a9d3a23dcfdca6bbd86c78a07ac7d69e"
+source = "git+https://github.com/modeled-information-format/mif-retrieval?rev=d39e49be44a249ef87b7d86c39779457f56c36ec#d39e49be44a249ef87b7d86c39779457f56c36ec"
 dependencies = [
  "candle-core",
  "candle-nn",
  "candle-transformers",
- "dirs 7.0.0",
  "hf-hub",
+ "mif-core",
  "mif-embed",
  "mif-problem",
  "serde",
@@ -1846,7 +1840,7 @@ dependencies = [
 [[package]]
 name = "mif-retrieval-store"
 version = "0.1.0"
-source = "git+https://github.com/modeled-information-format/mif-retrieval?rev=10253c29a9d3a23dcfdca6bbd86c78a07ac7d69e#10253c29a9d3a23dcfdca6bbd86c78a07ac7d69e"
+source = "git+https://github.com/modeled-information-format/mif-retrieval?rev=d39e49be44a249ef87b7d86c39779457f56c36ec#d39e49be44a249ef87b7d86c39779457f56c36ec"
 dependencies = [
  "chrono",
  "mif-problem",
@@ -1858,9 +1852,9 @@ dependencies = [
 
 [[package]]
 name = "mif-schema"
-version = "0.15.0"
+version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "68153c258f53d405767bddb506f5969c398c7b5a67cd72df7dad68974239e454"
+checksum = "5963fc207d6e006829666864c2baccbc927b9d1f84191798a769c4991face5bd"
 dependencies = [
  "jsonschema 0.65.0",
  "mif-core",
@@ -2974,9 +2968,9 @@ checksum = "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
 
 [[package]]
 name = "ulid"
-version = "2.0.1"
+version = "3.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "39493d572b98fe1d142e132e7a726c50c68121bce84429216a5ec20e1ad7fec5"
+checksum = "947dde63b6d514cc5e044edad4e0ca7261afd1099d16c83d942cb2b2f348689c"
 dependencies = [
  "rand 0.10.5",
  "web-time",
