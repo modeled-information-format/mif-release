@@ -230,7 +230,11 @@ impl Reader<'_> {
 
     /// Reads one file. Returns `None` for a file that is not a record, and
     /// for a record too broken to carry further.
+    ///
+    /// A byte order mark and `\r\n` line endings are not part of a record: a
+    /// checkout on Windows gives the records of a checkout elsewhere.
     fn read(&self, text: &str, findings: &mut Vec<Finding>) -> Option<Draft> {
+        let text = &*mif_frontmatter::normalize_text(text);
         if !text.starts_with("---\n") {
             return None;
         }

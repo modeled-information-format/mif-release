@@ -239,6 +239,54 @@ fn diff_against_the_committed_release_finds_no_change() {
     assert_eq!(document["changes"]["previousVersion"], "0.1.0");
 }
 
+/// Rewrites every Markdown file under `dir` as `change` gives it.
+fn rewrite_markdown(dir: &Path, change: &dyn Fn(&str) -> String) {
+    for entry in std::fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        if path.is_dir() {
+            rewrite_markdown(&path, change);
+        } else if path.extension().is_some_and(|extension| extension == "md") {
+            let text = std::fs::read_to_string(&path).unwrap();
+            std::fs::write(&path, change(&text)).unwrap();
+        }
+    }
+}
+
+#[test]
+fn a_checkout_with_other_line_endings_or_a_byte_order_mark_is_the_same_release() {
+    let vault = scratch("line-endings");
+    copy_tree(&repo().join("fixtures/vault"), &vault);
+    let release = repo().join("fixtures/expected/release");
+    let changes: [&dyn Fn(&str) -> String; 2] = [
+        // What `core.autocrlf=true` gives on Windows.
+        &|text| {
+            assert!(!text.contains('\r'), "the fixture vault already has \\r");
+            text.replace('\n', "\r\n")
+        },
+        &|text| format!("\u{feff}{text}"),
+    ];
+    for change in changes {
+        rewrite_markdown(&vault.join("records"), change);
+        let output = run(&[
+            "diff",
+            "--source",
+            vault.to_str().unwrap(),
+            "--previous",
+            release.to_str().unwrap(),
+            "--format",
+            "json",
+        ]);
+        assert_eq!(
+            output.status.code(),
+            Some(0),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert_eq!(document(&output)["changes"]["level"], "none");
+    }
+    let _ = std::fs::remove_dir_all(&vault);
+}
+
 #[test]
 fn build_refuses_a_version_that_is_not_above_the_previous_release() {
     let (vault, release) = (
