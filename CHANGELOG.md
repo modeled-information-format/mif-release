@@ -18,6 +18,7 @@ of the tool. An entry names an interface version when a release changes one.
 
 ### Changed
 
+- **Dependencies**: `jsonschema` 0.66.1 to 0.67.0. No code changed.
 - **Dependencies**: the `mif-*` crates move from 0.17.0 to 0.18.1, and the `mif-retrieval` crates to the commit that made the same move, so both use one version. `mif-frontmatter` 0.18 reads every line ending as `\n`. A record that has `\r\n` after its first line therefore gets a body without the `\r`, and a new checksum, once: `diff` and `build --previous` against a release made by an earlier version of the tool report such a record as changed. A file whose first line ends in `\r\n`, or that starts with a byte order mark, is read as a record from this release on, so a checkout on Windows with `core.autocrlf=true` gives the records, and the checksums, of a checkout elsewhere; before, every such file was passed over as not a record. ([#35](https://github.com/modeled-information-format/mif-release/pull/35))
 - **Dependencies**: the `mif-*` crates move from 0.15.0 to 0.17.0, and the `mif-retrieval` crates to the commit that made the same move, so both use one version. ([#29](https://github.com/modeled-information-format/mif-release/pull/29))
 - **`graph` output 0.2.0**: gives the source path of each record, so a reader can tell which record a relationship that names its target by path points to. A release made before still verifies. ([#18](https://github.com/modeled-information-format/mif-release/pull/18))
