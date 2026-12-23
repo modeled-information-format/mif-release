@@ -9,7 +9,7 @@ tags:
   - ontology
 status: accepted
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-23
 author: zircote
 project: mif-release
 audience:
@@ -59,7 +59,7 @@ MIF 1.5.0 (specification section 4.3) adds a second form for an ontology referen
 **Description**: A record's `ontology.version` is a version number or `latest`. For `latest`, the version is the one the vault's definition holds at the commit being released, as `mif-core`'s `OntologyReference::resolved_version` gives it. That definition is checked once against the profile's `ontology.versions`. The manifest's `ontology.version` is always the exact version.
 
 **Technical Characteristics**:
-- Depends on `mif-rs` 0.15.0, which vendors the MIF 1.5.0 schema.
+- Depends on `mif-rs` 0.15.0 or later: 0.15.0 vendors the MIF 1.5.0 schema.
 - The graph output carries each record with its pin. The pin is written there as the exact version, so a release built from records that say `latest` is byte for byte the release built from records that give the number.
 
 **Advantages**:
