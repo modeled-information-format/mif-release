@@ -104,7 +104,6 @@ jobs:
     needs: [meta]
     permissions:
       contents: read
-    # modeled-information-format/.github main @ 1ea131b
     uses: >-
       modeled-information-format/.github/.github/workflows/reusable-zap.yml@ce770d2dcd206a73a4a75dcf29d2ba31c1881acc
     with:
@@ -119,7 +118,6 @@ jobs:
       id-token: write
       attestations: write
       contents: read
-    # modeled-information-format/.github main @ 1ea131b
     uses: >-
       modeled-information-format/.github/.github/workflows/reusable-attest-scan.yml@ce770d2dcd206a73a4a75dcf29d2ba31c1881acc
     with:
