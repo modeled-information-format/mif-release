@@ -37,7 +37,6 @@ jobs:
       contents: read
       actions: read
       packages: read
-    # modeled-information-format/.github main @ 1ea131b
     uses: >-
       modeled-information-format/.github/.github/workflows/reusable-sast-codeql.yml@ce770d2dcd206a73a4a75dcf29d2ba31c1881acc
     with:
@@ -50,7 +49,6 @@ jobs:
       contents: read
       security-events: write
       pull-requests: write
-    # modeled-information-format/.github main @ 1ea131b
     uses: >-
       modeled-information-format/.github/.github/workflows/reusable-sca-osv.yml@ce770d2dcd206a73a4a75dcf29d2ba31c1881acc
     with:
@@ -63,7 +61,6 @@ jobs:
       id-token: write
       contents: read
       actions: read
-    # modeled-information-format/.github main @ 1ea131b
     uses: >-
       modeled-information-format/.github/.github/workflows/reusable-scorecard.yml@ce770d2dcd206a73a4a75dcf29d2ba31c1881acc
     with:
@@ -79,7 +76,6 @@ jobs:
       security-events: write
       actions: read
       packages: read
-    # modeled-information-format/.github main @ 1ea131b
     uses: >-
       modeled-information-format/.github/.github/workflows/reusable-trivy.yml@ce770d2dcd206a73a4a75dcf29d2ba31c1881acc
     with:
