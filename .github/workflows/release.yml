@@ -197,7 +197,7 @@ jobs:
       packages: read   # reusable's analyze job declares it (CodeQL pkg resolution)
     # modeled-information-format/.github main @ 1ea131b
     uses: >-
-      modeled-information-format/.github/.github/workflows/reusable-sast-codeql.yml@1ea131b22095a9543e314c5437c6f3b371e6a5b6
+      modeled-information-format/.github/.github/workflows/reusable-sast-codeql.yml@ce770d2dcd206a73a4a75dcf29d2ba31c1881acc
     with:
       languages: actions,rust
       build-mode: none
@@ -211,7 +211,7 @@ jobs:
       contents: read
     # modeled-information-format/.github main @ 1ea131b
     uses: >-
-      modeled-information-format/.github/.github/workflows/reusable-attest-scan.yml@1ea131b22095a9543e314c5437c6f3b371e6a5b6
+      modeled-information-format/.github/.github/workflows/reusable-attest-scan.yml@ce770d2dcd206a73a4a75dcf29d2ba31c1881acc
     with:
       subject-name: ${{ needs.build.outputs.subject-name }}
       subject-digest: ${{ needs.build.outputs.subject-digest }}
@@ -233,7 +233,7 @@ jobs:
       pull-requests: write   # reusable's (skipped) dependency-review job declares it
     # modeled-information-format/.github main @ 1ea131b
     uses: >-
-      modeled-information-format/.github/.github/workflows/reusable-sca-osv.yml@1ea131b22095a9543e314c5437c6f3b371e6a5b6
+      modeled-information-format/.github/.github/workflows/reusable-sca-osv.yml@ce770d2dcd206a73a4a75dcf29d2ba31c1881acc
     with:
       fail-on-severity: high
 
@@ -246,7 +246,7 @@ jobs:
       contents: read
     # modeled-information-format/.github main @ 1ea131b
     uses: >-
-      modeled-information-format/.github/.github/workflows/reusable-attest-scan.yml@1ea131b22095a9543e314c5437c6f3b371e6a5b6
+      modeled-information-format/.github/.github/workflows/reusable-attest-scan.yml@ce770d2dcd206a73a4a75dcf29d2ba31c1881acc
     with:
       subject-name: ${{ needs.build.outputs.subject-name }}
       subject-digest: ${{ needs.build.outputs.subject-digest }}
@@ -267,7 +267,7 @@ jobs:
       packages: read   # reusable's (skipped) image job declares it
     # modeled-information-format/.github main @ 1ea131b
     uses: >-
-      modeled-information-format/.github/.github/workflows/reusable-trivy.yml@1ea131b22095a9543e314c5437c6f3b371e6a5b6
+      modeled-information-format/.github/.github/workflows/reusable-trivy.yml@ce770d2dcd206a73a4a75dcf29d2ba31c1881acc
     with:
       scan-iac: true
 
@@ -280,7 +280,7 @@ jobs:
       contents: read
     # modeled-information-format/.github main @ 1ea131b
     uses: >-
-      modeled-information-format/.github/.github/workflows/reusable-attest-scan.yml@1ea131b22095a9543e314c5437c6f3b371e6a5b6
+      modeled-information-format/.github/.github/workflows/reusable-attest-scan.yml@ce770d2dcd206a73a4a75dcf29d2ba31c1881acc
     with:
       subject-name: ${{ needs.build.outputs.subject-name }}
       subject-digest: ${{ needs.build.outputs.subject-digest }}
@@ -302,7 +302,7 @@ jobs:
       contents: read
     # modeled-information-format/.github main @ 1ea131b
     uses: >-
-      modeled-information-format/.github/.github/workflows/reusable-vex.yml@1ea131b22095a9543e314c5437c6f3b371e6a5b6
+      modeled-information-format/.github/.github/workflows/reusable-vex.yml@ce770d2dcd206a73a4a75dcf29d2ba31c1881acc
     with:
       subject-name: ${{ needs.build.outputs.subject-name }}
       subject-digest: ${{ needs.build.outputs.subject-digest }}
