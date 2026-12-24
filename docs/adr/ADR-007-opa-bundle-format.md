@@ -216,8 +216,8 @@ Mitigations:
 
 ## Links
 
-- [OPA bundles, Open Policy Agent documentation](https://www.openpolicyagent.org/docs/management-bundles) - read 2026-12-12.
-- [OPA bundle manifest JSON Schema](https://openpolicyagent.org/schemas/bundle/v1/manifest.schema.json) - named by the documentation.
+- [Bundles, Open Policy Agent documentation](https://www.openpolicyagent.org/docs/management-bundles) - read 2026-12-12.
+- [Bundle manifest JSON Schema](https://openpolicyagent.org/schemas/bundle/v1/manifest.schema.json) - named by the documentation.
 
 ## More Information
 
