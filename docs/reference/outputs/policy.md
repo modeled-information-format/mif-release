@@ -10,7 +10,7 @@ Output version: 0.1.0
 
 The records in force, the bindings between them, and the release version, as
 one data document a policy engine loads and a rule reads. The OPA bundle
-loader wraps this file into a bundle; the file can also be loaded directly.
+loader wraps this file into an OPA bundle; the file can also be loaded directly.
 
 ## Files
 
@@ -43,7 +43,7 @@ outputs:
 
 | Option | Default | Meaning |
 |---|---|---|
-| `roots` | `[model]` | The path the data sits under, as one entry with forward slashes. A policy bundle declares the same path as its root. |
+| `roots` | `[model]` | The path the data sits under, as one entry with forward slashes. An OPA bundle declares the same path as its root. |
 | `statuses` | `[accepted, retiring]` | The release statuses carried. A binding is carried when the record it starts at is. |
 
 A binding may end at a record the file does not hold, when that record's

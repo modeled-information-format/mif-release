@@ -1,13 +1,13 @@
 ---
 diataxis_type: tutorial
 title: Build and verify a first release
-description: A first lesson. Build mif-release from source, release the fixture bundle, verify the release, make one change, release again, and load the result into a directory.
+description: A first lesson. Build mif-release from source, release the fixture MIF bundle, verify the release, make one change, release again, and load the result into a directory.
 ---
 
 # Build and verify a first release
 
-In this tutorial you build two releases of a small bundle and carry the second
-one to a directory. The bundle is the invented fixture that ships with the
+In this tutorial you build two releases of a small MIF bundle and carry the second
+one to a directory. The MIF bundle is the invented fixture that ships with the
 repository: nine capabilities and five constraints of an imaginary ferry
 harbour.
 
@@ -38,10 +38,10 @@ $ mif-release --version
 mif-release 0.4.0
 ```
 
-## 2. Copy the fixture bundle
+## 2. Copy the fixture MIF bundle
 
 Still in the root of the checkout, make a directory to work in and copy the
-bundle into it:
+MIF bundle into it:
 
 ```console
 $ mkdir ~/mif-release-tutorial
@@ -56,9 +56,9 @@ release-profile.yaml
 
 Every command from here on is run in `~/mif-release-tutorial`.
 
-## 3. Make the bundle a git repository
+## 3. Make the MIF bundle a git repository
 
-A release names the commit it was built from, so the bundle needs one:
+A release names the commit it was built from, so the MIF bundle needs one:
 
 ```console
 $ git -C bundle init -q
@@ -70,7 +70,7 @@ a44849e The fixture bundle
 
 Your commit identifier will be different.
 
-## 4. Check the bundle
+## 4. Check the MIF bundle
 
 ```console
 $ mif-release check --source bundle
@@ -159,7 +159,7 @@ verify ok: release 0.1.0, manifest sha256 8cacc465dcfd31e6784bb8297694453d6d42aa
   vocab: ok
 ```
 
-`verify` read only the release directory. It did not look at the bundle.
+`verify` read only the release directory. It did not look at the MIF bundle.
 
 ## 8. Damage a file and see `verify` fail
 
@@ -216,7 +216,7 @@ verify ok: release 0.1.0, manifest sha256 8cacc465dcfd31e6784bb8297694453d6d42aa
 
 ## 9. Rename a record
 
-Rename the capability Ticket Sales to Fare Sales in the bundle, and commit:
+Rename the capability Ticket Sales to Fare Sales in the MIF bundle, and commit:
 
 <!-- markdownlint-disable MD010 MD014 -->
 
@@ -230,7 +230,7 @@ $ git -C bundle commit -q -am "Rename Ticket Sales to Fare Sales"
 
 ## 10. See what changed
 
-Compare the bundle with the release you built:
+Compare the MIF bundle with the release you built:
 
 ```console
 $ mif-release diff --source bundle --previous releases/0.1.0
@@ -337,7 +337,7 @@ The directory holds release 0.2.0 and nothing differs.
 
 ## What you did
 
-You built release 0.1.0 from a bundle, looked inside it, and verified it. You
+You built release 0.1.0 from a MIF bundle, looked inside it, and verified it. You
 saw `verify` catch one added byte. You renamed a record, saw `diff` name the
 change, its level, and the consumers it affects, and built release 0.2.0
 with the change list inside. You carried that release to a directory with a

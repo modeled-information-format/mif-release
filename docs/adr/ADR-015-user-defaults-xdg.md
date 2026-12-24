@@ -9,7 +9,7 @@ tags:
   - configuration
 status: accepted
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-24
 author: zircote
 project: mif-release
 audience:
@@ -29,7 +29,7 @@ Accepted
 
 ### Background and Problem Statement
 
-The MIF tools are to follow one rule for a user's files: defaults in the XDG folders, overridden by a configuration file and then by the command line. `mif-release` kept nothing per user, so a user who always works on one bundle named it in every command.
+The MIF tools are to follow one rule for a user's files: defaults in the XDG folders, overridden by a configuration file and then by the command line. `mif-release` kept nothing per user, so a user who always works on one MIF bundle named it in every command.
 
 ## Decision Drivers
 
@@ -40,7 +40,7 @@ The MIF tools are to follow one rule for a user's files: defaults in the XDG fol
 
 ### Secondary Decision Drivers
 
-1. **A user names a bundle once.** A user who always works on one bundle should not name it in every command.
+1. **A user names a MIF bundle once.** A user who always works on one MIF bundle should not name it in every command.
 
 ## Considered Options
 
@@ -55,7 +55,7 @@ The MIF tools are to follow one rule for a user's files: defaults in the XDG fol
 **Disadvantages**:
 
 - The tool then differs from the others.
-- A user who always works on one bundle names it in every command.
+- A user who always works on one MIF bundle names it in every command.
 
 **Risk Assessment**:
 
@@ -70,7 +70,7 @@ The MIF tools are to follow one rule for a user's files: defaults in the XDG fol
 **Advantages**:
 
 - Consistent with the other tools.
-- A user names a bundle once.
+- A user names a MIF bundle once.
 
 **Disadvantages**:
 
@@ -90,7 +90,7 @@ The MIF tools are to follow one rule for a user's files: defaults in the XDG fol
 
 ### Positive
 
-- A user names a bundle once.
+- A user names a MIF bundle once.
 - `--help` shows the defaults in effect.
 
 ### Negative
@@ -133,5 +133,19 @@ Met when the test `interface_command_line_user_defaults_come_before_the_built_in
 | Only the marked options have user defaults | `crates/mif-release-cli/src/settings.rs`, `crates/mif-release-core/schemas/cli-commands.json` | - | compliant |
 
 **Summary:** The command line reads user defaults for the four marked options only, and refuses any other setting.
+
+**Action Required:** None.
+
+### 2026-12-24
+
+**Status:** Compliant
+
+**Findings:**
+
+| Finding | Files | Lines | Assessment |
+|---------|-------|-------|------------|
+| Terminology: "vault" became "MIF bundle". The record moved from `docs/decisions/0015-*.md` to this file, references to other records took their three-digit numbers, and blank lines were added around lists. The owner approved the terminology and spacing changes on 2026-12-24 | `docs/adr/ADR-015-user-defaults-xdg.md` | - | wording and layout only |
+
+**Summary:** The decision is unchanged. Only the record's wording, name, and layout changed, to follow the organization's style guide. The status is carried over from the entry of 2026-12-16.
 
 **Action Required:** None.

@@ -10,7 +10,7 @@ tags:
   - founding
 status: accepted
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-24
 author: zircote
 project: mif-release
 audience:
@@ -31,7 +31,7 @@ Accepted
 
 ### Background and Problem Statement
 
-`mif-release` turns a bundle of typed MIF records into numbered, immutable,
+`mif-release` turns a MIF bundle of typed records into numbered, immutable,
 verifiable releases. It carries each release to consuming systems through
 loaders. The owner settled the founding decisions on 2026-12-12, before the
 build started. This record states them so that later records can refer to
@@ -58,7 +58,7 @@ parts live only in code.
 1. **Additions must not be held back by unclear interfaces**: a later output
    or loader is written against documents and a conformance kit, with no
    knowledge of the rest of the code.
-2. **Any bundle can adopt the tool**: nothing in the repository names an
+2. **Any MIF bundle can adopt the tool**: nothing in the repository names an
    adopter. A profile carries everything specific to an ontology.
 3. **Consumers need a key that survives a rename or a move**: matching on a
    name or a hierarchical code breaks when either changes.
@@ -131,7 +131,7 @@ types and extract interfaces once a second use appears.
 
 - **Technical Risk**: Medium. Later extraction changes every output.
 - **Schedule Risk**: Low at first, high later.
-- **Ecosystem Risk**: High. Other bundles could not adopt it.
+- **Ecosystem Risk**: High. Other MIF bundles could not adopt it.
 
 ## Decision
 
@@ -221,9 +221,23 @@ Mitigations:
 |---------|-------|-------|------------|
 | Ontology header comment names `entity_id` as the stable identifier | `repos/ontologies/ontologies/enterprise-architecture.ontology.yaml` | 15-17 | corrected 2026-12-12: the comment names the document `id`, citing the MIF specification, section 4.1. Merged into the ontologies repository as pull request 122 (commit `30199f1`); the fixture copy here is corrected too |
 | Seven interfaces implemented, each with a schema, a page, a version, and a test named for it | `scripts/acceptance.sh`, measure 1 | - | done 2026-12-12; 14 tests pass |
-| A release built and verified from a real bundle, the measure set before version 1.0 | - | - | done 2026-12-12 with `mif-release` 0.2.0, by the commissioning session, on one machine from a clean clone: `check` passed, `build` wrote all seven outputs, `verify` passed on each, and a second build of the same commit was byte for byte the same. Not attested and not published. Nothing of the bundle is kept here |
+| A release built and verified from a real MIF bundle, the measure set before version 1.0 | - | - | done 2026-12-12 with `mif-release` 0.2.0, by the commissioning session, on one machine from a clean clone: `check` passed, `build` wrote all seven outputs, `verify` passed on each, and a second build of the same commit was byte for byte the same. Not attested and not published. Nothing of the MIF bundle is kept here |
 
 **Summary:** Founding decisions recorded. The interfaces are written in the
 build's interface stage.
+
+**Action Required:** None.
+
+### 2026-12-24
+
+**Status:** Pending
+
+**Findings:**
+
+| Finding | Files | Lines | Assessment |
+|---------|-------|-------|------------|
+| Terminology: "vault" became "MIF bundle". The record moved from `docs/decisions/0001-*.md` to this file, references to other records took their three-digit numbers, and blank lines were added around lists. The owner approved the terminology and spacing changes on 2026-12-24 | `docs/adr/ADR-001-seven-versioned-interfaces.md` | - | wording and layout only |
+
+**Summary:** The decision is unchanged. Only the record's wording, name, and layout changed, to follow the organization's style guide. The status is carried over from the entry of 2026-12-12.
 
 **Action Required:** None.

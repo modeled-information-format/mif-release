@@ -30,8 +30,8 @@ function crateSidebarItems() {
 }
 
 // Pages whose address changed when the repository took the organization's
-// folder and file names (docs/adr/ADR-NNN-*, docs/tutorials/) and the word
-// "bundle". Each old address redirects to the new one; a destination carries
+// folder and file names (docs/adr/ADR-NNN-*, docs/tutorials/) and the term
+// "MIF bundle". Each old address redirects to the new one; a destination carries
 // the base path in full.
 const redirects = {
   "/tutorial/first-release/": `${base}/tutorials/first-release/`,

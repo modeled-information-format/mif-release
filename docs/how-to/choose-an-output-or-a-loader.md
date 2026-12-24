@@ -49,7 +49,7 @@ yet. This page decides whether to add an output, write a loader, or do both.
    | The model in the file format a modelling tool imports | Output | The tool's user imports the file. The `archimate` output is this. |
    | A schema to validate what it reads from a release | Output | It is a form of the release itself. The `schema` output is this. |
    | The records in a database it queries | Loader | The database is a target that keeps rows between releases. |
-   | The policy data served to a policy engine as a bundle | Both | The `policy` output shapes the data; the `opa` loader wraps it into a bundle and records the version. |
+   | The policy data served to a policy engine as an OPA bundle | Both | The `policy` output shapes the data; the `opa` loader wraps it into an OPA bundle and records the version. |
    | The records in an Amazon Bedrock knowledge base | Both | The `knowledge` output shapes one document for each record; the `kb` loader ingests them. |
    | The records in an index to search on one machine | Both | The `graph` output carries every record whole; the `retrieval-index` loader indexes them. |
    | Pages on a wiki | Loader | The wiki is a target. The `site` loader writes the page bodies and leaves posting to whoever holds the credentials. |

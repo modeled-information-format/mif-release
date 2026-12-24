@@ -1,25 +1,25 @@
 ---
 diataxis_type: explanation
 title: One master, one direction
-description: Why the bundle is the only place a record is edited, why data flows from it to each consuming system and never back, and what that costs.
+description: Why the MIF bundle is the only place a record is edited, why data flows from it to each consuming system and never back, and what that costs.
 ---
 
 # One master, one direction
 
-`mif-release` rests on one rule about where the truth is kept. The bundle is
-the master. A release is built from the bundle, and a loader carries the
+`mif-release` rests on one rule about where the truth is kept. The MIF bundle is
+the master. A release is built from the MIF bundle, and a loader carries the
 release outward to each system that uses it. Nothing flows back. This page
 explains why the tool is built that way, what the rule costs, and what to do
 when the rule is inconvenient.
 
 ## What the rule says
 
-A record is edited in one place, the bundle. The tool reads the bundle and
+A record is edited in one place, the MIF bundle. The tool reads the MIF bundle and
 never edits a record, the profile, or the registry. It keeps no state of its
-own: the bundle, the releases, and each target hold all of it.
+own: the MIF bundle, the releases, and each target hold all of it.
 
 A release is a copy with a number. Once built it is not changed; a correction
-is a new release. Consumers and loaders read the release and never the bundle.
+is a new release. Consumers and loaders read the release and never the MIF bundle.
 
 A loader writes to its target and to nothing else. It creates and updates.
 It marks retired what the release retires. It has no delete. When the target
@@ -76,19 +76,19 @@ back. Add a file of your own to that directory, and it stays, but every
 `drift` reports it as `unexpected` until it is moved elsewhere.
 
 A change takes a release to arrive. A typing mistake seen on a handbook page
-cannot be fixed on the page. It is fixed in the bundle, a release is built
+cannot be fixed on the page. It is fixed in the MIF bundle, a release is built
 and verified, and the loader runs.
 
 A target cannot be richer than the release. If a consuming system needs an
 attribute the release does not carry, it cannot add the attribute to its own
-copy and keep it. The attribute has to enter the bundle and the profile's
+copy and keep it. The attribute has to enter the MIF bundle and the profile's
 contract first.
 
 ## The alternatives, and why they were set aside
 
 Two-way synchronization would let an edit in any system reach the others. It
 needs a rule for conflicting edits and a way to map each target's shape back
-to a record. Each loader would become a second editor of the bundle, and a
+to a record. Each loader would become a second editor of the MIF bundle, and a
 target that merged its own edits with a release would match no release.
 Letting each system keep local corrections is simpler and fails more
 quietly: the copies drift apart, and no one can say which text is agreed.
@@ -99,7 +99,7 @@ contract makes it a rule every loader is tested against.
 
 ## What to do instead of editing a target
 
-Correct the record in the bundle and release. If the change is urgent, build
+Correct the record in the MIF bundle and release. If the change is urgent, build
 a patch release; the version rules allow one for any correction that alters
 no contract attribute.
 
@@ -115,6 +115,6 @@ Match it to the release by permanent key, so that it survives a rename.
 
 - [Loader contract](../reference/loader-contract.md): the rules every loader follows, `never-deletes` among them
 - [Release format](../reference/release-format.md): what a release holds and why it never changes
-- [Source contract](../reference/source-contract.md): what the tool does and does not do to a bundle
+- [Source contract](../reference/source-contract.md): what the tool does and does not do to a MIF bundle
 - [Permanent key and notation](permanent-key-and-notation.md): how a target's own data stays matched to a record
 - [Decision 001](../adr/ADR-001-seven-versioned-interfaces.md): the founding decisions

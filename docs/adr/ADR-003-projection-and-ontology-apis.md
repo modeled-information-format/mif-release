@@ -11,7 +11,7 @@ tags:
   - problem-details
 status: accepted
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-24
 author: zircote
 project: mif-release
 audience:
@@ -262,3 +262,17 @@ How it was met:
 entity check as a standing approach. The work is merged in `mif-rs` (pull request 228, commit `f05a4ac`) and released as 0.14.0 on 2026-12-12 (tag `v0.14.0`, all twelve crates on crates.io).
 
 **Action Required:** None. With `mif-rs` 0.14.0 from crates.io and the interim module deleted, `just check` passes with all 155 tests, and `just acceptance` reports no unmet measure.
+
+### 2026-12-24
+
+**Status:** Pending
+
+**Findings:**
+
+| Finding | Files | Lines | Assessment |
+|---------|-------|-------|------------|
+| The record moved from `docs/decisions/0003-*.md` to this file, references to other records took their three-digit numbers, and blank lines were added around lists. The owner approved the terminology and spacing changes on 2026-12-24 | `docs/adr/ADR-003-projection-and-ontology-apis.md` | - | wording and layout only |
+
+**Summary:** The decision is unchanged. Only the record's wording, name, and layout changed, to follow the organization's style guide. The status is carried over from the entry of 2026-12-12.
+
+**Action Required:** None.

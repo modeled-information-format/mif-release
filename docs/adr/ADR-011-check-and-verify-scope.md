@@ -10,7 +10,7 @@ tags:
   - archimate
 status: accepted
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-24
 author: zircote
 project: mif-release
 audience:
@@ -163,3 +163,17 @@ Met when a test shows `check` reports the finding, and the schema validation tes
 **Summary:** Recorded during the first build. Checked again at the acceptance review.
 
 **Action Required:** None beyond the items in the table.
+
+### 2026-12-24
+
+**Status:** Pending
+
+**Findings:**
+
+| Finding | Files | Lines | Assessment |
+|---------|-------|-------|------------|
+| The record moved from `docs/decisions/0011-*.md` to this file, references to other records took their three-digit numbers, and blank lines were added around lists. The owner approved the terminology and spacing changes on 2026-12-24 | `docs/adr/ADR-011-check-and-verify-scope.md` | - | wording and layout only |
+
+**Summary:** The decision is unchanged. Only the record's wording, name, and layout changed, to follow the organization's style guide. The status is carried over from the entry of 2026-12-12.
+
+**Action Required:** None.

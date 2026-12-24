@@ -19,7 +19,7 @@ that consumer.
 | Schema | `crates/mif-release-core/schemas/consumers.schema.json` |
 | Fixture | `fixtures/vault/consumers.yaml` |
 
-The file is optional. A bundle with no registry has no registered consumers,
+The file is optional. A MIF bundle with no registry has no registered consumers,
 and no change is raised to major on a consumer's account.
 
 ## File

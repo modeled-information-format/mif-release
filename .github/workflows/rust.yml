@@ -142,5 +142,5 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Scan for content from a real bundle
+      - name: Scan for content from a real MIF bundle
         run: bash scripts/scan-adopter-content.sh

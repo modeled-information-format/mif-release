@@ -62,7 +62,7 @@ A record that keeps its notation and is given a new `id` is refused as
 `key-changed`: every consumer would see one record vanish and a stranger
 appear. A key that turns up on a record of another type, or on a retired
 record that is put back into use, is refused as `key-reused`. A record that
-disappears from the bundle is refused as `record-removed`; a record is
+disappears from the MIF bundle is refused as `record-removed`; a record is
 retired, with its key kept, and never removed.
 
 ## What goes wrong when a system matches on notation or name
@@ -97,7 +97,7 @@ where its format puts a label.
 | `policy` | The name each record is filed under; bindings hold keys | A member of the record |
 | `knowledge` | The name of each document's file, and `key` in its metadata | `notation` in its metadata |
 
-The bundle itself may refer to a parent or to a bound record by notation,
+The MIF bundle itself may refer to a parent or to a bound record by notation,
 because people write it. The profile says so with `refersTo`. Every such
 reference is resolved to a key when the release is built, so no consumer has
 to resolve a notation.

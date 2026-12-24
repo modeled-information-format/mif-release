@@ -10,7 +10,7 @@ tags:
   - supply-chain
 status: accepted
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-24
 author: zircote
 project: mif-release
 audience:
@@ -201,3 +201,17 @@ Mitigations:
 **Update, 2026-12-12:** the five crates are now taken at `0.14.0`, the release that carries the entity check of decision 003. The decision is unchanged: crates.io only, no git or path source.
 
 **Action Required:** None. `cargo deny check` passes in `just check` (advisories, bans, licenses, sources), last run 2026-12-12.
+
+### 2026-12-24
+
+**Status:** Pending
+
+**Findings:**
+
+| Finding | Files | Lines | Assessment |
+|---------|-------|-------|------------|
+| The record moved from `docs/decisions/0002-*.md` to this file, references to other records took their three-digit numbers, and blank lines were added around lists. The owner approved the terminology and spacing changes on 2026-12-24 | `docs/adr/ADR-002-consume-mif-rs-from-crates-io.md` | - | wording and layout only |
+
+**Summary:** The decision is unchanged. Only the record's wording, name, and layout changed, to follow the organization's style guide. The status is carried over from the entry of 2026-12-12.
+
+**Action Required:** None.

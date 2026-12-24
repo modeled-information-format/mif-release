@@ -1,6 +1,6 @@
 ---
 title: "OPA Bundle Format for the Policy Loader"
-description: "The policy loader writes data-only snapshot bundles with the release version as revision and the profile's roots, with optional signing, verified against OPA 1.23.0."
+description: "The policy loader writes data-only snapshot OPA bundles with the release version as revision and the profile's roots, with optional signing, verified against OPA 1.23.0."
 type: adr
 category: integration
 tags:
@@ -11,7 +11,7 @@ tags:
   - signing
 status: accepted
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-24
 author: zircote
 project: mif-release
 audience:
@@ -31,8 +31,8 @@ Accepted
 
 ### Background and Problem Statement
 
-The policy bundle loader packages a release's policy data as an Open Policy
-Agent (OPA) bundle. The build plan asks for the current bundle manifest and
+The OPA bundle loader packages a release's policy data as an Open Policy
+Agent (OPA) bundle. The build plan asks for the current OPA bundle manifest and
 signing format.
 
 Read on 2026-12-12 from <https://www.openpolicyagent.org/docs/management-bundles>.
@@ -40,32 +40,32 @@ The page shows no OPA version number. The format is verified against OPA
 1.23.0, installed locally at `/opt/homebrew/bin/opa`.
 
 <!-- markdownlint-disable-next-line MD036 -->
-**Bundle file**
+**OPA bundle file**
 
-- A bundle is a gzipped tarball.
+- An OPA bundle is a gzipped tarball.
 - Data files are named `data.json` or `data.yaml`. Other JSON and YAML
   files are ignored. The directory a data file sits in gives its place
   under `data`. A `data.json` at the root loads into the root.
 - `.manifest`, `.signatures.json`, and `patch.json` must be at the root.
-- The page says bundles contain policies and/or data, so a bundle with data
+- The page says OPA bundles contain policies and/or data, so an OPA bundle with data
   and no policy is allowed.
 
 **Manifest** (`.manifest`, a JSON object; every field is optional)
 
 - `revision`: a string that identifies the revision.
-- `roots`: an array of path prefixes the bundle owns. When absent it is
+- `roots`: an array of path prefixes the OPA bundle owns. When absent it is
   `[""]`, which claims all data and policy.
 - `metadata`: an object of free metadata.
 - `rego_version` and `file_rego_versions`: the Rego version of policy files.
 - `wasm`: entries for compiled modules.
-- Roots in one manifest must not overlap. Data and policy in the bundle
+- Roots in one manifest must not overlap. Data and policy in the OPA bundle
   must fall under the roots. With roots set, OPA replaces only what is
   under them.
 
 <!-- markdownlint-disable-next-line MD036 -->
 **Signing**
 
-- A signed bundle has a `.signatures.json` file with a `signatures` array.
+- A signed OPA bundle has a `.signatures.json` file with a `signatures` array.
   Only one signature is supported.
 - The signature is a JSON Web Token. Its payload has a `files` array. Each
   entry has `name`, `hash`, and `algorithm`. Optional claims are `scope`,
@@ -76,29 +76,29 @@ The page shows no OPA version number. The format is verified against OPA
   and RS256 for the token.
 - `opa build` takes `--signing-key` and `--claims-file`. `opa sign` writes
   a `.signatures.json`.
-- OPA activates a signed bundle only if the token verifies, the files list
-  matches the bundle's files exactly, and every hash matches.
+- OPA activates a signed OPA bundle only if the token verifies, the files list
+  matches the OPA bundle's files exactly, and every hash matches.
 
 <!-- markdownlint-disable-next-line MD036 -->
-**Delta bundles**
+**Delta OPA bundles**
 
-- A delta bundle holds a `patch.json` and updates data only.
-- Delta bundles do not support signing.
+- A delta OPA bundle holds a `patch.json` and updates data only.
+- Delta OPA bundles do not support signing.
 
 ### Current Limitations
 
 1. **The documentation is not versioned**: the page read gives no version.
 2. **No field for a model version** beyond `revision` and `metadata`.
-3. **Delta bundles cannot be signed**.
+3. **Delta OPA bundles cannot be signed**.
 
 ## Decision Drivers
 
 ### Primary Decision Drivers
 
-1. **Every decision can name its model version**: the bundle must carry the
+1. **Every decision can name its model version**: the OPA bundle must carry the
    release version where OPA exposes it.
 2. **Data only**: rules stay with whoever writes the checks.
-3. **A bundle must not claim data it does not own**: roots come from the
+3. **An OPA bundle must not claim data it does not own**: roots come from the
    profile.
 
 ### Secondary Decision Drivers
@@ -108,9 +108,9 @@ The page shows no OPA version number. The format is verified against OPA
 
 ## Considered Options
 
-### Option 1: Signed-capable snapshot bundles (chosen)
+### Option 1: Signed-capable snapshot OPA bundles (chosen)
 
-**Description**: Write a full snapshot bundle for each release.
+**Description**: Write a full snapshot OPA bundle for each release.
 
 **Technical Characteristics**:
 
@@ -125,9 +125,9 @@ The page shows no OPA version number. The format is verified against OPA
 
 **Advantages**:
 
-- Same input gives the same bundle bytes.
+- Same input gives the same OPA bundle bytes.
 - Signing is available.
-- `plan` and `drift` compare a bundle's manifest revision and files.
+- `plan` and `drift` compare an OPA bundle's manifest revision and files.
 
 **Disadvantages**:
 
@@ -139,7 +139,7 @@ The page shows no OPA version number. The format is verified against OPA
 - **Schedule Risk**: Low.
 - **Ecosystem Risk**: Low. The format is long-standing.
 
-### Option 2: Delta bundles
+### Option 2: Delta OPA bundles
 
 **Description**: Ship a `patch.json` with the changes since the last
 release.
@@ -168,7 +168,7 @@ release.
 
 ## Decision
 
-The policy bundle loader writes snapshot bundles only.
+The OPA bundle loader writes snapshot OPA bundles only.
 
 The implementation will use:
 
@@ -176,39 +176,39 @@ The implementation will use:
 - **`roots`** from the profile's policy data layout.
 - **`.signatures.json`** when a key is supplied in the environment, with
   SHA-256 file hashes computed as the documentation describes.
-- **The local `opa` binary** in tests, to load the bundle and to run a
+- **The local `opa` binary** in tests, to load the OPA bundle and to run a
   sample rule that reads the data. OPA 1.23.0 is the version verified.
 
 ## Consequences
 
 ### Positive
 
-1. **Traceable decisions**: a policy decision can report the bundle
+1. **Traceable decisions**: a policy decision can report the OPA bundle
    revision, which is the release version.
-2. **Bounded ownership**: the bundle replaces only data under its roots.
+2. **Bounded ownership**: the OPA bundle replaces only data under its roots.
 
 ### Negative
 
-1. **Tests need OPA installed**: a test that loads the bundle is skipped
+1. **Tests need OPA installed**: a test that loads the OPA bundle is skipped
    with a clear message, or fails in the gates, where `opa` is absent. The
    gates install a pinned version.
 
 ### Neutral
 
-1. The loader writes a bundle to a directory or a location given in
+1. The loader writes an OPA bundle to a directory or a location given in
    configuration. Serving it to OPA instances is the adopter's choice.
 
 ## Decision Outcome
 
-The decision is met when the fixture bundle loads into OPA 1.23.0, a sample
-rule reads the data and the revision, and a signed bundle verifies with
+The decision is met when the fixture OPA bundle loads into OPA 1.23.0, a sample
+rule reads the data and the revision, and a signed OPA bundle verifies with
 `opa` using the matching key.
 
 Mitigations:
 
 - The verified OPA version is recorded here and in the loader's reference
   page, and is changed on purpose.
-- The structured-file hash is tested against a bundle signed by `opa sign`.
+- The structured-file hash is tested against an OPA bundle signed by `opa sign`.
 
 ## Related Decisions
 
@@ -216,8 +216,8 @@ Mitigations:
 
 ## Links
 
-- [Bundles, Open Policy Agent documentation](https://www.openpolicyagent.org/docs/management-bundles) - read 2026-12-12.
-- [Bundle manifest JSON Schema](https://openpolicyagent.org/schemas/bundle/v1/manifest.schema.json) - named by the documentation.
+- [OPA bundles, Open Policy Agent documentation](https://www.openpolicyagent.org/docs/management-bundles) - read 2026-12-12.
+- [OPA bundle manifest JSON Schema](https://openpolicyagent.org/schemas/bundle/v1/manifest.schema.json) - named by the documentation.
 
 ## More Information
 
@@ -242,4 +242,18 @@ Mitigations:
 **Summary:** The manifest and signing format are settled by reading. The
 loader's tests confirm them against the local binary.
 
-**Action Required:** None. The loader's bundle and signing tests pass. Asymmetric signing is later work, recorded in decision 012.
+**Action Required:** None. The loader's OPA bundle and signing tests pass. Asymmetric signing is later work, recorded in decision 012.
+
+### 2026-12-24
+
+**Status:** Pending
+
+**Findings:**
+
+| Finding | Files | Lines | Assessment |
+|---------|-------|-------|------------|
+| Terminology: an Open Policy Agent bundle is now always written "OPA bundle". The record moved from `docs/decisions/0007-*.md` to this file, references to other records took their three-digit numbers, and blank lines were added around lists. The owner approved the terminology and spacing changes on 2026-12-24 | `docs/adr/ADR-007-opa-bundle-format.md` | - | wording and layout only |
+
+**Summary:** The decision is unchanged. Only the record's wording, name, and layout changed, to follow the organization's style guide. The status is carried over from the entry of 2026-12-12.
+
+**Action Required:** None.

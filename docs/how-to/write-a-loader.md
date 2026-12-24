@@ -172,7 +172,7 @@ default the schema states: read an optional field with your own default.
 hexadecimal, and `text::json_bytes(&value)` the bytes of a JSON value as
 this tool writes them.
 
-Read the release through `run` only. Never read the source bundle, and never
+Read the release through `run` only. Never read the source MIF bundle, and never
 read an output the description does not list: the kit runs the loader on a
 release that holds only the listed outputs and requires the same plan.
 

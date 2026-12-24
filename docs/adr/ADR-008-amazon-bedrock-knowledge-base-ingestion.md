@@ -11,7 +11,7 @@ tags:
   - loaders
 status: accepted
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-24
 author: zircote
 project: mif-release
 audience:
@@ -366,3 +366,17 @@ format are settled. Three points are not, and one of them needs a real
 knowledge base.
 
 **Action Required:** Run the loader against a real knowledge base before version 1.0, on the owner's go-ahead. The loader is built; its read-back for `drift` follows this record and is tested only against the stand-in.
+
+### 2026-12-24
+
+**Status:** Pending
+
+**Findings:**
+
+| Finding | Files | Lines | Assessment |
+|---------|-------|-------|------------|
+| The record moved from `docs/decisions/0008-*.md` to this file, references to other records took their three-digit numbers, and blank lines were added around lists. The owner approved the terminology and spacing changes on 2026-12-24 | `docs/adr/ADR-008-amazon-bedrock-knowledge-base-ingestion.md` | - | wording and layout only |
+
+**Summary:** The decision is unchanged. Only the record's wording, name, and layout changed, to follow the organization's style guide. The status is carried over from the entry of 2026-12-12.
+
+**Action Required:** None.

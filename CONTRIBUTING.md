@@ -57,7 +57,7 @@ documentation build, `cargo deny`, and the content scan. It is what
   `crates/mif-release-core/schemas/interfaces.json`, and the tests together.
 - **Never reimplement `mif-rs`.** Parsing, projection, ontology resolution,
   and validation come from the `mif-rs` crates.
-- **No content from a real bundle.** The fixtures are invented. `just scan` is
+- **No content from a real MIF bundle.** The fixtures are invented. `just scan` is
   the gate.
 - **No credentials** anywhere in the repository, and no real cloud calls in
   tests.

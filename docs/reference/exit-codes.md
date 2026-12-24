@@ -26,7 +26,7 @@ The tables below give `<type>`.
 | Code | Name | Meaning |
 |---|---|---|
 | 0 | `ok` | The command did what it was asked and found nothing wrong. |
-| 1 | `findings` | The command ran and found something, or the bundle did not pass `check`. |
+| 1 | `findings` | The command ran and found something, or the MIF bundle did not pass `check`. |
 | 2 | `usage` | The command line was wrong. |
 | 3 | `refused` | The tool refused the request. |
 | 4 | `input` | A file, a value, or the source's history could not be read or is invalid. |
@@ -61,7 +61,7 @@ fault in the build itself.
 | Code | When | Problem type |
 |---|---|---|
 | 0 | The change list holds no refusal. This includes a first release and a list with no changes. | None |
-| 1 | The bundle does not pass `check`. A registry that names an attribute the profile has dropped is the one finding that does not stop `diff`. | `findings` |
+| 1 | The MIF bundle does not pass `check`. A registry that names an attribute the profile has dropped is the one finding that does not stop `diff`. | `findings` |
 | 3 | The change list holds a refusal. The list is still printed. | None; the refusals are in the document |
 | 4 | A file of the source or of `--previous` cannot be read. | `unreadable` |
 | 4 | The profile or registry is not valid, or the release in `--previous` has no readable index. | `invalid-input` |
@@ -72,7 +72,7 @@ fault in the build itself.
 | Code | When | Problem type |
 |---|---|---|
 | 0 | The release directory was written. | None |
-| 1 | The bundle does not pass `check`. | `findings` |
+| 1 | The MIF bundle does not pass `check`. | `findings` |
 | 3 | The version is not above the previous release's, is below the lowest version the changes allow, or is below a release tag. | `version-too-low` |
 | 3 | A record kept its notation and has another permanent key. | `key-changed` |
 | 3 | A permanent key belongs to a record of another type, or to a retired record put back into use. | `key-reused` |

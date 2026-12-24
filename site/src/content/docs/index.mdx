@@ -1,6 +1,6 @@
 ---
 title: mif-release
-description: "mif-release turns a bundle of typed MIF records into numbered, immutable, verifiable releases, and carries each release to the systems that consume it through loaders."
+description: "mif-release turns a MIF bundle of typed records into numbered, immutable, verifiable releases, and carries each release to the systems that consume it through loaders."
 template: splash
 hero:
   tagline: Numbered, immutable, verifiable releases of typed MIF records, carried one way to the systems that consume them.
@@ -56,27 +56,27 @@ hero:
 
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-`mif-release` reads a bundle of typed [Modeled Information Format (MIF)](https://mif-spec.dev)
-records and builds a release from it: a directory with a fixed layout, a
+`mif-release` reads a [Modeled Information Format (MIF)](https://mif-spec.dev) bundle
+of typed records and builds a release from it: a directory with a fixed layout, a
 manifest, and one folder for each output. A release has a number, is never
 changed after it is built, and can be verified by anyone who holds it. A
 loader then carries it into a consuming system.
 
 What to release, and how to shape each output, is declared in a profile, so
-the tool is independent of any one bundle. Data flows one way, from the bundle
+the tool is independent of any one MIF bundle. Data flows one way, from the MIF bundle
 to the release to each consumer, and a loader never deletes in its target.
 
 These pages follow [Diátaxis](https://diataxis.fr/): a tutorial, how-to
 guides, reference, and explanation, with the decision records beside them.
 
 <CardGrid>
-  <LinkCard title="New here? Build a first release" href="/mif-release/tutorials/first-release/" description="Learning-oriented. Build the tool, release the fixture bundle, verify the release, change one record, release again, and load the result." />
-  <LinkCard title="Adopt mif-release in a bundle" href="/mif-release/how-to/adopt-in-a-bundle/" description="Task-oriented. Take a bundle of your own to its first published release: the profile, the registry, the commands, and the workflow." />
+  <LinkCard title="New here? Build a first release" href="/mif-release/tutorials/first-release/" description="Learning-oriented. Build the tool, release the fixture MIF bundle, verify the release, change one record, release again, and load the result." />
+  <LinkCard title="Adopt mif-release in a MIF bundle" href="/mif-release/how-to/adopt-in-a-bundle/" description="Task-oriented. Take a MIF bundle of your own to its first published release: the profile, the registry, the commands, and the workflow." />
   <LinkCard title="Verify a release" href="/mif-release/how-to/verify-a-release/" description="Task-oriented. Check a release you received before you use it, and read its change list." />
   <LinkCard title="Command line" href="/mif-release/reference/command-line/" description="Information-oriented. Every command and option, the output documents, and the exit codes." />
-  <LinkCard title="Profile" href="/mif-release/reference/profile/" description="Information-oriented. The release-profile.yaml file: what a bundle releases and how each output is shaped." />
+  <LinkCard title="Profile" href="/mif-release/reference/profile/" description="Information-oriented. The release-profile.yaml file: what a MIF bundle releases and how each output is shaped." />
   <LinkCard title="Release format" href="/mif-release/reference/release-format/" description="Information-oriented. The layout of a release directory, its manifest, and its change list." />
-  <LinkCard title="One master, one direction" href="/mif-release/explanation/one-master-one-direction/" description="Understanding-oriented. Why the bundle is the only master and nothing flows back." />
+  <LinkCard title="One master, one direction" href="/mif-release/explanation/one-master-one-direction/" description="Understanding-oriented. Why the MIF bundle is the only master and nothing flows back." />
   <LinkCard title="Decisions" href="/mif-release/adr/adr-001-seven-versioned-interfaces/" description="The Structured MADR records behind each choice, from the seven versioned interfaces onward." />
   <LinkCard title="MIF ecosystem docs" href="https://modeled-information-format.github.io/docs/" description="The documentation of the wider MIF ecosystem, at the organization's site. The normative specification is at mif-spec.dev." />
 </CardGrid>

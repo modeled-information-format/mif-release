@@ -6,9 +6,9 @@ description: Write a release-profile.yaml for an ontology other than the fixture
 
 # Write a profile for another ontology
 
-This guide writes `release-profile.yaml` for a bundle whose ontology is not
+This guide writes `release-profile.yaml` for a MIF bundle whose ontology is not
 the fixture's. Nothing in the tool names an ontology; the profile carries
-all of it. You need the bundle, its ontology definitions, and the
+all of it. You need the MIF bundle, its ontology definitions, and the
 `mif-release` binary.
 
 The steps work one example through. The ontology, `tool-lending`, and the
@@ -72,7 +72,7 @@ ontology:
   the reference page. It is not the tool's version or the profile's.
 - `name` takes lower case letters, digits, and hyphens.
 - `ontology.versions` is a version requirement. Every record's pin and the
-  definition in the bundle must fall inside it.
+  definition in the MIF bundle must fall inside it.
 - `ontology.corpus` is the directory that holds the ontology definitions.
   Leave it out when the directory is `ontologies`.
 
@@ -148,7 +148,7 @@ a `correction`; an attribute inside it is a promise.
 `check` reports `unknown-contract-attribute` for a name under `contract`
 that the ontology's schema does not define for the type and no selected
 record carries, which is what a misspelt name looks like. An attribute the
-bundle adds beyond the ontology's schema is accepted once a record carries
+MIF bundle adds beyond the ontology's schema is accepted once a record carries
 it.
 
 ## 5. Say where notations and references are held
@@ -307,7 +307,7 @@ fails `check`. Leave the section out to take every default.
 
 ## 10. Validate the profile
 
-Run `check` from the root of the bundle:
+Run `check` from the root of the MIF bundle:
 
 ```bash
 mif-release check --format pretty
@@ -342,7 +342,7 @@ put in:
 ## 11. Confirm the result in a release
 
 `check` proves the profile is valid, not that it says what you meant. Commit
-the profile, build a release into an empty directory outside the bundle, and
+the profile, build a release into an empty directory outside the MIF bundle, and
 read it:
 
 ```bash
@@ -481,4 +481,4 @@ is not validated against the exchange format's schema.
 - [Output contract](../reference/output-contract.md)
 - [Consumer registry](../reference/consumer-registry.md)
 - [Command line](../reference/command-line.md)
-- [Adopt mif-release in a bundle](adopt-in-a-bundle.md)
+- [Adopt mif-release in a MIF bundle](adopt-in-a-bundle.md)

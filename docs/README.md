@@ -13,7 +13,7 @@ as a site at <https://modeled-information-format.github.io/mif-release/>.
 
 | Page | Summary |
 |---|---|
-| [Source contract](reference/source-contract.md) | What a bundle must provide to be released |
+| [Source contract](reference/source-contract.md) | What a MIF bundle must provide to be released |
 | [Profile](reference/profile.md) | The `release-profile.yaml` file |
 | [Release format](reference/release-format.md) | The release directory, the manifest, the change list, the kinds of change, and the version rules |
 | [Output contract](reference/output-contract.md) | What every output declares and the rules it follows |
@@ -34,7 +34,7 @@ as a site at <https://modeled-information-format.github.io/mif-release/>.
 | [Add an output](how-to/add-an-output.md) | Add a new output form by copying the template module |
 | [Write a loader](how-to/write-a-loader.md) | Write a loader and hold it to the contract with the conformance kit |
 | [Choose an output or a loader](how-to/choose-an-output-or-a-loader.md) | Decide which of the two a new need calls for |
-| [Adopt mif-release in a bundle](how-to/adopt-in-a-bundle.md) | Release a bundle: the profile, the registry, the commands, and the workflow |
+| [Adopt mif-release in a MIF bundle](how-to/adopt-in-a-bundle.md) | Release a MIF bundle: the profile, the registry, the commands, and the workflow |
 | [Write a profile](how-to/write-a-profile.md) | Write a profile for another ontology |
 | [Verify a release](how-to/verify-a-release.md) | Check a release you received, as a consumer |
 | [Run the guide checks](how-to/run-the-guide-checks.md) | Repeat the fresh-session check of the two guides |
@@ -44,7 +44,7 @@ as a site at <https://modeled-information-format.github.io/mif-release/>.
 | Page | Summary |
 |---|---|
 | [The attested pipeline model](explanation/attested-pipeline.md) | The build, attest, verify, publish invariant the tool's own releases follow |
-| [One master, one direction](explanation/one-master-one-direction.md) | Why the bundle is the only master and nothing flows back |
+| [One master, one direction](explanation/one-master-one-direction.md) | Why the MIF bundle is the only master and nothing flows back |
 | [Permanent key and notation](explanation/permanent-key-and-notation.md) | Why consumers match on the key and the notation is a label |
 | [How change levels are decided](explanation/how-change-levels-are-decided.md) | How two releases become a level and a version |
 
@@ -52,7 +52,7 @@ as a site at <https://modeled-information-format.github.io/mif-release/>.
 
 | Page | Summary |
 |---|---|
-| [A first release](tutorials/first-release.md) | Build and verify a first release from the fixture bundle |
+| [A first release](tutorials/first-release.md) | Build and verify a first release from the fixture MIF bundle |
 
 ## Decisions
 

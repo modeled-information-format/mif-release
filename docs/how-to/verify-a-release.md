@@ -6,18 +6,18 @@ description: Check a release you received before you use it, pin it, and read it
 
 # Verify a release as a consumer
 
-You have been told that a bundle published a release, and your system reads
+You have been told that a MIF bundle published a release, and your system reads
 it. This guide checks the release before you use it. You need the GitHub
 command line, `gh`, signed in, and `jq` for the reading steps.
 
-Below, `OWNER/BUNDLE` is the bundle's repository, `bundle` is the name its
+Below, `OWNER/BUNDLE` is the MIF bundle's repository, `bundle` is the name its
 archives start with, and `0.2.0` is the release.
 
-> No release of a bundle is published yet, so the `gh` commands in steps 1 and
-> 2 were not run on a bundle's release. The same two commands, download and
+> No release of a MIF bundle is published yet, so the `gh` commands in steps 1 and
+> 2 were not run on a MIF bundle's release. The same two commands, download and
 > `gh attestation verify`, were run on `mif-release`'s own releases 0.1.0, 0.2.0, 0.3.0, and 0.4.0 and
 > passed. Every other command was run on a release built from the fixture
-> bundle.
+> MIF bundle.
 
 ## 1. Get the release archive and check its attestation
 
@@ -107,17 +107,17 @@ verify FAILED: release 0.2.0, manifest sha256 21a945d7d3b299beebe40f57cd91afb936
   - checksum mismatch: tables/constraint.csv does not match the size and checksum in the manifest [tables/constraint.csv]
 ```
 
-Do not use a release that fails. Ask the bundle's owner for a new one; a
+Do not use a release that fails. Ask the MIF bundle's owner for a new one; a
 published release is never repaired in place.
 
-`verify` reads only the directory. It needs no bundle, no network, and no
+`verify` reads only the directory. It needs no MIF bundle, no network, and no
 credentials.
 
 ## 5. Know what the two checks establish
 
 | Question | Answered by |
 |---|---|
-| Was this archive built by the bundle's own workflow, and is it unchanged since? | The attestation, step 1 |
+| Was this archive built by the MIF bundle's own workflow, and is it unchanged since? | The attestation, step 1 |
 | Is the tool I am checking with the one its repository built? | The attestation, step 2 |
 | Does the directory hold exactly the files its manifest lists, each with the size and checksum the manifest gives? | `verify`: `layout` and `checksums` |
 | Does each output pass the check that output declares? | `verify`: one line for each output |
@@ -128,7 +128,7 @@ What `verify` does not establish:
 - **Who made the release.** `verify` checks a directory against its own
   manifest. A directory rebuilt by someone else, with a manifest to match,
   passes. The attestation and the pin in step 7 cover that.
-- **That the records are right.** It reads no source bundle and judges no
+- **That the records are right.** It reads no source MIF bundle and judges no
   content.
 - **That the ArchiMate file is valid against The Open Group's schema.**
   `verify` checks that file's structure only: well-formed, in the exchange
@@ -161,7 +161,7 @@ da65bede6ae6878f624319877ff4a071b4cb4ece
 | `formatVersion` | Accept the release if you know the major number. Ignore fields and directories you do not know. |
 | `release.version` | The version to record wherever you keep what you loaded. |
 | `release.previousVersion` | The release this one follows. If it is not the one you hold, read the change list of each release between. |
-| `release.sourceCommit` | The commit of the bundle the release was built from. |
+| `release.sourceCommit` | The commit of the MIF bundle the release was built from. |
 | `release.date` | The committer date of that commit, not the time of the build. |
 | `outputs` | The outputs the release holds, each with its version. |
 | `files` | Every file except the manifest, with its `size`, `sha256`, and `mediaType`. |
@@ -235,7 +235,7 @@ Then ask `changes.json` three questions.
    a major change raises only the minor number, so read this field, not the
    version.
 
-2. Which changes name your system? The bundle's owner registers each
+2. Which changes name your system? The MIF bundle's owner registers each
    consumer by a name; use yours.
 
    ```bash
@@ -265,7 +265,7 @@ Then ask `changes.json` three questions.
 A change names a consumer only for what the registry says that consumer
 depends on. If your system is not registered, or relies on something its
 entry does not list, no change will name it: read the whole list, and ask
-the bundle's owner to correct the entry. The kinds of change are in the
+the MIF bundle's owner to correct the entry. The kinds of change are in the
 [Release format](../reference/release-format.md#change-kinds-and-levels).
 
 ## Related
@@ -276,4 +276,4 @@ the bundle's owner to correct the entry. The kinds of change are in the
 - [The archimate output](../reference/outputs/archimate.md)
 - [Decision 011: what check and verify each establish](../adr/ADR-011-check-and-verify-scope.md)
 - [Loader contract](../reference/loader-contract.md)
-- [Adopt mif-release in a bundle](adopt-in-a-bundle.md)
+- [Adopt mif-release in a MIF bundle](adopt-in-a-bundle.md)

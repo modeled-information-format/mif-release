@@ -5,8 +5,8 @@ imports this file, so there is one set of rules.
 
 ## What this is
 
-`mif-release`: a Rust workspace (edition 2024, MSRV 1.95) that turns a bundle
-of typed MIF records into numbered, immutable, verifiable releases and carries
+`mif-release`: a Rust workspace (edition 2024, MSRV 1.95) that turns a MIF bundle
+of typed records into numbered, immutable, verifiable releases and carries
 each release to consuming systems through loaders. Read `README.md`, then the
 seven interface pages under `docs/reference/`.
 
@@ -20,7 +20,7 @@ seven interface pages under `docs/reference/`.
 | `crates/mif-release-loader-opa`, `-site`, `-kb`, `-retrieval-index` | Four loaders. The fifth, `tables`, is the reference loader in `crates/mif-release-loader` |
 | `crates/mif-release-cli` | The `mif-release` binary |
 | `crates/mif-release-core/schemas/` | The interface schemas and `interfaces.json`, the index of interface versions |
-| `fixtures/` | The invented bundle, its expected releases, a second invented bundle under another ontology (`vault-tool-lending`), and the adopter example |
+| `fixtures/` | The invented MIF bundle, its expected releases, a second invented MIF bundle under another ontology (`vault-tool-lending`), and the adopter example |
 | `docs/` | Reference, how-to, explanation, tutorial, and decision records |
 | `site/` | The documentation site: an Astro and Starlight project that reads `docs/` through symlinks |
 | `scripts/` | The demo, the acceptance evidence, the adopter dry run, and the content scan |
@@ -40,11 +40,11 @@ seven interface pages under `docs/reference/`.
   contract** (`crates/mif-release-emit/src/outputs/template.rs`). None is a
   special case. Adding one touches four places only; see
   `docs/how-to/add-an-output.md`.
-- **A loader never deletes**, and data flows one way: from the bundle to the
+- **A loader never deletes**, and data flows one way: from the MIF bundle to the
   release to the consuming system.
 - **Consumers match on the permanent key.** Notation is a label and may change.
 - **No adopter content.** The fixture is invented. No record, name, count, or
-  system detail from a real bundle enters this repository. `just scan` gates it.
+  system detail from a real MIF bundle enters this repository. `just scan` gates it.
 - **No credentials** in the repository, a profile, a registry file, or any
   output.
 - **No real cloud calls.** Tests never call AWS. The knowledge base loader is
@@ -91,7 +91,8 @@ weekly updates to the crates, the workflow pins, and the site's packages; the
 ## Documentation
 
 Diátaxis: `reference/`, `how-to/`, `explanation/`, and `tutorials/`, under
-`docs/`. A set of MIF documents is a "bundle". Decisions
+`docs/`. A set of MIF documents is a "MIF bundle" and an Open Policy Agent bundle is
+an "OPA bundle": never write the word alone. Decisions
 are Structured MADR records under `docs/adr/`, named
 `ADR-NNN-kebab-title.md`; `decisions.yml` validates
 every one with the organization's `structured-madr` action, strictly and at

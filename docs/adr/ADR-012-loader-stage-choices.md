@@ -10,7 +10,7 @@ tags:
   - amazon-bedrock
 status: accepted
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-24
 author: zircote
 project: mif-release
 audience:
@@ -71,7 +71,7 @@ Where the list of loaders lives: each loader crate depends on the contract crate
 **Disadvantages**:
 
 - The real transport has never been run against the service.
-- RS256 and ES256 bundle signing are not supported.
+- RS256 and ES256 OPA bundle signing are not supported.
 - An adopter needs the `aws` command installed.
 
 **Risk Assessment**:
@@ -109,7 +109,7 @@ Where the list of loaders lives: each loader crate depends on the contract crate
 The first option. The registry and the reference loader are settled by the
 code's structure.
 
-On 2026-12-12 the owner accepted HS256-only bundle signing for the first
+On 2026-12-12 the owner accepted HS256-only OPA bundle signing for the first
 build, with asymmetric signing listed as later work, and accepted the
 knowledge base loader running the installed `aws` command, on condition
 that the transport stays a trait and the unverified points stay listed.
@@ -137,7 +137,7 @@ Met when each loader passes the kit, and, later, when the knowledge base loader 
 ## Related Decisions
 
 - [ADR-001](ADR-001-seven-versioned-interfaces.md) - the seven interfaces these decisions change or apply.
-- [ADR-007](ADR-007-opa-bundle-format.md) - the bundle the OPA loader writes.
+- [ADR-007](ADR-007-opa-bundle-format.md) - the OPA bundle the OPA loader writes.
 - [ADR-008](ADR-008-amazon-bedrock-knowledge-base-ingestion.md) - the ingestion route the knowledge base loader follows.
 
 ## Links
@@ -163,9 +163,23 @@ Met when each loader passes the kit, and, later, when the knowledge base loader 
 | Finding | Files | Lines | Assessment |
 |---------|-------|-------|------------|
 | Owner confirmation of HS256-only and the aws subprocess | - | - | confirmed 2026-12-12, relayed by the commissioning session |
-| Asymmetric bundle signing (RS256, ES256) | - | - | later work |
+| Asymmetric OPA bundle signing (RS256, ES256) | - | - | later work |
 | Run against a real knowledge base | - | - | not done; needs the owner's go-ahead |
 
 **Summary:** Recorded during the first build. Checked again at the acceptance review.
 
 **Action Required:** None beyond the items in the table.
+
+### 2026-12-24
+
+**Status:** Pending
+
+**Findings:**
+
+| Finding | Files | Lines | Assessment |
+|---------|-------|-------|------------|
+| Terminology: an Open Policy Agent bundle is now always written "OPA bundle". The record moved from `docs/decisions/0012-*.md` to this file, references to other records took their three-digit numbers, and blank lines were added around lists. The owner approved the terminology and spacing changes on 2026-12-24 | `docs/adr/ADR-012-loader-stage-choices.md` | - | wording and layout only |
+
+**Summary:** The decision is unchanged. Only the record's wording, name, and layout changed, to follow the organization's style guide. The status is carried over from the entry of 2026-12-12.
+
+**Action Required:** None.

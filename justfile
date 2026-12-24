@@ -44,7 +44,7 @@ deny:
 msrv:
     cargo +1.95 check --workspace --all-features
 
-# Fail if the repository holds content from a real bundle (see scripts/scan-adopter-content.sh)
+# Fail if the repository holds content from a real MIF bundle (see scripts/scan-adopter-content.sh)
 scan:
     bash scripts/scan-adopter-content.sh
 

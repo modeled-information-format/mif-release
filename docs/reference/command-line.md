@@ -128,7 +128,7 @@ projects back to the records without loss.
 |---|---|
 | `RELEASE` | The release directory. |
 
-`verify` needs only the release and the binary. It reads no source bundle.
+`verify` needs only the release and the binary. It reads no source MIF bundle.
 
 ### `load`
 

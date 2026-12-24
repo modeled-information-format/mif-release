@@ -160,7 +160,7 @@ attribute when:
 It fails with a problem that names the output and the record when a metadata
 file is larger than 10240 bytes.
 
-`check` tries a bundle against every output the profile lists, so a record
+`check` tries a MIF bundle against every output the profile lists, so a record
 over one of these limits fails `check` too, with the same problem. A list
 that can hold more than 10 items, such as the records a rule binds, cannot
 be carried whole as a metadata attribute. Carry it as a

@@ -10,7 +10,7 @@ tags:
   - profile
 status: accepted
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-24
 author: zircote
 project: mif-release
 audience:
@@ -34,7 +34,7 @@ Accepted
 
 A metadata attribute of an Amazon Bedrock knowledge base document that holds a list may hold 1 to 10 strings ([ADR-008](ADR-008-amazon-bedrock-knowledge-base-ingestion.md) names the source pages). The knowledge output therefore refuses a list of more than 10 items, with a problem that names the record and the attribute.
 
-Knowledge output 0.1.0 carries a field as the release holds it. The field `bound`, the permanent keys of the records a rule binds, is as long as the rule is wide. The first release built from a real bundle had rules that bind more than 10 records, so `bound` could not be carried, and a reader of the knowledge base could not filter rules by what they bind.
+Knowledge output 0.1.0 carries a field as the release holds it. The field `bound`, the permanent keys of the records a rule binds, is as long as the rule is wide. The first release built from a real MIF bundle had rules that bind more than 10 records, so `bound` could not be carried, and a reader of the knowledge base could not filter rules by what they bind.
 
 A filter is also written by a person or an agent who knows a record by its notation, and the fields that refer to other records (`parent`, `successors`, `bound`) hold permanent keys.
 
@@ -138,9 +138,9 @@ A filter is also written by a person or an agent who knows a record by its notat
 
 The knowledge output accepts derived metadata fields, as Option 1 describes and as [the knowledge output's page](../reference/outputs/knowledge.md) defines them. The limit of 10 items stays, and a derived list over it fails `check` with a problem that names the output, the record, and the attribute.
 
-The knowledge output moves from 0.1.0 to 0.1.1. A profile written for 0.1.0 is valid for 0.1.1 and gives the same files. An output's version says the shape of what it writes ([output contract](../reference/output-contract.md)), and that shape did not change: a metadata file is still one object of attributes whose values are strings, numbers, booleans, and lists of strings. Below 1.0 a rise in an output's minor number is reported as `output-reshaped`, a breaking change, in the next release of every bundle ([version rules](../reference/version-rules.md)). That would be untrue here, so the number that rises is the patch number.
+The knowledge output moves from 0.1.0 to 0.1.1. A profile written for 0.1.0 is valid for 0.1.1 and gives the same files. An output's version says the shape of what it writes ([output contract](../reference/output-contract.md)), and that shape did not change: a metadata file is still one object of attributes whose values are strings, numbers, booleans, and lists of strings. Below 1.0 a rise in an output's minor number is reported as `output-reshaped`, a breaking change, in the next release of every MIF bundle ([version rules](../reference/version-rules.md)). That would be untrue here, so the number that rises is the patch number.
 
-The output contract, the profile interface, and the release format do not change: the option is part of the mapping schema the output declares. A bundle whose profile starts to use a derived field adds attributes to its metadata files; the change list does not report a profile's choice of metadata, as it did not before.
+The output contract, the profile interface, and the release format do not change: the option is part of the mapping schema the output declares. A MIF bundle whose profile starts to use a derived field adds attributes to its metadata files; the change list does not report a profile's choice of metadata, as it did not before.
 
 ### Design rule
 
@@ -148,7 +148,7 @@ The tool holds operators. The profile holds everything else.
 
 - The knowledge output's code and its defaults name no entity type, no attribute, no relationship type, no attribute name, no level, and no list of attributes. With no `metadata` in a profile, a metadata file holds the six built-in attributes and nothing more.
 - A profile declares which entity type carries which fields, each field's name, the operator that derives it, and the operator's arguments: which relationship type, which level, which list attribute, and whether a reference is written as a permanent key (a plain field) or a notation (`notationOf`).
-- A bundle with another ontology and another hierarchy gets the same kinds of derived field by writing a profile. It needs no change to the tool.
+- A MIF bundle with another ontology and another hierarchy gets the same kinds of derived field by writing a profile. It needs no change to the tool.
 - The only limits in the tool are the ones the target documents: 10 items in a list, 2048 characters in a string, 50 attributes in a document, and 10240 bytes in a metadata file.
 - A profile with no derived field gives the bytes it gave before.
 
@@ -181,7 +181,7 @@ Not settled here: no knowledge base has been loaded, so no filter has been run a
 
 - [ADR-001](ADR-001-seven-versioned-interfaces.md) - an output's options are defined in its schema and page before its code.
 - [ADR-008](ADR-008-amazon-bedrock-knowledge-base-ingestion.md) - the limits of a metadata attribute and their sources.
-- [ADR-011](ADR-011-check-and-verify-scope.md) - `check` tries a bundle against every output, so a limit fails there.
+- [ADR-011](ADR-011-check-and-verify-scope.md) - `check` tries a MIF bundle against every output, so a limit fails there.
 
 ## Links
 
@@ -215,3 +215,17 @@ Not settled here: no knowledge base has been loaded, so no filter has been run a
 **Summary:** The interface was merged before the code, as ADR-001 requires, and the code now implements it.
 
 **Action Required:** None beyond the last row.
+
+### 2026-12-24
+
+**Status:** Pending
+
+**Findings:**
+
+| Finding | Files | Lines | Assessment |
+|---------|-------|-------|------------|
+| Terminology: "vault" became "MIF bundle". The record moved from `docs/decisions/0014-*.md` to this file, references to other records took their three-digit numbers, and blank lines were added around lists. The owner approved the terminology and spacing changes on 2026-12-24 | `docs/adr/ADR-014-derived-knowledge-metadata.md` | - | wording and layout only |
+
+**Summary:** The decision is unchanged. Only the record's wording, name, and layout changed, to follow the organization's style guide. The status is carried over from the entry of 2026-12-12.
+
+**Action Required:** None.
