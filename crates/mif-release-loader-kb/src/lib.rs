@@ -6,7 +6,7 @@
 //! The document's identifier is the record's permanent key, and its
 //! metadata attributes are those of the metadata file beside the document
 //! in the release, the release version among them. The design is decision
-//! record 0008, `docs/decisions/0008-amazon-bedrock-knowledge-base-ingestion.md`,
+//! record 008, `docs/adr/ADR-008-amazon-bedrock-knowledge-base-ingestion.md`,
 //! and the loader's reference page is `docs/reference/loaders/kb.md`.
 //!
 //! The loader touches the service through one trait, [`Transport`], which

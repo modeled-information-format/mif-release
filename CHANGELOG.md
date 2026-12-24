@@ -18,6 +18,7 @@ of the tool. An entry names an interface version when a release changes one.
 
 ### Changed
 
+- **Documentation**: the repository follows the organization's style standard. Decision records move from `docs/decisions/NNNN-title.md` to `docs/adr/ADR-NNN-title.md` and keep their numbers; `docs/tutorial/` becomes `docs/tutorials/`; a set of MIF documents, once called a vault, is called a MIF bundle, and an Open Policy Agent bundle is always called an OPA bundle, so the guide to adopting the tool is now `docs/how-to/adopt-in-a-bundle.md`. On the site, each old address redirects to the new one. The site moves to Astro 7.5.3 and Starlight 0.43.4 and takes the organization's stylesheet. No command, option, interface, or output changes.
 - **Dependencies**: `jsonschema` 0.66.1 to 0.67.0. No code changed.
 - **Dependencies**: the `mif-*` crates move from 0.17.0 to 0.18.1, and the `mif-retrieval` crates to the commit that made the same move, so both use one version. `mif-frontmatter` 0.18 reads every line ending as `\n`. A record that has `\r\n` after its first line therefore gets a body without the `\r`, and a new checksum, once: `diff` and `build --previous` against a release made by an earlier version of the tool report such a record as changed. A file whose first line ends in `\r\n`, or that starts with a byte order mark, is read as a record from this release on, so a checkout on Windows with `core.autocrlf=true` gives the records, and the checksums, of a checkout elsewhere; before, every such file was passed over as not a record. ([#35](https://github.com/modeled-information-format/mif-release/pull/35))
 - **Dependencies**: the `mif-*` crates move from 0.15.0 to 0.17.0, and the `mif-retrieval` crates to the commit that made the same move, so both use one version. ([#29](https://github.com/modeled-information-format/mif-release/pull/29))
@@ -25,21 +26,21 @@ of the tool. An entry names an interface version when a release changes one.
 
 ### Fixed
 
-- **Documentation**: decision record 0015 is a valid Structured MADR record. It lacked the primary and secondary decision drivers, the advantages, disadvantages, and risks of each option, and the audit summary. The decision is unchanged.
+- **Documentation**: decision record 015 is a valid Structured MADR record. It lacked the primary and secondary decision drivers, the advantages, disadvantages, and risks of each option, and the audit summary. The decision is unchanged.
 - **Project**: the workflow `decisions.yml` validates every decision record with the organization's `structured-madr` action on each pull request, so a record that is not valid is found before the merge.
 
 ## [0.4.0] - 2026-12-16
 
 ### Added
 
-- **Command line 0.2.0**: `$XDG_CONFIG_HOME/mif-release/config.toml` sets a user's defaults for `--format`, `--source`, `--profile`, and `--consumers`. An option on the command line comes before the file, and no other option can be set there. A path in the file may start with `~`. `check`, `diff`, and `build` name the defaults they took in the `userDefaults` field of their output. A file that cannot be used stops a command only when the command needs it, with the problem `user-config-invalid`. Decision record 0015. ([#15](https://github.com/modeled-information-format/mif-release/pull/15))
+- **Command line 0.2.0**: `$XDG_CONFIG_HOME/mif-release/config.toml` sets a user's defaults for `--format`, `--source`, `--profile`, and `--consumers`. An option on the command line comes before the file, and no other option can be set there. A path in the file may start with `~`. `check`, `diff`, and `build` name the defaults they took in the `userDefaults` field of their output. A file that cannot be used stops a command only when the command needs it, with the problem `user-config-invalid`. Decision record 015. ([#15](https://github.com/modeled-information-format/mif-release/pull/15))
 
 ## [0.3.0] - 2026-12-12
 
 ### Added
 
-- **`knowledge` output 0.1.1**: five derived metadata fields, declared in the profile: a reference as a notation, an ancestor at a level, a relationship rolled up to a level, the count of a relationship, and the distinct values of a list attribute. A derived list holds each value once, sorted, and is left out when empty. The limit of 10 items in a list stays. Decision record 0014. ([#9](https://github.com/modeled-information-format/mif-release/pull/9), [#10](https://github.com/modeled-information-format/mif-release/pull/10))
-- **Fixtures**: a second invented vault, `vault-tool-lending`, under another ontology, with tests that fail if the code of the `knowledge` output holds a name either profile declares. ([#12](https://github.com/modeled-information-format/mif-release/pull/12))
+- **`knowledge` output 0.1.1**: five derived metadata fields, declared in the profile: a reference as a notation, an ancestor at a level, a relationship rolled up to a level, the count of a relationship, and the distinct values of a list attribute. A derived list holds each value once, sorted, and is left out when empty. The limit of 10 items in a list stays. Decision record 014. ([#9](https://github.com/modeled-information-format/mif-release/pull/9), [#10](https://github.com/modeled-information-format/mif-release/pull/10))
+- **Fixtures**: a second invented MIF bundle, `vault-tool-lending`, under another ontology, with tests that fail if the code of the `knowledge` output holds a name either profile declares. ([#12](https://github.com/modeled-information-format/mif-release/pull/12))
 
 ### Changed
 
@@ -49,7 +50,7 @@ of the tool. An entry names an interface version when a release changes one.
 
 ### Added
 
-- **Source contract 0.2.0**: a record's ontology version may be the word `latest`: the version of the definition the vault holds at the released commit. A release never says `latest`; the manifest and every record in the `graph` output name the exact version. Decision record 0013. ([#5](https://github.com/modeled-information-format/mif-release/pull/5))
+- **Source contract 0.2.0**: a record's ontology version may be the word `latest`: the version of the definition the MIF bundle holds at the released commit. A release never says `latest`; the manifest and every record in the `graph` output name the exact version. Decision record 013. ([#5](https://github.com/modeled-information-format/mif-release/pull/5))
 
 ### Changed
 
@@ -59,7 +60,7 @@ of the tool. An entry names an interface version when a release changes one.
 
 ### Added
 
-- The first release: the seven versioned interfaces with their schemas and reference pages; the commands `check`, `diff`, `build`, `verify`, `load`, and `describe`; seven outputs (`graph`, `tables`, `vocab`, `archimate`, `policy`, `schema`, `knowledge`); the loader contract with its conformance kit and four loaders (`tables`, `opa`, `site`, `kb`); change classification and the version rules; the invented fixture vault; and the reusable workflow a vault calls to release itself.
+- The first release: the seven versioned interfaces with their schemas and reference pages; the commands `check`, `diff`, `build`, `verify`, `load`, and `describe`; seven outputs (`graph`, `tables`, `vocab`, `archimate`, `policy`, `schema`, `knowledge`); the loader contract with its conformance kit and four loaders (`tables`, `opa`, `site`, `kb`); change classification and the version rules; the invented fixture MIF bundle; and the reusable workflow a MIF bundle calls to release itself.
 - An attested release pipeline: each release holds a Linux x86-64 binary in a `tar.gz` archive, its checksums, and a CycloneDX bill of materials, with build provenance and a signed verdict for each gate.
 
 [Unreleased]: https://github.com/modeled-information-format/mif-release/compare/v0.4.0...HEAD

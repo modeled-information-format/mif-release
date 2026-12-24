@@ -11,18 +11,18 @@ tags:
   - problem-details
 status: accepted
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-24
 author: zircote
 project: mif-release
 audience:
   - developers
   - architects
 related:
-  - 0001-seven-versioned-interfaces.md
-  - 0002-consume-mif-rs-from-crates-io.md
+  - ADR-001-seven-versioned-interfaces.md
+  - ADR-002-consume-mif-rs-from-crates-io.md
 ---
 
-# ADR-0003: Projection and Ontology APIs in mif-rs
+# ADR-003: Projection and Ontology APIs in mif-rs
 
 ## Status
 
@@ -106,6 +106,7 @@ same way `mif-rh` does. Raise an issue in `mif-rs` to move this into
 `mif-ontology`, and switch to it when it is released.
 
 **Technical Characteristics**:
+
 - One call to `parse_markdown` and `md_to_jsonld` per record.
 - Document validation by `mif_schema::validate_document`.
 - The type schema is wrapped as an object schema with `required` and
@@ -113,13 +114,16 @@ same way `mif-rh` does. Raise an issue in `mif-rs` to move this into
 - The interim code is one module, marked for removal.
 
 **Advantages**:
+
 - No heavy dependencies.
 - The source contract is enforced from the first build.
 
 **Disadvantages**:
+
 - A small amount of logic exists in two places until `mif-ontology` has it.
 
 **Risk Assessment**:
+
 - **Technical Risk**: Low. The type struct and the schema library are both
   already used by `mif-rs`.
 - **Schedule Risk**: Low.
@@ -131,12 +135,15 @@ same way `mif-rh` does. Raise an issue in `mif-rs` to move this into
 **Description**: Use `mif-rh`'s public pack loader.
 
 **Technical Characteristics**:
+
 - Adds `mif-rh`, `mif-embed`, `mif-store`, `candle`, and `rusqlite`.
 
 **Advantages**:
+
 - Entity types and relationships come from existing code.
 
 **Disadvantages**:
+
 - The validation function is private, so the check is still missing.
 - Large build and a larger supply chain for no use of embeddings.
 
@@ -144,6 +151,7 @@ same way `mif-rh` does. Raise an issue in `mif-rs` to move this into
 build plan names five crates that do not include `mif-rh`.
 
 **Risk Assessment**:
+
 - **Technical Risk**: Medium. Heavy native dependencies.
 - **Schedule Risk**: Medium. Longer builds on every platform.
 - **Ecosystem Risk**: Medium. Ties a release tool to the research engine.
@@ -153,15 +161,19 @@ build plan names five crates that do not include `mif-rh`.
 **Description**: Change `mif-ontology` first and build on the new version.
 
 **Technical Characteristics**:
+
 - No interim code.
 
 **Advantages**:
+
 - One implementation from the start.
 
 **Disadvantages**:
+
 - The interface stage and the release core wait on another repository.
 
 **Risk Assessment**:
+
 - **Technical Risk**: Low.
 - **Schedule Risk**: High. The first build blocks on an outside release.
 - **Ecosystem Risk**: Low.
@@ -210,6 +222,7 @@ The decision is met when `check` rejects a fixture record with an invalid
 attribute, and the workspace depends on no `mif-rs` crate beyond the five.
 
 How it was met:
+
 - `crates/mif-release-core/src/ontology.rs` only calls `mif-ontology`. It
   reads no ontology file and applies no schema itself.
 - The fixture releases built with the released check are byte for byte the
@@ -217,8 +230,8 @@ How it was met:
 
 ## Related Decisions
 
-- [ADR-0001: Seven Versioned Interfaces Lead the Build](0001-seven-versioned-interfaces.md) - the rule against reimplementing.
-- [ADR-0002: Consume mif-rs from crates.io](0002-consume-mif-rs-from-crates-io.md) - why an upstream change waits for a release.
+- [ADR-001: Seven Versioned Interfaces Lead the Build](ADR-001-seven-versioned-interfaces.md) - the rule against reimplementing.
+- [ADR-002: Consume mif-rs from crates.io](ADR-002-consume-mif-rs-from-crates-io.md) - why an upstream change waits for a release.
 
 ## Links
 
@@ -229,7 +242,7 @@ How it was met:
 
 - **Date:** 2026-12-12
 - **Source:** `repos/mif-rs/crates/mif-frontmatter/src/lib.rs`, `repos/mif-rs/crates/mif-ontology/src/lib.rs`, `repos/mif-rs/crates/mif-ontology/src/entity_type.rs`, `repos/mif-rs/crates/mif-rh/src/ontology_pack.rs`, `repos/mif-rs/crates/mif-rh/src/resolve.rs`, `repos/mif-rs/crates/mif-problem/src/lib.rs`, all read 2026-12-12.
-- **Related ADRs:** 0001, 0002
+- **Related ADRs:** 001, 002
 
 ## Audit
 
@@ -249,3 +262,17 @@ How it was met:
 entity check as a standing approach. The work is merged in `mif-rs` (pull request 228, commit `f05a4ac`) and released as 0.14.0 on 2026-12-12 (tag `v0.14.0`, all twelve crates on crates.io).
 
 **Action Required:** None. With `mif-rs` 0.14.0 from crates.io and the interim module deleted, `just check` passes with all 155 tests, and `just acceptance` reports no unmet measure.
+
+### 2026-12-24
+
+**Status:** Pending
+
+**Findings:**
+
+| Finding | Files | Lines | Assessment |
+|---------|-------|-------|------------|
+| The record moved from `docs/decisions/0003-*.md` to this file, references to other records took their three-digit numbers, and blank lines were added around lists. The owner approved the terminology and spacing changes on 2026-12-24 | `docs/adr/ADR-003-projection-and-ontology-apis.md` | - | wording and layout only |
+
+**Summary:** The decision is unchanged. Only the record's wording, name, and layout changed, to follow the organization's style guide. The status is carried over from the entry of 2026-12-12.
+
+**Action Required:** None.

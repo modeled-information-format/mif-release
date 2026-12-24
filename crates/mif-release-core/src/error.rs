@@ -11,7 +11,7 @@ use serde::Serialize;
 ///
 /// `mif-problem`'s own `ProblemMeta::type_uri` points at the `mif-rs` error
 /// pages, so this tool builds its problem details with its own base
-/// (docs/decisions/0003).
+/// (docs/adr/ADR-003).
 pub const PROBLEM_TYPE_BASE_URI: &str =
     "https://modeled-information-format.github.io/mif-release/reference/problems";
 

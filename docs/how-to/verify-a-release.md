@@ -6,30 +6,30 @@ description: Check a release you received before you use it, pin it, and read it
 
 # Verify a release as a consumer
 
-You have been told that a vault published a release, and your system reads
+You have been told that a MIF bundle published a release, and your system reads
 it. This guide checks the release before you use it. You need the GitHub
 command line, `gh`, signed in, and `jq` for the reading steps.
 
-Below, `OWNER/VAULT` is the vault's repository, `vault` is the name its
+Below, `OWNER/BUNDLE` is the MIF bundle's repository, `bundle` is the name its
 archives start with, and `0.2.0` is the release.
 
-> No release of a vault is published yet, so the `gh` commands in steps 1 and
-> 2 were not run on a vault's release. The same two commands, download and
+> No release of a MIF bundle is published yet, so the `gh` commands in steps 1 and
+> 2 were not run on a MIF bundle's release. The same two commands, download and
 > `gh attestation verify`, were run on `mif-release`'s own releases 0.1.0, 0.2.0, 0.3.0, and 0.4.0 and
 > passed. Every other command was run on a release built from the fixture
-> vault.
+> MIF bundle.
 
 ## 1. Get the release archive and check its attestation
 
 ```bash
-gh release download v0.2.0 --repo OWNER/VAULT --pattern 'vault-0.2.0.tar.gz*' --dir assets
+gh release download v0.2.0 --repo OWNER/BUNDLE --pattern 'bundle-0.2.0.tar.gz*' --dir assets
 ```
 
-This fetches the archive, `vault-0.2.0.tar.gz`, and its checksum file,
-`vault-0.2.0.tar.gz.sha256`.
+This fetches the archive, `bundle-0.2.0.tar.gz`, and its checksum file,
+`bundle-0.2.0.tar.gz.sha256`.
 
 ```bash
-gh attestation verify assets/vault-0.2.0.tar.gz --repo OWNER/VAULT
+gh attestation verify assets/bundle-0.2.0.tar.gz --repo OWNER/BUNDLE
 ```
 
 A pass says the archive was built by a workflow run of that repository and
@@ -39,11 +39,11 @@ The checksum file guards against a damaged download and nothing more, since
 it comes from the same place as the archive:
 
 ```bash
-(cd assets && shasum -a 256 -c vault-0.2.0.tar.gz.sha256)
+(cd assets && shasum -a 256 -c bundle-0.2.0.tar.gz.sha256)
 ```
 
 ```text
-vault-0.2.0.tar.gz: OK
+bundle-0.2.0.tar.gz: OK
 ```
 
 ## 2. Get the tool and check its attestation
@@ -72,7 +72,7 @@ instead: `cargo build --release -p mif-release-cli`.
 ## 3. Unpack the release
 
 ```bash
-mkdir received && tar -xzf assets/vault-0.2.0.tar.gz -C received
+mkdir received && tar -xzf assets/bundle-0.2.0.tar.gz -C received
 ```
 
 Unpack into an empty directory. A file that the manifest does not list fails
@@ -107,17 +107,17 @@ verify FAILED: release 0.2.0, manifest sha256 21a945d7d3b299beebe40f57cd91afb936
   - checksum mismatch: tables/constraint.csv does not match the size and checksum in the manifest [tables/constraint.csv]
 ```
 
-Do not use a release that fails. Ask the vault's owner for a new one; a
+Do not use a release that fails. Ask the MIF bundle's owner for a new one; a
 published release is never repaired in place.
 
-`verify` reads only the directory. It needs no vault, no network, and no
+`verify` reads only the directory. It needs no MIF bundle, no network, and no
 credentials.
 
 ## 5. Know what the two checks establish
 
 | Question | Answered by |
 |---|---|
-| Was this archive built by the vault's own workflow, and is it unchanged since? | The attestation, step 1 |
+| Was this archive built by the MIF bundle's own workflow, and is it unchanged since? | The attestation, step 1 |
 | Is the tool I am checking with the one its repository built? | The attestation, step 2 |
 | Does the directory hold exactly the files its manifest lists, each with the size and checksum the manifest gives? | `verify`: `layout` and `checksums` |
 | Does each output pass the check that output declares? | `verify`: one line for each output |
@@ -128,7 +128,7 @@ What `verify` does not establish:
 - **Who made the release.** `verify` checks a directory against its own
   manifest. A directory rebuilt by someone else, with a manifest to match,
   passes. The attestation and the pin in step 7 cover that.
-- **That the records are right.** It reads no source vault and judges no
+- **That the records are right.** It reads no source MIF bundle and judges no
   content.
 - **That the ArchiMate file is valid against The Open Group's schema.**
   `verify` checks that file's structure only: well-formed, in the exchange
@@ -137,7 +137,7 @@ What `verify` does not establish:
   The schema is not shipped with the tool. If you import that file, validate
   it against the published schema yourself. See
   [the archimate output](../reference/outputs/archimate.md#check) and
-  [decision 0011](../decisions/0011-check-and-verify-scope.md).
+  [decision 011](../adr/ADR-011-check-and-verify-scope.md).
 - **That a target holds this release.** That is a loader's `drift`.
 
 Each output's reference page states its check under "Check".
@@ -161,7 +161,7 @@ da65bede6ae6878f624319877ff4a071b4cb4ece
 | `formatVersion` | Accept the release if you know the major number. Ignore fields and directories you do not know. |
 | `release.version` | The version to record wherever you keep what you loaded. |
 | `release.previousVersion` | The release this one follows. If it is not the one you hold, read the change list of each release between. |
-| `release.sourceCommit` | The commit of the vault the release was built from. |
+| `release.sourceCommit` | The commit of the MIF bundle the release was built from. |
 | `release.date` | The committer date of that commit, not the time of the build. |
 | `outputs` | The outputs the release holds, each with its version. |
 | `files` | Every file except the manifest, with its `size`, `sha256`, and `mediaType`. |
@@ -235,7 +235,7 @@ Then ask `changes.json` three questions.
    a major change raises only the minor number, so read this field, not the
    version.
 
-2. Which changes name your system? The vault's owner registers each
+2. Which changes name your system? The MIF bundle's owner registers each
    consumer by a name; use yours.
 
    ```bash
@@ -254,14 +254,18 @@ Then ask `changes.json` three questions.
    jq -r '.changes[] | [.kind, .level, .key, .attribute] | @tsv' received/changes.json
    ```
 
+<!-- markdownlint-disable MD010 -->
+
    ```text
    renamed	minor	b92f5daf-8738-51a4-acb9-d19a1fe42569	name
    ```
 
+<!-- markdownlint-enable MD010 -->
+
 A change names a consumer only for what the registry says that consumer
 depends on. If your system is not registered, or relies on something its
 entry does not list, no change will name it: read the whole list, and ask
-the vault's owner to correct the entry. The kinds of change are in the
+the MIF bundle's owner to correct the entry. The kinds of change are in the
 [Release format](../reference/release-format.md#change-kinds-and-levels).
 
 ## Related
@@ -270,6 +274,6 @@ the vault's owner to correct the entry. The kinds of change are in the
 - [Command line](../reference/command-line.md)
 - [Consumer registry](../reference/consumer-registry.md)
 - [The archimate output](../reference/outputs/archimate.md)
-- [Decision 0011: what check and verify each establish](../decisions/0011-check-and-verify-scope.md)
+- [Decision 011: what check and verify each establish](../adr/ADR-011-check-and-verify-scope.md)
 - [Loader contract](../reference/loader-contract.md)
-- [Adopt mif-release in a vault](adopt-in-a-vault.md)
+- [Adopt mif-release in a MIF bundle](adopt-in-a-bundle.md)

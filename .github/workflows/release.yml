@@ -18,7 +18,7 @@ name: Release
 # after it (attestation, verification, publish) follow the organization's
 # attested release architecture unchanged.
 #
-# This releases the tool. A vault that uses the tool releases its records with
+# This releases the tool. A MIF bundle that uses the tool releases its records with
 # adopter-release.yml, which is a separate workflow.
 
 "on":

@@ -8,17 +8,17 @@ tags:
   - license
 status: accepted
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-24
 author: zircote
 project: mif-release
 audience:
   - developers
   - maintainers
 related:
-  - 0006-template-and-automation-identities.md
+  - ADR-006-template-and-automation-identities.md
 ---
 
-# ADR-0004: MIT License
+# ADR-004: MIT License
 
 ## Status
 
@@ -67,16 +67,20 @@ The owner chose MIT on 2026-12-12.
 **Description**: License the repository and every crate MIT.
 
 **Technical Characteristics**:
+
 - `LICENSE` holds the MIT text.
 - `license = "MIT"` in the workspace manifest.
 
 **Advantages**:
+
 - Matches `mif-rs` and most tools in the organization.
 
 **Disadvantages**:
+
 - No explicit patent grant.
 
 **Risk Assessment**:
+
 - **Technical Risk**: Low.
 - **Schedule Risk**: Low.
 - **Ecosystem Risk**: Low.
@@ -86,15 +90,19 @@ The owner chose MIT on 2026-12-12.
 **Description**: Keep the license file the template ships.
 
 **Technical Characteristics**:
+
 - No change to the instantiated `LICENSE`.
 
 **Advantages**:
+
 - Explicit patent grant.
 
 **Disadvantages**:
+
 - Differs from the crates the tool is built on.
 
 **Risk Assessment**:
+
 - **Technical Risk**: Low.
 - **Schedule Risk**: Low.
 - **Ecosystem Risk**: Low.
@@ -104,15 +112,19 @@ The owner chose MIT on 2026-12-12.
 **Description**: The dual license common in Rust projects.
 
 **Technical Characteristics**:
+
 - Two license files.
 
 **Advantages**:
+
 - Familiar to Rust users.
 
 **Disadvantages**:
+
 - No repository in the organization uses it.
 
 **Risk Assessment**:
+
 - **Technical Risk**: Low.
 - **Schedule Risk**: Low.
 - **Ecosystem Risk**: Low.
@@ -145,12 +157,13 @@ The decision is met when `LICENSE`, the workspace manifest, and the README
 all say MIT.
 
 Mitigations:
-- The template difference is noted in ADR-0006 so a template update does
+
+- The template difference is noted in ADR-006 so a template update does
   not undo it.
 
 ## Related Decisions
 
-- [ADR-0006: Template and Automation Identities](0006-template-and-automation-identities.md) - the template this repository was made from.
+- [ADR-006: Template and Automation Identities](ADR-006-template-and-automation-identities.md) - the template this repository was made from.
 
 ## Links
 
@@ -160,7 +173,7 @@ Mitigations:
 
 - **Date:** 2026-12-12
 - **Source:** `repos/.github` and the `LICENSE` files of the organization's repositories, read 2026-12-12; the owner's answer of 2026-12-12.
-- **Related ADRs:** 0006
+- **Related ADRs:** 006
 
 ## Audit
 
@@ -179,3 +192,17 @@ Mitigations:
 foundation stage.
 
 **Action Required:** None. `LICENSE`, the manifest, and the README agree, checked 2026-12-12.
+
+### 2026-12-24
+
+**Status:** Pending
+
+**Findings:**
+
+| Finding | Files | Lines | Assessment |
+|---------|-------|-------|------------|
+| The record moved from `docs/decisions/0004-*.md` to this file, references to other records took their three-digit numbers, and blank lines were added around lists. The owner approved the terminology and spacing changes on 2026-12-24 | `docs/adr/ADR-004-mit-license.md` | - | wording and layout only |
+
+**Summary:** The decision is unchanged. Only the record's wording, name, and layout changed, to follow the organization's style guide. The status is carried over from the entry of 2026-12-12.
+
+**Action Required:** None.

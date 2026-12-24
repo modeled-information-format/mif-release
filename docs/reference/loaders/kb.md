@@ -11,7 +11,7 @@ Loader version: 0.4.0
 Ingests one text document for each record of a release into a Custom data
 source of an Amazon Bedrock managed knowledge base, by direct ingestion. The
 design and its sources are in
-[decision record 0008](../../decisions/0008-amazon-bedrock-knowledge-base-ingestion.md).
+[decision record 008](../../adr/ADR-008-amazon-bedrock-knowledge-base-ingestion.md).
 
 **This loader has never been run against a real Amazon Bedrock knowledge
 base.** It is written from the AWS documentation and tested against a
@@ -137,7 +137,7 @@ allows. On that rule the loader's identity needs, on the knowledge base:
 | `bedrock:IngestKnowledgeBaseDocuments` | `apply` |
 | `bedrock:GetKnowledgeBaseDocuments` | `apply` |
 
-The pages read for decision record 0008 do not hold a policy for a managed
+The pages read for decision record 008 do not hold a policy for a managed
 knowledge base's Custom data source, and do not say whether direct
 ingestion needs any further action. Treat the table as the least the loader
 can need, and expect the first real run to settle it. The loader needs no
@@ -187,11 +187,15 @@ nothing about what they hold:
 | `apply` | Sends every document every time. Overwriting by identifier keeps that safe; a second `apply` is not a no-op. |
 | `drift` | Reports `missing` and `unexpected` only. A listed document is not compared and is not reported as `changed`. `targetRelease` is null, and there is never a `version-mismatch`. |
 
+<!-- markdownlint-disable MD038 -->
+
 The document schema has no field for such a note, so the loader says so in
 `target`, which in this mode ends with ` (release version not read back)`
 in the plan, the result, and the drift document. A drift document that is
 `inSync` in this mode says that every record has a document and no other
 document is present, and no more than that.
+
+<!-- markdownlint-enable MD038 -->
 
 ## The Amazon S3 route
 

@@ -22,7 +22,7 @@ homepage = "https://mif-spec.dev"
 [workspace.dependencies]
 # The MIF crates this tool is built on. Document parsing, projection, ontology
 # resolution, validation, and problem details come from these and are never
-# reimplemented here (docs/decisions/0002, 0003).
+# reimplemented here (docs/adr/ADR-002, ADR-003).
 mif-core = "0.18.1"
 mif-frontmatter = "0.18.1"
 mif-ontology = "0.18.1"

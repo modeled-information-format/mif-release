@@ -9,17 +9,17 @@ tags:
   - outputs
 status: accepted
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-24
 author: zircote
 project: mif-release
 audience:
   - developers
   - architects
 related:
-  - 0001-seven-versioned-interfaces.md
+  - ADR-001-seven-versioned-interfaces.md
 ---
 
-# ADR-0009: A Release Carries an Index, and Adding an Output Changes No Interface Version
+# ADR-009: A Release Carries an Index, and Adding an Output Changes No Interface Version
 
 ## Status
 
@@ -58,19 +58,23 @@ Second, the first draft listed the outputs in the release format itself, so addi
 **Description**: The release format becomes 0.2.0. `index.json` holds the types with their contract, every record by permanent key, and the relationships. The manifest lists whichever outputs the profile selects; the format does not name them.
 
 **Technical Characteristics**:
+
 - `index.json` is covered by the manifest's checksums and by `verify`.
 - An output is identified by its name and its own version in the manifest.
 - Adding an output: the module, one registry line, the reference page, the profile entry; plus the regenerated expected result and, where wanted, `tests/<name>.rs`. `scripts/check-output-addition.sh` enforces this.
 
 **Advantages**:
+
 - Loaders and the classifier read one stable file.
 - A new output raises no interface version.
 
 **Disadvantages**:
+
 - One more file in every release.
 - The four-places rule is stated as four places plus generated or optional files.
 
 **Risk Assessment**:
+
 - **Technical Risk**: Low. Tested by the conformance and golden tests.
 - **Schedule Risk**: Low.
 - **Ecosystem Risk**: Low. The format is below 1.0 and has no outside consumer yet.
@@ -80,18 +84,22 @@ Second, the first draft listed the outputs in the release format itself, so addi
 **Description**: No index. Each loader picks an output to read records from.
 
 **Technical Characteristics**:
+
 - No format change.
 
 **Advantages**:
+
 - Smaller release.
 
 **Disadvantages**:
+
 - A change to that output's shape breaks loaders that do not carry it.
 - A profile that drops that output breaks those loaders.
 
 **Disqualifying Factor**: It couples unrelated loaders to one output.
 
 **Risk Assessment**:
+
 - **Technical Risk**: Medium.
 - **Schedule Risk**: Low.
 - **Ecosystem Risk**: Medium.
@@ -121,7 +129,7 @@ Met when `check-output-addition.sh` passes for an added output and the loader ki
 
 ## Related Decisions
 
-- [ADR-0001](0001-seven-versioned-interfaces.md) - the seven interfaces these decisions change or apply.
+- [ADR-001](ADR-001-seven-versioned-interfaces.md) - the seven interfaces these decisions change or apply.
 
 ## Links
 
@@ -133,7 +141,7 @@ Met when `check-output-addition.sh` passes for an added output and the loader ki
 
 - **Date:** 2026-12-12
 - **Source:** The build of the first fixture release and the loader stage in this repository.
-- **Related ADRs:** 0001
+- **Related ADRs:** 001
 
 ## Audit
 
@@ -151,3 +159,17 @@ Met when `check-output-addition.sh` passes for an added output and the loader ki
 **Summary:** Recorded during the first build. Checked again at the acceptance review.
 
 **Action Required:** None beyond the items in the table.
+
+### 2026-12-24
+
+**Status:** Pending
+
+**Findings:**
+
+| Finding | Files | Lines | Assessment |
+|---------|-------|-------|------------|
+| The record moved from `docs/decisions/0009-*.md` to this file, references to other records took their three-digit numbers, and blank lines were added around lists. The owner approved the terminology and spacing changes on 2026-12-24 | `docs/adr/ADR-009-release-index-and-output-independence.md` | - | wording and layout only |
+
+**Summary:** The decision is unchanged. Only the record's wording, name, and layout changed, to follow the organization's style guide. The status is carried over from the entry of 2026-12-12.
+
+**Action Required:** None.

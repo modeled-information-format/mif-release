@@ -1,5 +1,5 @@
 ---
-# What an adopter's repository holds to release its vault: this one file.
+# What an adopter's repository holds to release its MIF bundle: this one file.
 # Pushing a version tag such as v0.1.0 checks, builds, attests, verifies,
 # and publishes the release.
 name: Release

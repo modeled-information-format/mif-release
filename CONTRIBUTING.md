@@ -57,7 +57,7 @@ documentation build, `cargo deny`, and the content scan. It is what
   `crates/mif-release-core/schemas/interfaces.json`, and the tests together.
 - **Never reimplement `mif-rs`.** Parsing, projection, ontology resolution,
   and validation come from the `mif-rs` crates.
-- **No content from a real vault.** The fixtures are invented. `just scan` is
+- **No content from a real MIF bundle.** The fixtures are invented. `just scan` is
   the gate.
 - **No credentials** anywhere in the repository, and no real cloud calls in
   tests.
@@ -70,8 +70,8 @@ write a loader, follow [Write a loader](docs/how-to/write-a-loader.md).
 ## Documentation
 
 The documentation is in `docs/`, by [Diátaxis](https://diataxis.fr/) type:
-`tutorial/`, `how-to/`, `reference/`, and `explanation/`. A decision is a
-[Structured MADR](https://smadr.dev/) record under `docs/decisions/`. Keep a
+`tutorials/`, `how-to/`, `reference/`, and `explanation/`. A decision is a
+[Structured MADR](https://smadr.dev/) record under `docs/adr/`. Keep a
 page true to the code: when behavior changes, the page changes in the same
 commit.
 
@@ -93,7 +93,7 @@ npm run check-links  # every internal link of the built pages
 npm run dev          # serve it at http://localhost:4321/mif-release
 ```
 
-A new page under one of the four Diátaxis folders or `docs/decisions/` is
+A new page under one of the four Diátaxis folders or `docs/adr/` is
 picked up without further change. Add a row for it to `docs/README.md`.
 
 ## Workflows

@@ -25,12 +25,16 @@ Relative to the output's directory the patterns are `{key}.md` and
 of the release has both files, whatever its release status: a retired record
 keeps its document.
 
+<!-- markdownlint-disable MD038 -->
+
 A document holds, in order: a line `# ` and the record's name; a blank line;
 the lines `Notation: `, `Type: `, and `Status: `, each followed by the
 record's notation, entity type, and release status; a blank line; and the
 record's body text with leading and trailing white space removed, followed by
 one line end. When the body is empty the document ends after the `Status: `
 line.
+
+<!-- markdownlint-enable MD038 -->
 
 A metadata file is in the Amazon Bedrock S3 metadata file form: one object
 with one member, `metadataAttributes`, which is an object with these members.
@@ -156,7 +160,7 @@ attribute when:
 It fails with a problem that names the output and the record when a metadata
 file is larger than 10240 bytes.
 
-`check` tries a vault against every output the profile lists, so a record
+`check` tries a MIF bundle against every output the profile lists, so a record
 over one of these limits fails `check` too, with the same problem. A list
 that can hold more than 10 items, such as the records a rule binds, cannot
 be carried whole as a metadata attribute. Carry it as a

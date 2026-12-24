@@ -35,11 +35,14 @@ export default function remarkRepoLinks(options) {
   const base = options.base.replace(/\/+$/, "");
   const githubRepo = options.githubRepo.replace(/\/+$/, "");
 
-  // The route of a page, from its path under the content folder.
+  // The route of a page, from its path under the content folder. Starlight
+  // writes a route in lower case, so docs/adr/ADR-001-title.md is served at
+  // adr/adr-001-title/. The site's host tells the two apart.
   function routeFor(contentRelative) {
     const slug = toPosix(contentRelative)
       .replace(/\.mdx?$/, "")
-      .replace(/(^|\/)index$/, "");
+      .replace(/(^|\/)index$/, "")
+      .toLowerCase();
     return slug ? `${base}/${slug}/` : `${base}/`;
   }
 
@@ -88,7 +91,7 @@ export default function remarkRepoLinks(options) {
       }
     });
 
-    const isDecision = toPosix(relative(repoRoot, real)).startsWith("docs/decisions/");
+    const isDecision = toPosix(relative(repoRoot, real)).startsWith("docs/adr/");
     const first = tree.children.findIndex((node) => node.type !== "yaml" && node.type !== "toml");
     if (first !== -1 && tree.children[first].type === "heading" && tree.children[first].depth === 1) {
       if (isDecision) {

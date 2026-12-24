@@ -51,7 +51,7 @@ reports an unmet rule by its name.
 ## Items
 
 Most loaders hold one item in the target for each record, identified by the
-permanent key. A loader whose target is a whole artifact, such as a bundle or
+permanent key. A loader whose target is a whole artifact, such as an OPA bundle or
 a set of pages, identifies each item by a path. Where one such item belongs to one record,
 as a record's page does, the path holds the permanent key and the item
 carries the key as well; otherwise the key is left out.
@@ -202,7 +202,7 @@ for that is later work.
 | Loader | Target | Records the version in |
 |---|---|---|
 | [`tables`](loaders/tables.md) | A directory of table files. The reference loader. | A marker file in the directory |
-| [`opa`](loaders/opa.md) | An Open Policy Agent (OPA) bundle | The bundle manifest's revision |
+| [`opa`](loaders/opa.md) | An Open Policy Agent (OPA) bundle | The OPA bundle manifest's revision |
 | [`site`](loaders/site.md) | Static pages and Confluence page bodies with a page manifest | Every page and the page manifest |
 | [`kb`](loaders/kb.md) | An Amazon Bedrock managed knowledge base | A metadata attribute on every document |
 | [`retrieval-index`](loaders/retrieval-index.md) | The index that `mif-retrieval` searches | The `release_version` entry of the index |

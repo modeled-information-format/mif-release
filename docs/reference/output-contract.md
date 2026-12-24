@@ -41,7 +41,7 @@ Every output returns a descriptor. The `describe` command prints them.
 
 ### `reads`
 
-An output reads the release model only. It never reads the source vault or
+An output reads the release model only. It never reads the source MIF bundle or
 another output's files.
 
 | Value | What it is |

@@ -10,18 +10,18 @@ tags:
   - founding
 status: accepted
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-24
 author: zircote
 project: mif-release
 audience:
   - developers
   - architects
 related:
-  - 0002-consume-mif-rs-from-crates-io.md
-  - 0003-projection-and-ontology-apis.md
+  - ADR-002-consume-mif-rs-from-crates-io.md
+  - ADR-003-projection-and-ontology-apis.md
 ---
 
-# ADR-0001: Seven Versioned Interfaces Lead the Build
+# ADR-001: Seven Versioned Interfaces Lead the Build
 
 ## Status
 
@@ -31,13 +31,13 @@ Accepted
 
 ### Background and Problem Statement
 
-`mif-release` turns a vault of typed MIF records into numbered, immutable,
+`mif-release` turns a MIF bundle of typed records into numbered, immutable,
 verifiable releases. It carries each release to consuming systems through
 loaders. The owner settled the founding decisions on 2026-12-12, before the
 build started. This record states them so that later records can refer to
 them.
 
-The tool must serve any MIF vault. It must also stay open to outputs and
+The tool must serve any MIF bundle. It must also stay open to outputs and
 loaders that do not exist yet. Both needs fail if the contracts between the
 parts live only in code.
 
@@ -58,7 +58,7 @@ parts live only in code.
 1. **Additions must not be held back by unclear interfaces**: a later output
    or loader is written against documents and a conformance kit, with no
    knowledge of the rest of the code.
-2. **Any vault can adopt the tool**: nothing in the repository names an
+2. **Any MIF bundle can adopt the tool**: nothing in the repository names an
    adopter. A profile carries everything specific to an ontology.
 3. **Consumers need a key that survives a rename or a move**: matching on a
    name or a hierarchical code breaks when either changes.
@@ -78,6 +78,7 @@ parts live only in code.
 the core generic and put ontology specifics in a profile.
 
 **Technical Characteristics**:
+
 - Seven interfaces: source contract, profile, release format, output
   contract, loader contract, consumer registry, command line.
 - Each has a schema file, a reference page, its own version, and a test
@@ -88,16 +89,19 @@ the core generic and put ontology specifics in a profile.
   `mif-problem`. Parsing, projection, and validation are never reimplemented.
 
 **Advantages**:
+
 - A new output or loader has a written contract and a kit that names each
   unmet rule.
 - The first profile, for the `enterprise-architecture` ontology's
   `business-capability` and `constraint` types, is one profile among many.
 
 **Disadvantages**:
+
 - More documents to write and keep in step before any output exists.
 - Seven version numbers to manage.
 
 **Risk Assessment**:
+
 - **Technical Risk**: Low. The schemas are plain JSON Schema.
 - **Schedule Risk**: Medium. The interface stage delays the first output.
 - **Ecosystem Risk**: Low. The crates it builds on are published.
@@ -108,22 +112,26 @@ the core generic and put ontology specifics in a profile.
 types and extract interfaces once a second use appears.
 
 **Technical Characteristics**:
+
 - Type names and attribute names in code.
 - No profile file.
 
 **Advantages**:
+
 - Faster to a first release.
 
 **Disadvantages**:
+
 - A second ontology needs a rewrite, not a profile.
 - Outside loaders have nothing stable to build against.
 
 **Disqualifying Factor**: The owner decided the tool is generic.
 
 **Risk Assessment**:
+
 - **Technical Risk**: Medium. Later extraction changes every output.
 - **Schedule Risk**: Low at first, high later.
-- **Ecosystem Risk**: High. Other vaults could not adopt it.
+- **Ecosystem Risk**: High. Other MIF bundles could not adopt it.
 
 ## Decision
 
@@ -180,14 +188,15 @@ page, a version, and a passing test that fails when code and schema
 disagree.
 
 Mitigations:
+
 - The source contract page states which identifier is the key.
 - The ontology comment is raised with the ontology's maintainers as a
   follow-up, in that repository.
 
 ## Related Decisions
 
-- [ADR-0002: Consume mif-rs from crates.io](0002-consume-mif-rs-from-crates-io.md) - how the crates are taken.
-- [ADR-0003: Projection and Ontology APIs](0003-projection-and-ontology-apis.md) - what the crates expose and what they do not.
+- [ADR-002: Consume mif-rs from crates.io](ADR-002-consume-mif-rs-from-crates-io.md) - how the crates are taken.
+- [ADR-003: Projection and Ontology APIs](ADR-003-projection-and-ontology-apis.md) - what the crates expose and what they do not.
 
 ## Links
 
@@ -198,7 +207,7 @@ Mitigations:
 
 - **Date:** 2026-12-12
 - **Source:** The build plan and the owner's decisions of 2026-12-12.
-- **Related ADRs:** 0002, 0003
+- **Related ADRs:** 002, 003
 
 ## Audit
 
@@ -212,9 +221,23 @@ Mitigations:
 |---------|-------|-------|------------|
 | Ontology header comment names `entity_id` as the stable identifier | `repos/ontologies/ontologies/enterprise-architecture.ontology.yaml` | 15-17 | corrected 2026-12-12: the comment names the document `id`, citing the MIF specification, section 4.1. Merged into the ontologies repository as pull request 122 (commit `30199f1`); the fixture copy here is corrected too |
 | Seven interfaces implemented, each with a schema, a page, a version, and a test named for it | `scripts/acceptance.sh`, measure 1 | - | done 2026-12-12; 14 tests pass |
-| A release built and verified from a real vault, the measure set before version 1.0 | - | - | done 2026-12-12 with `mif-release` 0.2.0, by the commissioning session, on one machine from a clean clone: `check` passed, `build` wrote all seven outputs, `verify` passed on each, and a second build of the same commit was byte for byte the same. Not attested and not published. Nothing of the vault is kept here |
+| A release built and verified from a real MIF bundle, the measure set before version 1.0 | - | - | done 2026-12-12 with `mif-release` 0.2.0, by the commissioning session, on one machine from a clean clone: `check` passed, `build` wrote all seven outputs, `verify` passed on each, and a second build of the same commit was byte for byte the same. Not attested and not published. Nothing of the MIF bundle is kept here |
 
 **Summary:** Founding decisions recorded. The interfaces are written in the
 build's interface stage.
+
+**Action Required:** None.
+
+### 2026-12-24
+
+**Status:** Pending
+
+**Findings:**
+
+| Finding | Files | Lines | Assessment |
+|---------|-------|-------|------------|
+| Terminology: "vault" became "MIF bundle". The record moved from `docs/decisions/0001-*.md` to this file, references to other records took their three-digit numbers, and blank lines were added around lists. The owner approved the terminology and spacing changes on 2026-12-24 | `docs/adr/ADR-001-seven-versioned-interfaces.md` | - | wording and layout only |
+
+**Summary:** The decision is unchanged. Only the record's wording, name, and layout changed, to follow the organization's style guide. The status is carried over from the entry of 2026-12-12.
 
 **Action Required:** None.

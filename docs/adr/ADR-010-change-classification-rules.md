@@ -10,17 +10,17 @@ tags:
   - consumers
 status: accepted
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-24
 author: zircote
 project: mif-release
 audience:
   - developers
   - architects
 related:
-  - 0001-seven-versioned-interfaces.md
+  - ADR-001-seven-versioned-interfaces.md
 ---
 
-# ADR-0010: Change Classification Rules for Renames, Corrections, and Consumers
+# ADR-010: Change Classification Rules for Renames, Corrections, and Consumers
 
 ## Status
 
@@ -60,17 +60,21 @@ One step of the fixture history was also amended. In step 04 a record moves to a
 **Description**: Three rules, each documented on the release format and consumer registry pages.
 
 **Technical Characteristics**:
+
 - An attribute removed and an attribute added in the same type are one rename when every record's value under the old name equals its value under the new, and at least one of those values is not null.
 - Corrections are found in a final pass over records no other change accounts for.
 - A consumer concerns a record type only when its `dependsOn` names the type or a relationship that touches it.
 
 **Advantages**:
+
 - Levels and notices match what a person would say happened.
 
 **Disadvantages**:
+
 - Rename detection is a heuristic: two attributes swapped with equal values would be read as a rename.
 
 **Risk Assessment**:
+
 - **Technical Risk**: Medium. Guarded by the fixture history test at every step.
 - **Schedule Risk**: Low.
 - **Ecosystem Risk**: Low.
@@ -80,18 +84,22 @@ One step of the fixture history was also amended. In step 04 a record moves to a
 **Description**: Report removal and addition, every correction, and every consumer.
 
 **Technical Characteristics**:
+
 - No heuristics.
 
 **Advantages**:
+
 - Simple.
 
 **Disadvantages**:
+
 - A rename becomes a breaking release.
 - Consumers are told of changes that do not concern them.
 
 **Disqualifying Factor**: It defeats the purpose of naming consumers.
 
 **Risk Assessment**:
+
 - **Technical Risk**: Low.
 - **Schedule Risk**: Low.
 - **Ecosystem Risk**: High. Notices lose their meaning.
@@ -120,7 +128,7 @@ Met when `the_fixture_history_yields_the_expected_level_and_consumers_at_every_s
 
 ## Related Decisions
 
-- [ADR-0001](0001-seven-versioned-interfaces.md) - the seven interfaces these decisions change or apply.
+- [ADR-001](ADR-001-seven-versioned-interfaces.md) - the seven interfaces these decisions change or apply.
 
 ## Links
 
@@ -132,7 +140,7 @@ Met when `the_fixture_history_yields_the_expected_level_and_consumers_at_every_s
 
 - **Date:** 2026-12-12
 - **Source:** The build of the first fixture release and the loader stage in this repository.
-- **Related ADRs:** 0001
+- **Related ADRs:** 001
 
 ## Audit
 
@@ -150,3 +158,17 @@ Met when `the_fixture_history_yields_the_expected_level_and_consumers_at_every_s
 **Summary:** Recorded during the first build. Checked again at the acceptance review.
 
 **Action Required:** None beyond the items in the table.
+
+### 2026-12-24
+
+**Status:** Pending
+
+**Findings:**
+
+| Finding | Files | Lines | Assessment |
+|---------|-------|-------|------------|
+| The record moved from `docs/decisions/0010-*.md` to this file, references to other records took their three-digit numbers, and blank lines were added around lists. The owner approved the terminology and spacing changes on 2026-12-24 | `docs/adr/ADR-010-change-classification-rules.md` | - | wording and layout only |
+
+**Summary:** The decision is unchanged. Only the record's wording, name, and layout changed, to follow the organization's style guide. The status is carried over from the entry of 2026-12-12.
+
+**Action Required:** None.

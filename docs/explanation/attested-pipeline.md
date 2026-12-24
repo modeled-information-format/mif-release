@@ -8,8 +8,8 @@ description: The build, attest, verify, publish model the tool's own releases fo
 
 This page explains the release pipeline of `mif-release` itself, which it
 inherits from the organization's attested release template
-(see [instance.md](../instance.md)). The pipeline an adopter's vault uses is
-a separate, smaller workflow: see [Adopt mif-release in a vault](../how-to/adopt-in-a-vault.md).
+(see [instance.md](../instance.md)). The pipeline an adopter's MIF bundle uses is
+a separate, smaller workflow: see [Adopt mif-release in a MIF bundle](../how-to/adopt-in-a-bundle.md).
 For the exact workflow and gate inventory see [Quality gates and workflows](../reference/gates.md).
 For ecosystem concepts and the full attestation architecture see the
 [modeled-information-format docs](https://modeled-information-format.github.io/docs/).
@@ -31,7 +31,7 @@ publication) are the template's and are kept unchanged.
 
 ## The central invariant
 
-```
+```text
 build → attest-provenance → generate+attest-SBOM → fail-closed-verify → publish
 ```
 

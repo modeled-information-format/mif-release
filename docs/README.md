@@ -13,7 +13,7 @@ as a site at <https://modeled-information-format.github.io/mif-release/>.
 
 | Page | Summary |
 |---|---|
-| [Source contract](reference/source-contract.md) | What a vault must provide to be released |
+| [Source contract](reference/source-contract.md) | What a MIF bundle must provide to be released |
 | [Profile](reference/profile.md) | The `release-profile.yaml` file |
 | [Release format](reference/release-format.md) | The release directory, the manifest, the change list, the kinds of change, and the version rules |
 | [Output contract](reference/output-contract.md) | What every output declares and the rules it follows |
@@ -34,7 +34,7 @@ as a site at <https://modeled-information-format.github.io/mif-release/>.
 | [Add an output](how-to/add-an-output.md) | Add a new output form by copying the template module |
 | [Write a loader](how-to/write-a-loader.md) | Write a loader and hold it to the contract with the conformance kit |
 | [Choose an output or a loader](how-to/choose-an-output-or-a-loader.md) | Decide which of the two a new need calls for |
-| [Adopt mif-release in a vault](how-to/adopt-in-a-vault.md) | Release a vault: the profile, the registry, the commands, and the workflow |
+| [Adopt mif-release in a MIF bundle](how-to/adopt-in-a-bundle.md) | Release a MIF bundle: the profile, the registry, the commands, and the workflow |
 | [Write a profile](how-to/write-a-profile.md) | Write a profile for another ontology |
 | [Verify a release](how-to/verify-a-release.md) | Check a release you received, as a consumer |
 | [Run the guide checks](how-to/run-the-guide-checks.md) | Repeat the fresh-session check of the two guides |
@@ -44,7 +44,7 @@ as a site at <https://modeled-information-format.github.io/mif-release/>.
 | Page | Summary |
 |---|---|
 | [The attested pipeline model](explanation/attested-pipeline.md) | The build, attest, verify, publish invariant the tool's own releases follow |
-| [One master, one direction](explanation/one-master-one-direction.md) | Why the vault is the only master and nothing flows back |
+| [One master, one direction](explanation/one-master-one-direction.md) | Why the MIF bundle is the only master and nothing flows back |
 | [Permanent key and notation](explanation/permanent-key-and-notation.md) | Why consumers match on the key and the notation is a label |
 | [How change levels are decided](explanation/how-change-levels-are-decided.md) | How two releases become a level and a version |
 
@@ -52,29 +52,29 @@ as a site at <https://modeled-information-format.github.io/mif-release/>.
 
 | Page | Summary |
 |---|---|
-| [A first release](tutorial/first-release.md) | Build and verify a first release from the fixture vault |
+| [A first release](tutorials/first-release.md) | Build and verify a first release from the fixture MIF bundle |
 
 ## Decisions
 
-Each is a Structured MADR record in [decisions/](decisions/).
+Each is a Structured MADR record in [adr/](adr/).
 
 | Record | Status |
 |---|---|
-| [0001 Seven versioned interfaces](decisions/0001-seven-versioned-interfaces.md) | Accepted |
-| [0002 Consume mif-rs from crates.io](decisions/0002-consume-mif-rs-from-crates-io.md) | Accepted |
-| [0003 Projection and ontology interfaces of mif-rs](decisions/0003-projection-and-ontology-apis.md) | Accepted |
-| [0004 MIT license](decisions/0004-mit-license.md) | Accepted |
-| [0005 ArchiMate exchange schema 3.1](decisions/0005-archimate-exchange-schema-3-1.md) | Accepted |
-| [0006 Template and automation identities](decisions/0006-template-and-automation-identities.md) | Accepted |
-| [0007 Open Policy Agent bundle format](decisions/0007-opa-bundle-format.md) | Accepted |
-| [0008 Amazon Bedrock knowledge base ingestion](decisions/0008-amazon-bedrock-knowledge-base-ingestion.md) | Accepted |
-| [0009 A release carries an index; adding an output changes no interface version](decisions/0009-release-index-and-output-independence.md) | Accepted |
-| [0010 Change classification rules](decisions/0010-change-classification-rules.md) | Accepted |
-| [0011 What check and verify each establish](decisions/0011-check-and-verify-scope.md) | Accepted |
-| [0012 Loader stage choices](decisions/0012-loader-stage-choices.md) | Accepted |
-| [0013 A record's ontology pin may say latest](decisions/0013-ontology-pin-latest.md) | Accepted |
-| [0014 Knowledge metadata may be derived to fit the list limit](decisions/0014-derived-knowledge-metadata.md) | Accepted |
-| [0015 User defaults in the XDG configuration folder](decisions/0015-user-defaults-xdg.md) | Accepted |
+| [ADR-001 Seven versioned interfaces](adr/ADR-001-seven-versioned-interfaces.md) | Accepted |
+| [ADR-002 Consume mif-rs from crates.io](adr/ADR-002-consume-mif-rs-from-crates-io.md) | Accepted |
+| [ADR-003 Projection and ontology interfaces of mif-rs](adr/ADR-003-projection-and-ontology-apis.md) | Accepted |
+| [ADR-004 MIT license](adr/ADR-004-mit-license.md) | Accepted |
+| [ADR-005 ArchiMate exchange schema 3.1](adr/ADR-005-archimate-exchange-schema-3-1.md) | Accepted |
+| [ADR-006 Template and automation identities](adr/ADR-006-template-and-automation-identities.md) | Accepted |
+| [ADR-007 Open Policy Agent bundle format](adr/ADR-007-opa-bundle-format.md) | Accepted |
+| [ADR-008 Amazon Bedrock knowledge base ingestion](adr/ADR-008-amazon-bedrock-knowledge-base-ingestion.md) | Accepted |
+| [ADR-009 A release carries an index; adding an output changes no interface version](adr/ADR-009-release-index-and-output-independence.md) | Accepted |
+| [ADR-010 Change classification rules](adr/ADR-010-change-classification-rules.md) | Accepted |
+| [ADR-011 What check and verify each establish](adr/ADR-011-check-and-verify-scope.md) | Accepted |
+| [ADR-012 Loader stage choices](adr/ADR-012-loader-stage-choices.md) | Accepted |
+| [ADR-013 A record's ontology pin may say latest](adr/ADR-013-ontology-pin-latest.md) | Accepted |
+| [ADR-014 Knowledge metadata may be derived to fit the list limit](adr/ADR-014-derived-knowledge-metadata.md) | Accepted |
+| [ADR-015 User defaults in the XDG configuration folder](adr/ADR-015-user-defaults-xdg.md) | Accepted |
 
 ## Project
 

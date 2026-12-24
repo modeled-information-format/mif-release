@@ -10,17 +10,17 @@ tags:
   - schema
 status: accepted
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-24
 author: zircote
 project: mif-release
 audience:
   - developers
   - architects
 related:
-  - 0001-seven-versioned-interfaces.md
+  - ADR-001-seven-versioned-interfaces.md
 ---
 
-# ADR-0005: ArchiMate Exchange Output Targets the 3.1 Schema
+# ADR-005: ArchiMate Exchange Output Targets the 3.1 Schema
 
 ## Status
 
@@ -95,6 +95,7 @@ against the 3.1 model schema. Vendor that schema. Take the element for each
 entity type from the profile.
 
 **Technical Characteristics**:
+
 - Namespace `http://www.opengroup.org/xsd/archimate/3.0/`.
 - The model schema is vendored into the repository with its source URL and
   checksum.
@@ -103,13 +104,16 @@ entity type from the profile.
 - The permanent key and the release version travel as properties.
 
 **Advantages**:
+
 - The output can be checked.
 - A profile can map `constraint` to `Requirement` for tools on version 4.
 
 **Disadvantages**:
+
 - The file is a 3.x file. A version 4 format may differ when published.
 
 **Risk Assessment**:
+
 - **Technical Risk**: Low. The schema is published and stable since 2019.
 - **Schedule Risk**: Low.
 - **Ecosystem Risk**: Medium. A version 4 exchange schema would be a new
@@ -120,18 +124,22 @@ entity type from the profile.
 **Description**: Leave the ArchiMate output out of the first build.
 
 **Technical Characteristics**:
+
 - No `archimate/` part in a release.
 
 **Advantages**:
+
 - No rework later.
 
 **Disadvantages**:
+
 - The owner's first build includes every file output.
 - No date is known for a version 4 schema.
 
 **Disqualifying Factor**: The first build must deliver the output.
 
 **Risk Assessment**:
+
 - **Technical Risk**: Low.
 - **Schedule Risk**: High. Unknown wait.
 - **Ecosystem Risk**: Medium. Modeling tools get nothing.
@@ -142,6 +150,7 @@ The ArchiMate output is written against the ArchiMate 3.1 model exchange
 schema, which the Open Group says applies to 3.1 and 3.2.
 
 The implementation will use:
+
 - **The 3.1 model schema**, vendored, for the output's declared check.
 - **A profile mapping** for the element of each entity type. The
   `enterprise-architecture` profile maps `business-capability` to
@@ -172,13 +181,14 @@ The decision is met when the fixture release's exchange file validates
 against the vendored 3.1 model schema.
 
 Mitigations:
+
 - The vendored schema records its source URL, fetch date, and checksum.
 - The relationship type names taken from a summary are checked against the
   vendored file before the output is written.
 
 ## Related Decisions
 
-- [ADR-0001: Seven Versioned Interfaces Lead the Build](0001-seven-versioned-interfaces.md) - the output contract this output follows.
+- [ADR-001: Seven Versioned Interfaces Lead the Build](ADR-001-seven-versioned-interfaces.md) - the output contract this output follows.
 
 ## Links
 
@@ -190,7 +200,7 @@ Mitigations:
 
 - **Date:** 2026-12-12
 - **Source:** The three pages above and the 3.1 model schema, read 2026-12-12.
-- **Related ADRs:** 0001
+- **Related ADRs:** 001
 
 ## Audit
 
@@ -210,3 +220,17 @@ Mitigations:
 output targets 3.1.
 
 **Action Required:** None. The 60 element and 11 relationship type names are held to the schema by a test.
+
+### 2026-12-24
+
+**Status:** Pending
+
+**Findings:**
+
+| Finding | Files | Lines | Assessment |
+|---------|-------|-------|------------|
+| The record moved from `docs/decisions/0005-*.md` to this file, references to other records took their three-digit numbers, and blank lines were added around lists. The owner approved the terminology and spacing changes on 2026-12-24 | `docs/adr/ADR-005-archimate-exchange-schema-3-1.md` | - | wording and layout only |
+
+**Summary:** The decision is unchanged. Only the record's wording, name, and layout changed, to follow the organization's style guide. The status is carried over from the entry of 2026-12-12.
+
+**Action Required:** None.

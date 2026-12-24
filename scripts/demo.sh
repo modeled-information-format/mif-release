@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# A demonstration of mif-release on the invented fixture vault. It copies the
+# A demonstration of mif-release on the invented fixture MIF bundle. It copies the
 # fixture into a temporary git repository, then runs each command as an
 # adopter would and prints what the tool prints. Nothing outside the
 # temporary directory is written.

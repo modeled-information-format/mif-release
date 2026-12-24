@@ -1,5 +1,3 @@
-# mif-release
-
 <p align="center">
   <img src=".github/social-preview.png" width="860"
        alt="mif-release, verifiable releases of typed MIF records. The chevron-M mark and
@@ -7,6 +5,8 @@
             five working commands (check, diff, build, verify, load) as machine-cyan and
             human-amber chips.">
 </p>
+
+# mif-release
 
 <!-- Badges -->
 [![Rust](https://github.com/modeled-information-format/mif-release/actions/workflows/rust.yml/badge.svg)](https://github.com/modeled-information-format/mif-release/actions/workflows/rust.yml)
@@ -18,11 +18,11 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](https://github.com/modeled-information-format/mif-release/blob/main/LICENSE)
 [![Dependabot](https://img.shields.io/badge/dependabot-enabled-025e8c?logo=dependabot)](https://docs.github.com/en/code-security/dependabot)
 
-`mif-release` turns a vault of typed [Modeled Information Format (MIF)](https://mif-spec.dev)
-records into numbered, immutable, verifiable releases, and carries each release to the
+`mif-release` turns a [Modeled Information Format (MIF)](https://mif-spec.dev) bundle
+of typed records into numbered, immutable, verifiable releases, and carries each release to the
 systems that consume it.
 
-It is independent of any one vault. What to release, and how to shape each
+It is independent of any one MIF bundle. What to release, and how to shape each
 output, is declared in a profile. The first profile covers the
 `business-capability` and `constraint` entity types of the
 `enterprise-architecture` ontology.
@@ -40,14 +40,14 @@ of 2026-12-16. [CHANGELOG.md](CHANGELOG.md) lists what each release changed.
 - **What a release holds.** A Linux x86-64 binary, its checksums, and a
   CycloneDX bill of materials. The binary's attestation verifies; see
   [Verifying a release of the tool](#verifying-a-release-of-the-tool).
-- **On a real vault.** Version 0.2.0 has built and verified a release from a
-  real vault, on one machine, from a clean clone: `check` passed, `verify`
+- **On a real MIF bundle.** Version 0.2.0 has built and verified a release from a
+  real MIF bundle, on one machine, from a clean clone: `check` passed, `verify`
   passed on all seven outputs, and a second build of the same commit was byte
   for byte the same. That release was not attested or published.
 - **On `main`, not yet released.** A fifth loader, `retrieval-index`, and
   version 0.2.0 of the `graph` output, which gives the source path of each
   record.
-- **Not yet done.** The reusable workflow a vault calls to release itself has
+- **Not yet done.** The reusable workflow a MIF bundle calls to release itself has
   not run on GitHub, and the Amazon Bedrock knowledge base loader has not been
   run against a real knowledge base.
 
@@ -78,7 +78,7 @@ The crates are not published on crates.io.
 
 ## Run
 
-In a vault that holds a `release-profile.yaml`:
+In a MIF bundle that holds a `release-profile.yaml`:
 
 ```bash
 mif-release check                                     # the profile, the registry, and every selected record
@@ -89,9 +89,9 @@ mif-release load tables plan --release release --config tables.yaml
 mif-release describe                                  # interface versions, outputs, and loaders of this build
 ```
 
-[Build and verify a first release](docs/tutorial/first-release.md) walks
-through each command on the fixture vault.
-[Adopt mif-release in a vault](docs/how-to/adopt-in-a-vault.md) takes a vault
+[Build and verify a first release](docs/tutorials/first-release.md) walks
+through each command on the fixture MIF bundle.
+[Adopt mif-release in a MIF bundle](docs/how-to/adopt-in-a-bundle.md) takes a MIF bundle
 of your own to its first published release, and the
 [command line reference](docs/reference/command-line.md) lists every option.
 
@@ -160,7 +160,7 @@ To add an output, follow [Add an output](docs/how-to/add-an-output.md). To
 write a loader, follow [Write a loader](docs/how-to/write-a-loader.md).
 `bash scripts/demo.sh` runs every command on the fixture.
 
-The fixture vault in `fixtures/vault/` is invented. Nothing from a real vault
+The fixture MIF bundle in `fixtures/vault/` is invented. Nothing from a real MIF bundle
 may enter this repository; `just scan` is the gate for that.
 
 ## Documentation
@@ -168,7 +168,7 @@ may enter this repository; `just scan` is the gate for that.
 The documentation site is <https://modeled-information-format.github.io/mif-release/>.
 It is built from [docs/](docs/README.md), which follows
 [Diátaxis](https://diataxis.fr/): a tutorial, how-to guides, reference, and
-explanation. Decisions are recorded in [docs/decisions/](docs/decisions/) as
+explanation. Decisions are recorded in [docs/adr/](docs/adr/) as
 [Structured MADR](https://smadr.dev/) records. The site itself is in `site/`;
 [CONTRIBUTING.md](CONTRIBUTING.md) says how to build it.
 
@@ -193,7 +193,7 @@ what each one proves.
 | [modeled-information-format](https://modeled-information-format.github.io/) | The organization's home, with the [ecosystem documentation](https://modeled-information-format.github.io/docs/) |
 | [`mif-rs`](https://modeled-information-format.github.io/mif-rs/) | The Rust implementation of MIF that this tool is built on |
 | [`mif-retrieval`](https://modeled-information-format.github.io/mif-retrieval/) | Retrieval over MIF documents; the `retrieval-index` loader brings its index up to date with a release |
-| [Ontology corpus](https://modeled-information-format.github.io/ontologies/) | The ontologies a vault's records are typed by |
+| [Ontology corpus](https://modeled-information-format.github.io/ontologies/) | The ontologies a MIF bundle's records are typed by |
 
 ## Contributing
 
