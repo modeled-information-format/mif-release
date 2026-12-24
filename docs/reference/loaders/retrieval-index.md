@@ -16,7 +16,7 @@ it can be found by.
 It reads the [`graph` output](../outputs/graph.md), version 0.2.0 or later, and
 the release index. It turns each record back into the Markdown it was projected
 from and hands that to the indexer of `mif-retrieval`, so an index loaded from a
-release holds what one built from the vault itself would hold.
+release holds what one built from the bundle itself would hold.
 
 The `mif-retrieval` crates are not on crates.io. A build takes them from the
 [mif-retrieval](https://github.com/modeled-information-format/mif-retrieval)
@@ -72,7 +72,7 @@ the index that none of its rules matches does not stop a load.
 ### Line numbers
 
 The line numbers the index gives for a section count the lines of the Markdown
-made from the release. They can differ from those of the file in the vault,
+made from the release. They can differ from those of the file in the bundle,
 whose frontmatter may be laid out in another way.
 
 ### Planning

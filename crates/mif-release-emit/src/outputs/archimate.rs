@@ -1,7 +1,7 @@
 //! The `archimate` output: an `ArchiMate` Model Exchange File.
 //!
 //! The file follows The Open Group's exchange format schema, version 3.1,
-//! which also covers `ArchiMate` 3.2 (docs/decisions/0005).
+//! which also covers `ArchiMate` 3.2 (docs/adr/ADR-005).
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;

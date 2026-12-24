@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs the steps of the adopter release workflow
 # (.github/workflows/adopter-release.yml) on this machine, on a copy of the
-# fixture vault, for two tags in a row. It leaves out what only GitHub can
+# fixture bundle, for two tags in a row. It leaves out what only GitHub can
 # do: attesting the archive, verifying the attestation, and publishing.
 set -euo pipefail
 

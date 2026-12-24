@@ -1,13 +1,13 @@
 ---
-# Reusable workflow: release a vault with mif-release.
+# Reusable workflow: release a bundle with mif-release.
 #
-# An adopter's repository calls this on a version tag. It checks the vault,
+# An adopter's repository calls this on a version tag. It checks the bundle,
 # builds the release, attests it, verifies it, and only then publishes it as
 # the assets of a GitHub release. Publishing is the one job that can write to
 # the repository, and it runs only when verification passed.
 #
 # The caller grants: contents: write, id-token: write, attestations: write.
-# See docs/how-to/adopt-in-a-vault.md.
+# See docs/how-to/adopt-in-a-bundle.md.
 name: Adopter release
 
 "on":
@@ -18,7 +18,7 @@ name: Adopter release
         required: true
         type: string
       source:
-        description: The vault's root, relative to the repository root.
+        description: The bundle's root, relative to the repository root.
         required: false
         type: string
         default: "."
@@ -69,7 +69,7 @@ jobs:
       archive: ${{ steps.meta.outputs.archive }}
       name: ${{ steps.meta.outputs.name }}
     steps:
-      - name: Checkout the vault with its history
+      - name: Checkout the bundle with its history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -109,7 +109,7 @@ jobs:
           tar -xzf "${RUNNER_TEMP}/tool/mif-release-${TOOL_VERSION}.tar.gz" -C "${RUNNER_TEMP}/tool"
           echo "${RUNNER_TEMP}/tool" >> "$GITHUB_PATH"
 
-      - name: Check the vault
+      - name: Check the bundle
         env:
           SOURCE: ${{ inputs.source }}
           PROFILE: ${{ inputs.profile }}

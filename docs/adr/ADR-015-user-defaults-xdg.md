@@ -16,10 +16,10 @@ audience:
   - developers
   - architects
 related:
-  - 0001-seven-versioned-interfaces.md
+  - ADR-001-seven-versioned-interfaces.md
 ---
 
-# ADR-0015: User Defaults in the XDG Configuration Folder
+# ADR-015: User Defaults in the XDG Configuration Folder
 
 ## Status
 
@@ -29,7 +29,7 @@ Accepted
 
 ### Background and Problem Statement
 
-The MIF tools are to follow one rule for a user's files: defaults in the XDG folders, overridden by a configuration file and then by the command line. `mif-release` kept nothing per user, so a user who always works on one vault named it in every command.
+The MIF tools are to follow one rule for a user's files: defaults in the XDG folders, overridden by a configuration file and then by the command line. `mif-release` kept nothing per user, so a user who always works on one bundle named it in every command.
 
 ## Decision Drivers
 
@@ -40,7 +40,7 @@ The MIF tools are to follow one rule for a user's files: defaults in the XDG fol
 
 ### Secondary Decision Drivers
 
-1. **A user names a vault once.** A user who always works on one vault should not name it in every command.
+1. **A user names a bundle once.** A user who always works on one bundle should not name it in every command.
 
 ## Considered Options
 
@@ -49,13 +49,16 @@ The MIF tools are to follow one rule for a user's files: defaults in the XDG fol
 **Description**: No change. `mif-release` keeps nothing per user, and every command is given its options.
 
 **Advantages**:
+
 - Nothing hidden can change what a command reads.
 
 **Disadvantages**:
+
 - The tool then differs from the others.
-- A user who always works on one vault names it in every command.
+- A user who always works on one bundle names it in every command.
 
 **Risk Assessment**:
+
 - **Technical Risk**: Low. Nothing to build.
 - **Schedule Risk**: Low.
 - **Ecosystem Risk**: Medium. One MIF tool does not follow the rule the others follow.
@@ -65,13 +68,16 @@ The MIF tools are to follow one rule for a user's files: defaults in the XDG fol
 **Description**: A file in the XDG configuration folder sets the defaults of the options that say where the source is and how to print. No other option has a user default.
 
 **Advantages**:
+
 - Consistent with the other tools.
-- A user names a vault once.
+- A user names a bundle once.
 
 **Disadvantages**:
+
 - A setting can change which source a command reads when none is named.
 
 **Risk Assessment**:
+
 - **Technical Risk**: Low. The file sets four defaults, and an unknown setting is an error.
 - **Schedule Risk**: Low.
 - **Ecosystem Risk**: Low. A pipeline passes its options or sets `XDG_CONFIG_HOME`, and the output names the settings a command used.
@@ -84,7 +90,7 @@ The MIF tools are to follow one rule for a user's files: defaults in the XDG fol
 
 ### Positive
 
-- A user names a vault once.
+- A user names a bundle once.
 - `--help` shows the defaults in effect.
 
 ### Negative
@@ -101,7 +107,7 @@ Met when the test `interface_command_line_user_defaults_come_before_the_built_in
 
 ## Related Decisions
 
-- [ADR-0001](0001-seven-versioned-interfaces.md) - the command line is a versioned interface; this is version 0.2.0 of it.
+- [ADR-001](ADR-001-seven-versioned-interfaces.md) - the command line is a versioned interface; this is version 0.2.0 of it.
 
 ## Links
 
@@ -112,7 +118,7 @@ Met when the test `interface_command_line_user_defaults_come_before_the_built_in
 
 - **Date:** 2026-12-16
 - **Source:** The owner's decision on 2026-12-16.
-- **Related ADRs:** 0001
+- **Related ADRs:** 001
 
 ## Audit
 

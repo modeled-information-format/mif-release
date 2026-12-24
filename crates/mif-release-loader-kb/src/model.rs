@@ -15,7 +15,7 @@ use serde_json::{Number, Value};
 ///
 /// Source: the API reference, `API_agent_IngestKnowledgeBaseDocuments.html`,
 /// "Array Members: Minimum number of 1 item. Maximum number of 10 items."
-/// The user guide and the quotas page say 25; decision record 0008 settles
+/// The user guide and the quotas page say 25; decision record 008 settles
 /// on 10.
 pub const MAX_DOCUMENTS: usize = 10;
 

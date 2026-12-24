@@ -1,7 +1,7 @@
 ---
 name: Decision records
 
-# Validates every decision record under docs/decisions/ with the
+# Validates every decision record under docs/adr/ with the
 # organization's Structured MADR action, in both of its modes: the record's
 # own format (strict, so a warning fails) and MIF conformance at level 3.
 # A record that does not pass is found before the merge.
@@ -34,8 +34,8 @@ jobs:
         uses: modeled-information-format/structured-madr@19fdad8f7ac6a489be6110dd9792be4a383eb3c8 # v2.0.0
         with:
           mode: smadr
-          path: docs/decisions
-          pattern: '*.md'
+          path: docs/adr
+          pattern: 'ADR-*.md'
           strict: 'true'
           fail-on-error: 'true'
 
@@ -44,5 +44,5 @@ jobs:
         with:
           mode: mif
           mif-level: '3'
-          path: docs/decisions
-          pattern: '*.md'
+          path: docs/adr
+          pattern: 'ADR-*.md'

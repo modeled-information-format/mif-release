@@ -59,7 +59,7 @@ Write down, before any code:
   it is an item like any other, identified by its path. Where the target
   holds records, there is one item for each record and its `id` is the record's
   permanent key. Where the target is a whole artifact, such as a directory
-  of files or one bundle, each item is a file and its `id` is the file's
+  of files or one OPA bundle, each item is a file and its `id` is the file's
   path within the target. Where the target holds one file for each record,
   such as a page, the item's `id` is a path that holds the permanent key,
   and the item also carries the key.
@@ -154,7 +154,7 @@ Each of `plan`, `apply`, and `drift` takes a `&Run<'_>`:
 | The release version, a `&str` | `run.release.version()` |
 | The checksum of the release's manifest, a `String` | `run.release.manifest_sha256` |
 | The files of one output, a `BTreeMap<String, Vec<u8>>` from path within the output to bytes | `run.output(NAME, "tables")?`. It fails with a problem when the release lacks the output. |
-| One file of the release as JSON | `run.release.json("policy/data.json")`, with the path from the release root. It returns `Result<Value, Box<Finding>>`; `?` does not convert the finding, so use `.map_err(|finding| LoadError::release(NAME, finding.detail))`. |
+| One file of the release as JSON | `run.release.json("policy/data.json")`, with the path from the release root. It returns `Result<Value, Box<Finding>>`; `?` does not convert the finding, so use `.map_err(\|finding\| LoadError::release(NAME, finding.detail))`. |
 | The release's manifest, a `serde_json::Value` | `run.release.manifest` |
 | The bytes of one file | `run.release.file("CHANGES.md")`, an `Option<&[u8]>` |
 | The records of the release | `run.release.index()`, an `Option`; treat `None` as `LoadError::release(NAME, "the release has no readable index")`. `index.record(key)` finds one record; `index.types` holds each entity type with its contract and its `parentAttribute`. Each entry of its `records` has `key`, `entity_type`, `notation`, `name`, `status`, `parent`, `successors`, `earlier_notations`, and `attributes`; its `relationships` each have `rel_type`, `from`, `to`, and `binding`. |
@@ -172,7 +172,7 @@ default the schema states: read an optional field with your own default.
 hexadecimal, and `text::json_bytes(&value)` the bytes of a JSON value as
 this tool writes them.
 
-Read the release through `run` only. Never read the source vault, and never
+Read the release through `run` only. Never read the source bundle, and never
 read an output the description does not list: the kit runs the loader on a
 release that holds only the listed outputs and requires the same plan.
 
@@ -272,7 +272,7 @@ Rules:
 - For a per-item failure, the problem is
   `LoadError::target(NAME, "what happened to <id>").to_problem()`. The
   result's `ok` is false whenever any item failed or was skipped.
-- Where the target is one artifact, such as a bundle, `apply` writes the
+- Where the target is one artifact, such as an OPA bundle, `apply` writes the
   whole artifact once when any item changes: write it under a temporary
   name beside it, then rename. The version travels inside the artifact.
 - Never delete anything from the target. Something in the target that the

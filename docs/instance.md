@@ -17,7 +17,7 @@ at template commit `a824258`. `.copier-answers.yml` records that.
 |---|---|
 | `ci.yml`, `quality-gates.yml`, and the attestation, verification, and publish jobs of `release.yml` | The build step of `release.yml`, which compiles the `mif-release` binary |
 | `dast.yml`, kept as an unused example (see [Quality gates and workflows](reference/gates.md)) | `rust.yml`, the Rust gates, which follow `mif-rs` |
-| The layout of `SECURITY.md` | `adopter-release.yml`, the workflow a vault calls |
+| The layout of `SECURITY.md` | `adopter-release.yml`, the workflow a bundle calls |
 | | The workspace, the fixture, and every document under `docs/` |
 
 CodeQL scans `actions` and `rust` here; the template scans `actions` only.
@@ -26,5 +26,5 @@ CodeQL scans `actions` and `rust` here; the template scans `actions` only.
 
 Run `copier update` in a worktree, never the primary checkout, and review the
 result before merging: it rewrites the template-owned files listed above.
-[Decision 0006](decisions/0006-template-and-automation-identities.md) records
+[Decision 006](adr/ADR-006-template-and-automation-identities.md) records
 why the repository was made this way.

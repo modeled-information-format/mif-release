@@ -7,7 +7,7 @@
 //! and, when a signing key is in the environment, a `.signatures.json`. Each
 //! item is one entry of the bundle, identified by its path within it.
 //!
-//! The bundle format is decided in `docs/decisions/0007-opa-bundle-format.md`
+//! The bundle format is decided in `docs/adr/ADR-007-opa-bundle-format.md`
 //! and the loader is described in `docs/reference/loaders/opa.md`.
 
 mod bundle;

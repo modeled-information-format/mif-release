@@ -62,7 +62,7 @@ A record that keeps its notation and is given a new `id` is refused as
 `key-changed`: every consumer would see one record vanish and a stranger
 appear. A key that turns up on a record of another type, or on a retired
 record that is put back into use, is refused as `key-reused`. A record that
-disappears from the vault is refused as `record-removed`; a record is
+disappears from the bundle is refused as `record-removed`; a record is
 retired, with its key kept, and never removed.
 
 ## What goes wrong when a system matches on notation or name
@@ -97,7 +97,7 @@ where its format puts a label.
 | `policy` | The name each record is filed under; bindings hold keys | A member of the record |
 | `knowledge` | The name of each document's file, and `key` in its metadata | `notation` in its metadata |
 
-The vault itself may refer to a parent or to a bound record by notation,
+The bundle itself may refer to a parent or to a bound record by notation,
 because people write it. The profile says so with `refersTo`. Every such
 reference is resolved to a key when the release is built, so no consumer has
 to resolve a notation.
@@ -107,7 +107,7 @@ to resolve a notation.
 | Loader | Where the key is in the target |
 |---|---|
 | `tables` | In the files it copies. Its items are whole files, so it has no record items. |
-| `opa` | In the policy data inside the bundle. It has no record items. |
+| `opa` | In the policy data inside the OPA bundle. It has no record items. |
 | `site` | In the path of each record's page, and on the page's item in the plan. |
 | `kb` | As the identifier of each document in the Amazon Bedrock knowledge base. |
 
@@ -117,4 +117,4 @@ to resolve a notation.
 - [Release format](../reference/release-format.md): the index, with each record's `earlierNotations`
 - [Version rules](../reference/version-rules.md): the refusals `key-changed`, `key-reused`, and `record-removed`
 - [Loader contract](../reference/loader-contract.md): the rule `matches-on-key`
-- [Decision 0001](../decisions/0001-seven-versioned-interfaces.md): the document `id` as the permanent key
+- [Decision 001](../adr/ADR-001-seven-versioned-interfaces.md): the document `id` as the permanent key

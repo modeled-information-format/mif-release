@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Fails if the repository holds content from a real vault.
+# Fails if the repository holds content from a real bundle.
 #
-# The fixture is invented. Nothing from an adopter's vault may enter this
+# The fixture is invented. Nothing from an adopter's bundle may enter this
 # repository: no records, names, or system details. This scan is a gate
 # (`just scan`, and the `scan` job in CI). It checks two things:
 #

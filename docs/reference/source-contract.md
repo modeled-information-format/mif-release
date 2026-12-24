@@ -1,16 +1,16 @@
 ---
 diataxis_type: reference
 title: Source contract
-description: What a vault must provide for mif-release to release it.
+description: What a bundle must provide for mif-release to release it.
 ---
 
 # Source contract
 
 Interface version: 0.2.0
 
-The source contract states what a vault must provide to be released. A vault
+The source contract states what a bundle must provide to be released. A bundle
 that meets it can be released by any profile written for its ontology. The
-`check` command tests a vault against this contract.
+`check` command tests a bundle against this contract.
 
 | Part | Where it is defined |
 |---|---|
@@ -18,7 +18,7 @@ that meets it can be released by any profile written for its ontology. The
 | Rules that depend on the profile | This page, checked by `mif-release check` |
 | Fixture | `fixtures/vault/` |
 
-## What a vault provides
+## What a bundle provides
 
 | Item | Rule |
 |---|---|
@@ -26,7 +26,7 @@ that meets it can be released by any profile written for its ontology. The
 | Permanent key | The document's `id`. It never changes and is never reused. Every consumer matches on it. |
 | Notation | The `entity_id` in the entity block. It is the identifier people read. It may change. |
 | Status | An attribute of the entity block that the profile names, with the profile's mapping of its values to the four release statuses. |
-| Ontology corpus | A directory of ontology definitions in the vault, as `mif-ontology` reads them. |
+| Ontology corpus | A directory of ontology definitions in the bundle, as `mif-ontology` reads them. |
 | Profile | `release-profile.yaml` at the root of the source repository. See [Profile](profile.md). |
 | Consumer registry | `consumers.yaml` at the root. Optional; a missing file is an empty registry. See [Consumer registry](consumer-registry.md). |
 | History | Git tags mark releases, so the previous release can be rebuilt or fetched for comparison. |
@@ -97,7 +97,7 @@ A record's `ontology.version` takes one of two forms.
 | Form | Meaning | What `check` does |
 |---|---|---|
 | A version number, for example `"0.4.0"` | The record was written against that version of the ontology. | Fails the record when the profile's `ontology.versions` does not accept the number. |
-| `latest` | The version of the ontology definition the vault holds at the commit being released. | Nothing more for the record. The vault's definition is checked once against the profile's `ontology.versions`. |
+| `latest` | The version of the ontology definition the bundle holds at the commit being released. | Nothing more for the record. The bundle's definition is checked once against the profile's `ontology.versions`. |
 
 `latest` is a value of MIF 1.5.0 (specification section 4.3). A record that
 uses it does not change when the ontology's version rises. Any other word is
@@ -114,7 +114,7 @@ the same, byte for byte.
 | | Permanent key | Notation |
 |---|---|---|
 | Held in | The document `id` | `entity.entity_id` |
-| Form | A universally unique identifier (UUID) | Whatever the vault's convention is, for example `VO.2` or `C-001` |
+| Form | A universally unique identifier (UUID) | Whatever the bundle's convention is, for example `VO.2` or `C-001` |
 | May change | Never | Yes, for example when a record moves to another parent |
 | Used by consumers to | Match records | Show to people |
 | In a release | The key of every record in every output | An attribute of the record, with its earlier notations |

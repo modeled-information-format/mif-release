@@ -88,7 +88,7 @@ export default function remarkRepoLinks(options) {
       }
     });
 
-    const isDecision = toPosix(relative(repoRoot, real)).startsWith("docs/decisions/");
+    const isDecision = toPosix(relative(repoRoot, real)).startsWith("docs/adr/");
     const first = tree.children.findIndex((node) => node.type !== "yaml" && node.type !== "toml");
     if (first !== -1 && tree.children[first].type === "heading" && tree.children[first].depth === 1) {
       if (isDecision) {

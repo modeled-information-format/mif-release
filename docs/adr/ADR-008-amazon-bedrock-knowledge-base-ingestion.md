@@ -18,10 +18,10 @@ audience:
   - developers
   - architects
 related:
-  - 0001-seven-versioned-interfaces.md
+  - ADR-001-seven-versioned-interfaces.md
 ---
 
-# ADR-0008: Amazon Bedrock Knowledge Base Ingestion
+# ADR-008: Amazon Bedrock Knowledge Base Ingestion
 
 ## Status
 
@@ -187,6 +187,7 @@ per-chunk limit on metadata. The design below does not depend on either.
 configuration. Read the version back through retrieval or a marker.
 
 **Technical Characteristics**:
+
 - One inline text document per record. The identifier is the permanent key.
 - Metadata as inline attributes: entity type, notation, status, parent,
   bound records, and the release version. The loader rejects, in `plan`, a
@@ -202,15 +203,18 @@ configuration. Read the version back through retrieval or a marker.
   built.
 
 **Advantages**:
+
 - No sync step and no bucket.
 - Safe under both readings of the batch limit.
 
 **Disadvantages**:
+
 - Rests on point 1 above, which is unverified.
 - Reading the version back needs retrieval permission as well as ingestion
   permission.
 
 **Risk Assessment**:
+
 - **Technical Risk**: Medium. Point 1 may prove false for managed
   knowledge bases.
 - **Schedule Risk**: Low for the first build, which uses recorded
@@ -224,15 +228,18 @@ configuration. Read the version back through retrieval or a marker.
 and ship no loader.
 
 **Technical Characteristics**:
+
 - One text file per record with a `.metadata.json` file beside it, each
   under 10 KB.
 - A sync is started by the adopter.
 
 **Advantages**:
+
 - Documented for managed knowledge bases through the S3 data source.
 - No dependence on point 1.
 
 **Disadvantages**:
+
 - The owner's first build includes a knowledge base loader.
 - A sync removes documents that leave the bucket, which the adopter must
   keep in mind.
@@ -241,6 +248,7 @@ and ship no loader.
 route is kept as well, not instead.
 
 **Risk Assessment**:
+
 - **Technical Risk**: Low.
 - **Schedule Risk**: Low.
 - **Ecosystem Risk**: Low.
@@ -309,13 +317,14 @@ a real managed knowledge base, end with no drift, and a retrieval returns a
 record with the release version in its metadata.
 
 Mitigations:
+
 - Limits are constants with their source page named beside them.
 - If point 1 proves false, the loader's `describe` states the supported
   knowledge base types and the Amazon S3 route is the documented path.
 
 ## Related Decisions
 
-- [ADR-0001: Seven Versioned Interfaces Lead the Build](0001-seven-versioned-interfaces.md) - the loader contract and the rule that a loader never deletes.
+- [ADR-001: Seven Versioned Interfaces Lead the Build](ADR-001-seven-versioned-interfaces.md) - the loader contract and the rule that a loader never deletes.
 
 ## Links
 
@@ -334,7 +343,7 @@ Mitigations:
 
 - **Date:** 2026-12-12
 - **Source:** The AWS pages listed under Links and in Context, read 2026-12-12. The pages were read through a fetch tool that extracts text, so exact wording is checked again when the loader is built.
-- **Related ADRs:** 0001
+- **Related ADRs:** 001
 
 ## Audit
 

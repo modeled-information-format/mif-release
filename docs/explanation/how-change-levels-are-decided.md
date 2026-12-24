@@ -6,7 +6,7 @@ description: How diff turns two releases into a level and a lowest next version,
 
 # How change levels are decided
 
-`diff` compares the vault with the previous release and answers three
+`diff` compares the bundle with the previous release and answers three
 questions: what changed, how much it matters, and to whom. The second answer
 is a level, which sets the lowest version the next release may take. This
 page gives the reasoning; [Version rules](../reference/version-rules.md)
@@ -24,7 +24,7 @@ corrections and one retirement make a major release.
 
 Every release carries an index: each type's contract, every record with its
 status, parent, and contract attributes, every relationship, and the
-outputs. `diff` builds the same index from the vault and compares the two on
+outputs. `diff` builds the same index from the bundle and compares the two on
 the permanent key, so the question is about meaning and not file layout.
 
 ## Where the lines fall
@@ -68,7 +68,7 @@ takes is, for that consumer, a removal.
 
 A consumer is named only for what its entry depends on, because a notice
 that is usually irrelevant stops being read. A profile can raise the level
-of a kind for its whole vault. Neither a profile nor a registry can lower
+of a kind for its whole bundle. Neither a profile nor a registry can lower
 one: a promise the owner could weaken in a file would not be a promise.
 
 ## Corrections are what is left over
@@ -97,7 +97,7 @@ removal.
 ## Refusals are not a fourth level
 
 Three edits are refused at every version: a permanent key changed, a key
-reused for another record, and a record removed from the vault. The scale
+reused for another record, and a record removed from the bundle. The scale
 measures how much a consumer must adapt, and these cannot be adapted to.
 `diff` lists them beside every other change; `build` stops.
 
@@ -117,4 +117,4 @@ change from a major one. A consumer who needs to know reads the change list.
 - [Version rules](../reference/version-rules.md): every kind, level, and refusal, in tables
 - [Consumer registry](../reference/consumer-registry.md): how a change is matched to consumers
 - [Permanent key and notation](permanent-key-and-notation.md): why the key cannot change
-- [Decision 0010](../decisions/0010-change-classification-rules.md): renames, corrections, and consumers
+- [Decision 010](../adr/ADR-010-change-classification-rules.md): renames, corrections, and consumers

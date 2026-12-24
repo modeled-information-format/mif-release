@@ -5,7 +5,7 @@ imports this file, so there is one set of rules.
 
 ## What this is
 
-`mif-release`: a Rust workspace (edition 2024, MSRV 1.95) that turns a vault
+`mif-release`: a Rust workspace (edition 2024, MSRV 1.95) that turns a bundle
 of typed MIF records into numbered, immutable, verifiable releases and carries
 each release to consuming systems through loaders. Read `README.md`, then the
 seven interface pages under `docs/reference/`.
@@ -20,7 +20,7 @@ seven interface pages under `docs/reference/`.
 | `crates/mif-release-loader-opa`, `-site`, `-kb`, `-retrieval-index` | Four loaders. The fifth, `tables`, is the reference loader in `crates/mif-release-loader` |
 | `crates/mif-release-cli` | The `mif-release` binary |
 | `crates/mif-release-core/schemas/` | The interface schemas and `interfaces.json`, the index of interface versions |
-| `fixtures/` | The invented vault, its expected releases, a second invented vault under another ontology (`vault-tool-lending`), and the adopter example |
+| `fixtures/` | The invented bundle, its expected releases, a second invented bundle under another ontology (`vault-tool-lending`), and the adopter example |
 | `docs/` | Reference, how-to, explanation, tutorial, and decision records |
 | `site/` | The documentation site: an Astro and Starlight project that reads `docs/` through symlinks |
 | `scripts/` | The demo, the acceptance evidence, the adopter dry run, and the content scan |
@@ -40,11 +40,11 @@ seven interface pages under `docs/reference/`.
   contract** (`crates/mif-release-emit/src/outputs/template.rs`). None is a
   special case. Adding one touches four places only; see
   `docs/how-to/add-an-output.md`.
-- **A loader never deletes**, and data flows one way: from the vault to the
+- **A loader never deletes**, and data flows one way: from the bundle to the
   release to the consuming system.
 - **Consumers match on the permanent key.** Notation is a label and may change.
 - **No adopter content.** The fixture is invented. No record, name, count, or
-  system detail from a real vault enters this repository. `just scan` gates it.
+  system detail from a real bundle enters this repository. `just scan` gates it.
 - **No credentials** in the repository, a profile, a registry file, or any
   output.
 - **No real cloud calls.** Tests never call AWS. The knowledge base loader is
@@ -82,15 +82,18 @@ Every `uses:` is pinned to a full commit SHA. `rust.yml`, the build step of
 `release.yml`, `adopter-release.yml`, `site.yml`, `deploy.yml`, and
 `decisions.yml` are this project's own. `ci.yml`,
 `quality-gates.yml`, and the rest of `release.yml` come from the organization's
-release template (`docs/instance.md`). `dast.yml` is an unused example. Run
+release template (`docs/instance.md`). `style-gate.yml` calls the
+organization's style check on every pull request. `dast.yml` is an unused example. Run
 `actionlint` after changing a workflow. `.github/dependabot.yml` proposes
 weekly updates to the crates, the workflow pins, and the site's packages; the
 `mif-rs` crates move together in one group.
 
 ## Documentation
 
-Diátaxis: reference, how-to, explanation, tutorial, under `docs/`. Decisions
-are Structured MADR records under `docs/decisions/`; `decisions.yml` validates
+Diátaxis: `reference/`, `how-to/`, `explanation/`, and `tutorials/`, under
+`docs/`. A set of MIF documents is a "bundle". Decisions
+are Structured MADR records under `docs/adr/`, named
+`ADR-NNN-kebab-title.md`; `decisions.yml` validates
 every one with the organization's `structured-madr` action, strictly and at
 MIF level 3. Write plainly, and keep a
 document true to the code: when behavior changes, the page changes in the same
@@ -114,7 +117,10 @@ cd site && npm ci && npm run build && npm run check-links
 ```
 
 The build must end with `Complete!`, and the link check must pass. Visual
-surfaces follow the organization's brand: the colors are mapped onto
-Starlight's theme variables in `site/src/styles/mif-brand.css`. Only the
-brand's own graphics (the logos, the favicon and the hero) carry colors of
-their own.
+surfaces follow the organization's style guide
+(<https://github.com/modeled-information-format/.github/blob/main/STYLE-GUIDE.md>).
+`site/src/styles/mif-brand.css` is a copy of the organization's stylesheet,
+and `mif-brand.css.lock` beside it names the commit it came from: never edit
+the copy. No other site source file holds a hex color; the home page's hero
+art takes its colors from the `.mif-hero` classes. Only the logo and favicon
+files carry colors of their own.

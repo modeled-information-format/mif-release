@@ -18,11 +18,11 @@ audience:
   - developers
   - maintainers
 related:
-  - 0002-consume-mif-rs-from-crates-io.md
-  - 0004-mit-license.md
+  - ADR-002-consume-mif-rs-from-crates-io.md
+  - ADR-004-mit-license.md
 ---
 
-# ADR-0006: Template Instantiation and Automation Identities
+# ADR-006: Template Instantiation and Automation Identities
 
 ## Status
 
@@ -39,6 +39,7 @@ tool repository needs.
 
 Read on 2026-12-12:
 
+<!-- markdownlint-disable-next-line MD036 -->
 **Template**
 
 - `repos/mif-repo-template/docs/how-to/instantiate-with-copier.md`
@@ -55,6 +56,7 @@ Read on 2026-12-12:
   clippy, tests, documentation build, and `cargo deny`, run by `just check`.
   Its `release.yml` builds each binary for each platform and attests them.
 
+<!-- markdownlint-disable-next-line MD036 -->
 **Identities**
 
 - `repos/.github/auth/apps.json` lists six GitHub Apps: `ci`, `catalog`,
@@ -104,6 +106,7 @@ Read on 2026-12-12:
 gates, and build matrix following `mif-rs`.
 
 **Technical Characteristics**:
+
 - `copier copy --vcs-ref HEAD` from
   `https://github.com/modeled-information-format/mif-repo-template.git`,
   recorded at commit `a824258`.
@@ -113,13 +116,16 @@ gates, and build matrix following `mif-rs`.
   only if the site is composed into the organization site.
 
 **Advantages**:
+
 - `copier update` works later.
 - The gates match the crates the tool is built on.
 
 **Disadvantages**:
+
 - Template updates and the Rust additions may conflict in `release.yml`.
 
 **Risk Assessment**:
+
 - **Technical Risk**: Low. Both sources are in use in the organization.
 - **Schedule Risk**: Low.
 - **Ecosystem Risk**: Low.
@@ -129,12 +135,15 @@ gates, and build matrix following `mif-rs`.
 **Description**: Start from `mif-rs`'s workflow files.
 
 **Technical Characteristics**:
+
 - No Copier answers file.
 
 **Advantages**:
+
 - Rust is already wired.
 
 **Disadvantages**:
+
 - No template updates.
 - Carries workflows this tool does not need, such as container and
   Homebrew publishing.
@@ -143,6 +152,7 @@ gates, and build matrix following `mif-rs`.
 **Disqualifying Factor**: The build plan names the template.
 
 **Risk Assessment**:
+
 - **Technical Risk**: Medium. Many workflows to prune.
 - **Schedule Risk**: Medium.
 - **Ecosystem Risk**: Medium. It diverges from the template over time.
@@ -184,7 +194,7 @@ repository as a consumer is prepared as a patch for the owner to apply.
 
 ### Neutral
 
-1. The template's license file is replaced. See ADR-0004.
+1. The template's license file is replaced. See ADR-004.
 
 ## Decision Outcome
 
@@ -193,6 +203,7 @@ and, after the repository is created, a dispatched release run builds,
 attests, and verifies without publishing.
 
 Mitigations:
+
 - The template's stale name is reported to the owner as a follow-up in the
   template repository.
 - Workflow pins are checked with the organization's pin check and
@@ -200,8 +211,8 @@ Mitigations:
 
 ## Related Decisions
 
-- [ADR-0002: Consume mif-rs from crates.io](0002-consume-mif-rs-from-crates-io.md) - the dependency policy adopted with the gates.
-- [ADR-0004: MIT License](0004-mit-license.md) - the license file that differs from the template.
+- [ADR-002: Consume mif-rs from crates.io](ADR-002-consume-mif-rs-from-crates-io.md) - the dependency policy adopted with the gates.
+- [ADR-004: MIT License](ADR-004-mit-license.md) - the license file that differs from the template.
 
 ## Links
 
@@ -212,7 +223,7 @@ Mitigations:
 
 - **Date:** 2026-12-12
 - **Source:** `repos/mif-repo-template` (README, `copier.yml`, `docs/`), `repos/.github/auth/apps.json`, `repos/mif-rs/.github/workflows/`, and `.claude/workflows/attested-delivery-onboard.js` in the workspace, all read 2026-12-12.
-- **Related ADRs:** 0002, 0004
+- **Related ADRs:** 002, 004
 
 ## Audit
 

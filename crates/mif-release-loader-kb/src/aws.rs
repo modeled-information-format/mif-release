@@ -2,7 +2,7 @@
 //!
 //! **This transport has never been run against the real service.** It is
 //! written from the Amazon Bedrock API reference and from decision record
-//! 0008 (`docs/decisions/0008-amazon-bedrock-knowledge-base-ingestion.md`),
+//! 008 (`docs/adr/ADR-008-amazon-bedrock-knowledge-base-ingestion.md`),
 //! with no AWS account to try it on. The request and response shapes below
 //! are the documented ones; `docs/reference/loaders/kb.md` lists, under "Not
 //! yet verified", each point a first real run has to confirm.

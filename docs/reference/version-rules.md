@@ -171,4 +171,4 @@ release is given with `--previous DIR`.
 - [Exit codes](exit-codes.md): every code, by command
 - [Command line](command-line.md): `diff` and `build`
 - [How change levels are decided](../explanation/how-change-levels-are-decided.md): why the rules are these
-- [Decision 0010](../decisions/0010-change-classification-rules.md): renames, corrections, and consumers
+- [Decision 010](../adr/ADR-010-change-classification-rules.md): renames, corrections, and consumers

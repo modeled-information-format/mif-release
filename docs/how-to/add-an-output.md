@@ -169,7 +169,7 @@ Rules to hold to while writing:
 - **Key on the permanent key.** A record is identified by `record.key` in
   file names and in data. The notation is a label.
 - **Write the release version** where you said `carriesVersion` puts it.
-- **Read the model only.** Not the vault, not another output's files, not
+- **Read the model only.** Not the bundle, not another output's files, not
   the network.
 
 If the output carries only some records, override `selects` to return the

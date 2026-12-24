@@ -17,11 +17,11 @@ audience:
   - developers
   - architects
 related:
-  - 0001-seven-versioned-interfaces.md
-  - 0005-archimate-exchange-schema-3-1.md
+  - ADR-001-seven-versioned-interfaces.md
+  - ADR-005-archimate-exchange-schema-3-1.md
 ---
 
-# ADR-0011: What check and verify Each Establish
+# ADR-011: What check and verify Each Establish
 
 ## Status
 
@@ -60,18 +60,22 @@ Two gaps between what the plan says a command establishes and what could be buil
 **Description**: `check` reports a finding for each mapped attribute outside the contract. `verify` checks that the ArchiMate file is well-formed, is in the exchange format's namespace, carries the release version, has unique identifiers, holds one element for each record of the index, and that every relationship starts and ends at an element. The test suite validates the same file against the fetched schema with `xmllint`.
 
 **Technical Characteristics**:
+
 - `scripts/fetch-archimate-xsd.sh` fetches the schema to `target/`.
 - The schema test fails when the tool or schema is missing, unless `MIF_RELEASE_ALLOW_MISSING_TOOLS=1`.
 
 **Advantages**:
+
 - `verify` needs nothing but the binary.
 - The full check still runs in the gates.
 
 **Disadvantages**:
+
 - `verify` alone does not prove schema validity.
-- This amends ADR-0005, which planned to vendor the schema.
+- This amends ADR-005, which planned to vendor the schema.
 
 **Risk Assessment**:
+
 - **Technical Risk**: Low.
 - **Schedule Risk**: Low.
 - **Ecosystem Risk**: Low.
@@ -81,18 +85,22 @@ Two gaps between what the plan says a command establishes and what could be buil
 **Description**: Ship the schema and an XML Schema validator in the binary.
 
 **Technical Characteristics**:
+
 - A large dependency, or a call to an outside tool from the binary.
 
 **Advantages**:
+
 - `verify` proves schema validity.
 
 **Disadvantages**:
+
 - Redistribution terms not confirmed.
 - No XML Schema validator is among this workspace's dependencies; none was evaluated.
 
 **Disqualifying Factor**: The redistribution terms are not established and no validator was evaluated.
 
 **Risk Assessment**:
+
 - **Technical Risk**: High.
 - **Schedule Risk**: Medium.
 - **Ecosystem Risk**: Medium.
@@ -122,8 +130,8 @@ Met when a test shows `check` reports the finding, and the schema validation tes
 
 ## Related Decisions
 
-- [ADR-0001](0001-seven-versioned-interfaces.md) - the seven interfaces these decisions change or apply.
-- [ADR-0005](0005-archimate-exchange-schema-3-1.md) - amended here: the schema is fetched, not vendored.
+- [ADR-001](ADR-001-seven-versioned-interfaces.md) - the seven interfaces these decisions change or apply.
+- [ADR-005](ADR-005-archimate-exchange-schema-3-1.md) - amended here: the schema is fetched, not vendored.
 
 ## Links
 
@@ -135,7 +143,7 @@ Met when a test shows `check` reports the finding, and the schema validation tes
 
 - **Date:** 2026-12-12
 - **Source:** The build of the first fixture release and the loader stage in this repository.
-- **Related ADRs:** 0001, 0005
+- **Related ADRs:** 001, 005
 
 ## Audit
 

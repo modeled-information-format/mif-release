@@ -1,26 +1,26 @@
 ---
 diataxis_type: how-to
-title: Adopt mif-release in a vault
-description: Release a vault of MIF records with mif-release, from the two files the vault adds to the workflow that publishes each release.
+title: Adopt mif-release in a bundle
+description: Release a bundle of MIF records with mif-release, from the two files the bundle adds to the workflow that publishes each release.
 ---
 
-# Adopt mif-release in a vault
+# Adopt mif-release in a bundle
 
-This guide takes a vault of typed Modeled Information Format (MIF) records
-to its first published release and its second. You need the vault as a git
+This guide takes a bundle of typed Modeled Information Format (MIF) records
+to its first published release and its second. You need the bundle as a git
 repository on GitHub, a Rust toolchain to build the tool, and the right to
 push a tag.
 
-You will add three files to the vault and change no record:
+You will add three files to the bundle and change no record:
 
 | File | What it is |
 |---|---|
 | `release-profile.yaml` | What to release and how each output is shaped |
 | `consumers.yaml` | The systems that load releases and what each depends on. Optional |
-| `.github/workflows/release.yml` | The workflow that releases the vault on a version tag |
+| `.github/workflows/release.yml` | The workflow that releases the bundle on a version tag |
 
 > **Not yet exercised.** The local steps below, 1 to 7, were run on the
-> fixture vault as written. The reusable workflow that steps 8 to 11 call has
+> fixture bundle as written. The reusable workflow that steps 8 to 11 call has
 > not run on GitHub yet. `mif-release` 0.4.0 is published, so the `uses:`
 > line below is pinned to the commit of that release and `tool-version` is
 > `0.4.0`. `scripts/adopter-dry-run.sh` runs the workflow's steps on one
@@ -45,7 +45,7 @@ cargo build --release -p mif-release-cli
 ```
 
 That binary is `target/release/mif-release`. Put the binary on your `PATH`.
-The commands below are run from the root of the vault.
+The commands below are run from the root of the bundle.
 
 ## 2. Bring the records to the source contract
 
@@ -55,13 +55,13 @@ statement. In brief, for each record you mean to release:
 | The record has | Where |
 |---|---|
 | A permanent key that never changes and is never reused | The document `id`, a UUID |
-| An ontology pin | `ontology.id` and `ontology.version` in the frontmatter. The version is a number the profile accepts, or `latest` to follow the vault's own definition |
+| An ontology pin | `ontology.id` and `ontology.version` in the frontmatter. The version is a number the profile accepts, or `latest` to follow the bundle's own definition |
 | A name, an entity type, and a notation | `entity.name`, `entity.entity_type`, `entity.entity_id` |
 | A status | One attribute of the entity block, the same attribute for every record of a type |
 | References that resolve | A parent, a successor, or the end of a relationship names another record you release |
 
-The vault also holds the ontology definitions the records pin, in one
-directory. A record of a type you do not select is skipped, so the vault may
+The bundle also holds the ontology definitions the records pin, in one
+directory. A record of a type you do not select is skipped, so the bundle may
 hold other documents.
 
 Two rules catch most first attempts: no two records share a notation, and a
@@ -70,7 +70,7 @@ takes a status the profile maps to `retired`, and stays.
 
 ## 3. Write the profile
 
-Create `release-profile.yaml` at the root of the vault. If the vault uses
+Create `release-profile.yaml` at the root of the bundle. If the bundle uses
 the `enterprise-architecture` ontology, start from
 `fixtures/vault/release-profile.yaml` in this repository. For any other
 ontology, follow [Write a profile for another ontology](write-a-profile.md).
@@ -98,7 +98,7 @@ consumers:
 The file is optional. Without it no change is raised to major on a
 consumer's account, and the change list names no consumer.
 
-## 5. Check the vault
+## 5. Check the bundle
 
 ```bash
 mif-release check --format pretty
@@ -113,7 +113,7 @@ check ok: profile enterprise-architecture
 `check` exits with 0 when the profile, the registry, and every selected
 record meet the contract, and with 1 when it has findings. Each finding
 names the file, the permanent key, and the attribute at fault. Fix each one
-in the vault and run `check` again until it passes.
+in the bundle and run `check` again until it passes.
 
 Commit the three files and every fix. `build` records the commit it was run
 at as the release's source, so build only from a clean working tree.
@@ -144,7 +144,7 @@ built 0.1.0 in ../release-0.1.0: 48 files, manifest sha256 6f267df90c175f1b41d89
 ```
 
 The directory given to `--out` must not exist or must be empty; keep it
-outside the vault. The checksum differs for every vault and every commit.
+outside the bundle. The checksum differs for every bundle and every commit.
 
 ```bash
 mif-release verify ../release-0.1.0 --format pretty
@@ -171,7 +171,7 @@ workflow.
 ## 8. Add the workflow
 
 Copy `fixtures/adopter/.github/workflows/release.yml` from this repository
-to `.github/workflows/release.yml` in the vault:
+to `.github/workflows/release.yml` in the bundle:
 
 ```yaml
 ---
@@ -213,7 +213,7 @@ Then set these:
    | Input | Default | Meaning |
    |---|---|---|
    | `tool-version` | Required | The version of `mif-release` to run. |
-   | `source` | `.` | The vault's root, relative to the repository root. Set it when the vault is a folder of a larger repository. |
+   | `source` | `.` | The bundle's root, relative to the repository root. Set it when the bundle is a folder of a larger repository. |
    | `profile` | `release-profile.yaml` | The profile, relative to the source. |
    | `consumers` | `consumers.yaml` | The consumer registry, relative to the source. |
    | `tag-prefix` | `v` | The text before the version in a release tag. It must be the same as the profile's `release.tagPrefix`. |
@@ -237,7 +237,7 @@ match.
 
 | Job | Steps | Can write to the repository |
 |---|---|---|
-| Check, build, and attest | Checks out the vault with its history. Takes the version from the tag. Downloads the `mif-release` archive and verifies its attestation before running it. Runs `check`. Fetches the previous release, if there is one. Runs `build`. Packs the release directory as `<name>-<version>.tar.gz`. Attests the archive's build provenance. | No |
+| Check, build, and attest | Checks out the bundle with its history. Takes the version from the tag. Downloads the `mif-release` archive and verifies its attestation before running it. Runs `check`. Fetches the previous release, if there is one. Runs `build`. Packs the release directory as `<name>-<version>.tar.gz`. Attests the archive's build provenance. | No |
 | Verify the attestation and the release | Starts from the archive alone. Verifies the tool's attestation again, verifies the archive's attestation, unpacks it, and runs `mif-release verify`. | No |
 | Publish as release assets | Runs only when the verify job passed. Creates the GitHub release for the tag with the archive and its checksum file. | Yes |
 
@@ -254,7 +254,7 @@ git push origin v0.1.0
 ```
 
 The tag is the version. A published release is never modified: to correct
-one, fix the vault and tag a new version.
+one, fix the bundle and tag a new version.
 
 ## 11. What appears
 
@@ -272,7 +272,7 @@ consumer checks all of it by following
 
 ## 12. The second release
 
-1. Change the vault and commit. Then see what the change amounts to. `diff`
+1. Change the bundle and commit. Then see what the change amounts to. `diff`
    compares with the newest release tag:
 
    ```bash
@@ -307,11 +307,11 @@ passes the directory to `build` as `--previous`. The new release's
 `changes.json` and `CHANGES.md` are the comparison of the two.
 
 So the chain rests on the published releases. Do not delete one, do not
-publish a release of the vault by another route, and do not change the
+publish a release of the bundle by another route, and do not change the
 `name` input once a release exists.
 
 Locally there is no published archive to fetch. Without `--previous`,
-`diff` and `build` rebuild the earlier release's records from the vault's
+`diff` and `build` rebuild the earlier release's records from the bundle's
 release tags. To compare with a downloaded archive, unpack it and name the
 directory:
 

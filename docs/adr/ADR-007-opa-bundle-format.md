@@ -18,10 +18,10 @@ audience:
   - developers
   - architects
 related:
-  - 0001-seven-versioned-interfaces.md
+  - ADR-001-seven-versioned-interfaces.md
 ---
 
-# ADR-0007: OPA Bundle Format for the Policy Loader
+# ADR-007: OPA Bundle Format for the Policy Loader
 
 ## Status
 
@@ -39,6 +39,7 @@ Read on 2026-12-12 from <https://www.openpolicyagent.org/docs/management-bundles
 The page shows no OPA version number. The format is verified against OPA
 1.23.0, installed locally at `/opt/homebrew/bin/opa`.
 
+<!-- markdownlint-disable-next-line MD036 -->
 **Bundle file**
 
 - A bundle is a gzipped tarball.
@@ -61,6 +62,7 @@ The page shows no OPA version number. The format is verified against OPA
   must fall under the roots. With roots set, OPA replaces only what is
   under them.
 
+<!-- markdownlint-disable-next-line MD036 -->
 **Signing**
 
 - A signed bundle has a `.signatures.json` file with a `signatures` array.
@@ -77,6 +79,7 @@ The page shows no OPA version number. The format is verified against OPA
 - OPA activates a signed bundle only if the token verifies, the files list
   matches the bundle's files exactly, and every hash matches.
 
+<!-- markdownlint-disable-next-line MD036 -->
 **Delta bundles**
 
 - A delta bundle holds a `patch.json` and updates data only.
@@ -110,6 +113,7 @@ The page shows no OPA version number. The format is verified against OPA
 **Description**: Write a full snapshot bundle for each release.
 
 **Technical Characteristics**:
+
 - `.manifest` with `revision` set to the release version and `roots` set
   from the profile.
 - The release version and profile identity also go in `metadata`.
@@ -120,14 +124,17 @@ The page shows no OPA version number. The format is verified against OPA
 - Deterministic archive: fixed entry order, fixed timestamps, fixed modes.
 
 **Advantages**:
+
 - Same input gives the same bundle bytes.
 - Signing is available.
 - `plan` and `drift` compare a bundle's manifest revision and files.
 
 **Disadvantages**:
+
 - Each release ships all the data, not a difference.
 
 **Risk Assessment**:
+
 - **Technical Risk**: Low. Verified with the local OPA.
 - **Schedule Risk**: Low.
 - **Ecosystem Risk**: Low. The format is long-standing.
@@ -138,12 +145,15 @@ The page shows no OPA version number. The format is verified against OPA
 release.
 
 **Technical Characteristics**:
+
 - Upsert and remove operations by JSON pointer.
 
 **Advantages**:
+
 - Smaller downloads.
 
 **Disadvantages**:
+
 - Cannot be signed.
 - A consumer needs the previous snapshot to apply it.
 - A remove operation works against the rule that a loader never deletes.
@@ -151,6 +161,7 @@ release.
 **Disqualifying Factor**: No signing.
 
 **Risk Assessment**:
+
 - **Technical Risk**: Medium. State depends on the order of application.
 - **Schedule Risk**: Low.
 - **Ecosystem Risk**: Medium. Unsigned policy data.
@@ -160,6 +171,7 @@ release.
 The policy bundle loader writes snapshot bundles only.
 
 The implementation will use:
+
 - **`revision`** for the release version.
 - **`roots`** from the profile's policy data layout.
 - **`.signatures.json`** when a key is supplied in the environment, with
@@ -193,13 +205,14 @@ rule reads the data and the revision, and a signed bundle verifies with
 `opa` using the matching key.
 
 Mitigations:
+
 - The verified OPA version is recorded here and in the loader's reference
   page, and is changed on purpose.
 - The structured-file hash is tested against a bundle signed by `opa sign`.
 
 ## Related Decisions
 
-- [ADR-0001: Seven Versioned Interfaces Lead the Build](0001-seven-versioned-interfaces.md) - the loader contract this loader follows.
+- [ADR-001: Seven Versioned Interfaces Lead the Build](ADR-001-seven-versioned-interfaces.md) - the loader contract this loader follows.
 
 ## Links
 
@@ -210,7 +223,7 @@ Mitigations:
 
 - **Date:** 2026-12-12
 - **Source:** The OPA bundle documentation, read 2026-12-12; `opa version` on this machine, 1.23.0.
-- **Related ADRs:** 0001
+- **Related ADRs:** 001
 
 ## Audit
 
@@ -229,4 +242,4 @@ Mitigations:
 **Summary:** The manifest and signing format are settled by reading. The
 loader's tests confirm them against the local binary.
 
-**Action Required:** None. The loader's bundle and signing tests pass. Asymmetric signing is later work, recorded in decision 0012.
+**Action Required:** None. The loader's bundle and signing tests pass. Asymmetric signing is later work, recorded in decision 012.

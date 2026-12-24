@@ -14,7 +14,7 @@ rules: the rules stay with whoever writes the checks. Serving the file to
 OPA instances is the adopter's choice.
 
 It reads the [`policy` output](../outputs/policy.md). The bundle format is
-decided in [ADR-0007](../../decisions/0007-opa-bundle-format.md) and is
+decided in [ADR-007](../../adr/ADR-007-opa-bundle-format.md) and is
 verified against OPA 1.23.0.
 
 ## Target and items
@@ -165,6 +165,8 @@ The data sits under the root, so with the root `org/model` a rule reads
 notation and the name are labels and change when a record moves or is
 renamed.
 
+<!-- markdownlint-disable MD010 -->
+
 ```rego
 package example
 
@@ -186,6 +188,8 @@ deny contains message if {
 	message := sprintf("%s (%s) is retiring", [record.name, record.notation])
 }
 ```
+
+<!-- markdownlint-enable MD010 -->
 
 `model.bound[key]` lists the permanent keys of the records that bind the
 record `key`, and `model.bindings` lists every binding. See

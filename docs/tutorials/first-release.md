@@ -1,13 +1,13 @@
 ---
 diataxis_type: tutorial
 title: Build and verify a first release
-description: A first lesson. Build mif-release from source, release the fixture vault, verify the release, make one change, release again, and load the result into a directory.
+description: A first lesson. Build mif-release from source, release the fixture bundle, verify the release, make one change, release again, and load the result into a directory.
 ---
 
 # Build and verify a first release
 
-In this tutorial you build two releases of a small vault and carry the second
-one to a directory. The vault is the invented fixture that ships with the
+In this tutorial you build two releases of a small bundle and carry the second
+one to a directory. The bundle is the invented fixture that ships with the
 repository: nine capabilities and five constraints of an imaginary ferry
 harbour.
 
@@ -38,16 +38,16 @@ $ mif-release --version
 mif-release 0.4.0
 ```
 
-## 2. Copy the fixture vault
+## 2. Copy the fixture bundle
 
 Still in the root of the checkout, make a directory to work in and copy the
-vault into it:
+bundle into it:
 
 ```console
 $ mkdir ~/mif-release-tutorial
-$ cp -R fixtures/vault ~/mif-release-tutorial/vault
+$ cp -R fixtures/vault ~/mif-release-tutorial/bundle
 $ cd ~/mif-release-tutorial
-$ ls vault
+$ ls bundle
 consumers.yaml
 ontologies
 records
@@ -56,24 +56,24 @@ release-profile.yaml
 
 Every command from here on is run in `~/mif-release-tutorial`.
 
-## 3. Make the vault a git repository
+## 3. Make the bundle a git repository
 
-A release names the commit it was built from, so the vault needs one:
+A release names the commit it was built from, so the bundle needs one:
 
 ```console
-$ git -C vault init -q
-$ git -C vault add -A
-$ git -C vault commit -q -m "The fixture vault"
-$ git -C vault log --oneline
-a44849e The fixture vault
+$ git -C bundle init -q
+$ git -C bundle add -A
+$ git -C bundle commit -q -m "The fixture bundle"
+$ git -C bundle log --oneline
+a44849e The fixture bundle
 ```
 
 Your commit identifier will be different.
 
-## 4. Check the vault
+## 4. Check the bundle
 
 ```console
-$ mif-release check --source vault
+$ mif-release check --source bundle
 check ok: profile enterprise-architecture
   9 business-capability
   5 constraint
@@ -85,7 +85,7 @@ are fit to release.
 ## 5. Build release 0.1.0
 
 ```console
-$ mif-release build --source vault --version 0.1.0 --out releases/0.1.0
+$ mif-release build --source bundle --version 0.1.0 --out releases/0.1.0
 built 0.1.0 in releases/0.1.0: 48 files, manifest sha256 8cacc465dcfd31e6784bb8297694453d6d42aac8519d607c13e6d85970911f22
 ```
 
@@ -93,12 +93,16 @@ You have a release. Your checksum will be different.
 
 ## 6. Look inside the release
 
+<!-- markdownlint-disable MD010 MD014 -->
+
 ```console
 $ ls releases/0.1.0
 CHANGES.md	graph		manifest.json	tables
 archimate	index.json	policy		vocab
 changes.json	knowledge	schema
 ```
+
+<!-- markdownlint-enable MD010 MD014 -->
 
 Four files at the root describe the release. Each directory is one output.
 
@@ -155,16 +159,20 @@ verify ok: release 0.1.0, manifest sha256 8cacc465dcfd31e6784bb8297694453d6d42aa
   vocab: ok
 ```
 
-`verify` read only the release directory. It did not look at the vault.
+`verify` read only the release directory. It did not look at the bundle.
 
 ## 8. Damage a file and see `verify` fail
 
 Keep a copy of one file, then add one byte to the original:
 
+<!-- markdownlint-disable MD010 MD014 -->
+
 ```console
 $ cp releases/0.1.0/policy/data.json data.json.keep
 $ printf 'x' >> releases/0.1.0/policy/data.json
 ```
+
+<!-- markdownlint-enable MD010 MD014 -->
 
 Verify again:
 
@@ -208,20 +216,24 @@ verify ok: release 0.1.0, manifest sha256 8cacc465dcfd31e6784bb8297694453d6d42aa
 
 ## 9. Rename a record
 
-Rename the capability Ticket Sales to Fare Sales in the vault, and commit:
+Rename the capability Ticket Sales to Fare Sales in the bundle, and commit:
+
+<!-- markdownlint-disable MD010 MD014 -->
 
 ```console
-$ sed -i.bak 's/Ticket Sales/Fare Sales/' vault/records/capabilities/ticket-sales.md
-$ rm vault/records/capabilities/ticket-sales.md.bak
-$ git -C vault commit -q -am "Rename Ticket Sales to Fare Sales"
+$ sed -i.bak 's/Ticket Sales/Fare Sales/' bundle/records/capabilities/ticket-sales.md
+$ rm bundle/records/capabilities/ticket-sales.md.bak
+$ git -C bundle commit -q -am "Rename Ticket Sales to Fare Sales"
 ```
+
+<!-- markdownlint-enable MD010 MD014 -->
 
 ## 10. See what changed
 
-Compare the vault with the release you built:
+Compare the bundle with the release you built:
 
 ```console
-$ mif-release diff --source vault --previous releases/0.1.0
+$ mif-release diff --source bundle --previous releases/0.1.0
 compared with 0.1.0: level minor; lowest next version 0.2.0
   - renamed (minor): PS.1 Fare Sales: name changed from 'Ticket Sales' to 'Fare Sales'. Affects: crew-assistant, harbour-handbook.
 ```
@@ -233,7 +245,7 @@ depend on a capability's name.
 ## 11. Build release 0.2.0
 
 ```console
-$ mif-release build --source vault --previous releases/0.1.0 --version 0.2.0 --out releases/0.2.0
+$ mif-release build --source bundle --previous releases/0.1.0 --version 0.2.0 --out releases/0.2.0
 built 0.2.0 in releases/0.2.0: 48 files, manifest sha256 5608e1e62f93419b6ef585e591e3abaf537a9acd54d72d3aab7abd2f6ccbc221
 ```
 
@@ -278,9 +290,13 @@ verify ok: release 0.2.0, manifest sha256 5608e1e62f93419b6ef585e591e3abaf537a9a
 A loader carries a release to a target. The `tables` loader copies the tables
 into a directory. Write its configuration file, which names that directory:
 
+<!-- markdownlint-disable MD010 MD014 -->
+
 ```console
 $ printf 'directory: shared-tables\n' > tables.yaml
 ```
+
+<!-- markdownlint-enable MD010 MD014 -->
 
 Ask the loader what it would do:
 
@@ -321,7 +337,7 @@ The directory holds release 0.2.0 and nothing differs.
 
 ## What you did
 
-You built release 0.1.0 from a vault, looked inside it, and verified it. You
+You built release 0.1.0 from a bundle, looked inside it, and verified it. You
 saw `verify` catch one added byte. You renamed a record, saw `diff` name the
 change, its level, and the consumers it affects, and built release 0.2.0
 with the change list inside. You carried that release to a directory with a

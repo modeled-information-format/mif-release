@@ -9,7 +9,7 @@ description: The layout of a release directory, its manifest, and its change lis
 Interface version: 0.2.0
 
 A release is a directory with a fixed layout and a manifest. Consumers and
-loaders read only this. They never read the source vault.
+loaders read only this. They never read the source bundle.
 
 | Part | Where it is defined |
 |---|---|
