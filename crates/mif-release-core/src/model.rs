@@ -9,6 +9,20 @@ use crate::consumers::Consumers;
 use crate::ontology::Ontology;
 use crate::profile::{Profile, Status};
 
+/// The names [`Model::field`] gives a meaning of its own, whatever the
+/// contract of a type holds.
+pub(crate) const FIXED_FIELDS: [&str; 9] = [
+    "key",
+    "notation",
+    "type",
+    "name",
+    "status",
+    "parent",
+    "earlier",
+    "successors",
+    "bound",
+];
+
 /// The identity of a release.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Identity {
@@ -64,6 +78,19 @@ pub struct Record {
     pub document: Value,
     /// The file the record was read from, relative to the source root.
     pub path: String,
+}
+
+impl Record {
+    /// The value the entity block holds under `name`, with the three
+    /// attributes kept as fields of their own. Null when it holds none.
+    pub fn attribute(&self, name: &str) -> Value {
+        match name {
+            "name" => json!(self.name),
+            "entity_id" => json!(self.notation),
+            "entity_type" => json!(self.entity_type),
+            other => self.attributes.get(other).cloned().unwrap_or(Value::Null),
+        }
+    }
 }
 
 /// One relationship carried into the release, with a permanent key at each
@@ -151,7 +178,8 @@ impl Model {
     /// release status), `parent` (the parent's permanent key), `earlier` (the
     /// earlier notations), `successors` (permanent keys), and `bound` (the
     /// permanent keys this record binds). Any other name is a contract
-    /// attribute of the record's type. Returns `None` for a name that is
+    /// attribute of the record's type; the one that holds the status gives
+    /// the release status, as the index does. Returns `None` for a name that is
     /// neither: an output may carry nothing outside the contract.
     pub fn field(&self, record: &Record, name: &str) -> Option<Value> {
         let value = match name {
@@ -179,11 +207,12 @@ impl Model {
                 {
                     return None;
                 }
-                record
-                    .attributes
-                    .get(attribute)
-                    .cloned()
-                    .unwrap_or(Value::Null)
+                let shape = self.profile.types.get(&record.entity_type);
+                if shape.is_some_and(|shape| shape.status.attribute == attribute) {
+                    json!(record.status.as_str())
+                } else {
+                    record.attribute(attribute)
+                }
             },
         };
         Some(value)

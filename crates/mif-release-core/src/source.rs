@@ -14,10 +14,10 @@ use semver::{Version, VersionReq};
 use serde_json::{Map, Value, json};
 
 use crate::consumers::Consumers;
-use crate::model::{Identity, Model, Record, Relationship};
+use crate::model::{FIXED_FIELDS, Identity, Model, Record, Relationship};
 use crate::ontology::Ontology;
 use crate::output::{Outputs, check_mapping};
-use crate::profile::{Profile, RefersTo, TypeShape};
+use crate::profile::{ChangeKind, Profile, Reference, RefersTo, RelationshipRule, TypeShape};
 use crate::{CoreError, Finding};
 
 /// Where a vault is and where its profile and registry are within it.
@@ -113,6 +113,8 @@ struct Draft {
     /// For each relationship rule that starts at this record's type: the
     /// rule's index and the references.
     related: Vec<(usize, Vec<String>)>,
+    /// The attributes under `omit` that the record carries in the source.
+    omitted: Vec<String>,
 }
 
 /// Reads and checks the vault at `source`.
@@ -122,10 +124,18 @@ struct Draft {
 /// Returns [`CoreError::Io`] or [`CoreError::Input`] if the profile, the
 /// registry, the ontology corpus, or a selected folder cannot be read.
 pub fn read(source: &Source, outputs: &Outputs) -> Result<Checked, CoreError> {
-    let profile_path = source.root.join(&source.profile);
-    let consumers_path = source.root.join(&source.consumers);
-    let profile = Profile::load(&profile_path)?;
-    let consumers = Consumers::load(&consumers_path)?;
+    let profile = Profile::load(&source.root.join(&source.profile))?;
+    let consumers = Consumers::load(&source.root.join(&source.consumers))?;
+    read_with(source, outputs, profile, consumers)
+}
+
+/// [`read`] with the profile and the registry already read.
+pub(crate) fn read_with(
+    source: &Source,
+    outputs: &Outputs,
+    profile: Profile,
+    consumers: Consumers,
+) -> Result<Checked, CoreError> {
     let ontology = Ontology::load(
         &source.root.join(&profile.ontology.corpus),
         &profile.ontology.id,
@@ -146,7 +156,7 @@ pub fn read(source: &Source, outputs: &Outputs) -> Result<Checked, CoreError> {
     let accepted = VersionReq::parse(&profile.ontology.versions).ok();
     let record_schema = crate::schema::validator("source-record.schema.json")?;
     let mut drafts = Vec::new();
-    for file in selected_files(source, &profile)? {
+    for file in selected_files(source, &profile, &mut findings)? {
         let relative = relative_path(&source.root, &file);
         let text = std::fs::read_to_string(&file).map_err(|error| CoreError::io(&file, &error))?;
         let reader = Reader {
@@ -161,9 +171,17 @@ pub fn read(source: &Source, outputs: &Outputs) -> Result<Checked, CoreError> {
         }
     }
 
+    let omitted: BTreeSet<(String, String)> = drafts
+        .iter()
+        .flat_map(|draft| {
+            let entity_type = &draft.record.entity_type;
+            let omitted = draft.omitted.iter();
+            omitted.map(|attribute| (entity_type.clone(), attribute.clone()))
+        })
+        .collect();
     let (records, relationships) = resolve(&profile, drafts, &mut findings);
     findings.extend(
-        coverage_findings(&profile, &ontology, &records)
+        coverage_findings(&profile, &ontology, &records, &omitted)
             .into_iter()
             .map(|finding| finding.at(profile_file.clone())),
     );
@@ -187,32 +205,97 @@ fn relative_path(root: &Path, file: &Path) -> String {
 }
 
 /// Every markdown file under the profile's roots, in a fixed order.
-fn selected_files(source: &Source, profile: &Profile) -> Result<Vec<PathBuf>, CoreError> {
-    let mut files = BTreeSet::new();
-    for root in &profile.selection.roots {
-        walk(&source.root.join(root), &mut files)?;
+fn selected_files(
+    source: &Source,
+    profile: &Profile,
+    findings: &mut Vec<Finding>,
+) -> Result<Vec<PathBuf>, CoreError> {
+    let root = source.root.as_path();
+    let mut walk = Walk {
+        root,
+        real_root: root
+            .canonicalize()
+            .map_err(|error| CoreError::io(root, &error))?,
+        files: BTreeSet::new(),
+        seen: BTreeSet::new(),
+        findings,
+    };
+    for folder in &profile.selection.roots {
+        // A link may stand anywhere in the path, not only at its end.
+        if let Some(folder) = walk.target(root.join(folder)) {
+            walk.folder(&folder)?;
+        }
     }
-    Ok(files.into_iter().collect())
+    Ok(walk.files.into_iter().collect())
 }
 
-fn walk(dir: &Path, into: &mut BTreeSet<PathBuf>) -> Result<(), CoreError> {
-    let entries = std::fs::read_dir(dir).map_err(|error| CoreError::io(dir, &error))?;
-    for entry in entries {
-        let path = entry.map_err(|error| CoreError::io(dir, &error))?.path();
-        let hidden = path
-            .file_name()
-            .and_then(|name| name.to_str())
-            .is_some_and(|name| name.starts_with('.'));
-        if hidden {
-            continue;
+/// The walk over the selected folders. It follows a symbolic link only to a
+/// place within the source, and reads what it finds there once, under its own
+/// path: a link that leads out would bring in what no commit of the source
+/// holds.
+struct Walk<'a> {
+    root: &'a Path,
+    real_root: PathBuf,
+    files: BTreeSet<PathBuf>,
+    /// The folders read so far, each by its real path.
+    seen: BTreeSet<PathBuf>,
+    findings: &'a mut Vec<Finding>,
+}
+
+impl Walk<'_> {
+    fn folder(&mut self, dir: &Path) -> Result<(), CoreError> {
+        let failed = |error: std::io::Error| CoreError::io(dir, &error);
+        if !self.seen.insert(dir.canonicalize().map_err(failed)?) {
+            return Ok(());
         }
-        if path.is_dir() {
-            walk(&path, into)?;
-        } else if path.extension().is_some_and(|extension| extension == "md") {
-            into.insert(path);
+        for entry in std::fs::read_dir(dir).map_err(failed)? {
+            let entry = entry.map_err(failed)?;
+            let path = entry.path();
+            let hidden = path
+                .file_name()
+                .and_then(|name| name.to_str())
+                .is_some_and(|name| name.starts_with('.'));
+            let is_markdown = path.extension().is_some_and(|extension| extension == "md");
+            if hidden || !(path.is_dir() || is_markdown) {
+                continue;
+            }
+            let linked = entry.file_type().map_err(failed)?.is_symlink();
+            let Some(path) = (if linked {
+                self.target(path)
+            } else {
+                Some(path)
+            }) else {
+                continue;
+            };
+            if path.is_dir() {
+                self.folder(&path)?;
+            } else {
+                self.files.insert(path);
+            }
         }
+        Ok(())
     }
-    Ok(())
+
+    /// Where a path leads through its symbolic links, as a path under the
+    /// source root. `None`, with a finding, when it leads out of the source. A
+    /// path that leads nowhere is returned as it is, and reading it reports
+    /// the error.
+    fn target(&mut self, link: PathBuf) -> Option<PathBuf> {
+        let Ok(real) = link.canonicalize() else {
+            return Some(link);
+        };
+        if let Ok(within) = real.strip_prefix(&self.real_root) {
+            return Some(self.root.join(within));
+        }
+        self.findings.push(
+            Finding::new(
+                "outside-source",
+                "this path leads out of the source; a release holds only what the source holds",
+            )
+            .at(relative_path(self.root, &link)),
+        );
+        None
+    }
 }
 
 struct Reader<'a> {
@@ -302,6 +385,17 @@ impl Reader<'_> {
             findings.push(finding);
         }
         let status = self.status(shape, &entity, &key, findings);
+        for attribute in unread_references(self.profile, shape, &entity_type, &document) {
+            findings.push(
+                self.finding(
+                    "unresolved-reference",
+                    format!(
+                        "{attribute} holds a value that is not text, so it names nothing; put a notation that looks like a number in quotes"
+                    ),
+                )
+                .attribute(attribute),
+            );
+        }
         let draft = self.draft(shape, &document, &entity, body);
         let status = status?;
         Some(Draft {
@@ -402,7 +496,11 @@ impl Reader<'_> {
                     "unmapped-status",
                     format!(
                         "{attribute} is {}; the profile maps {}",
-                        value.map_or_else(|| "absent".to_owned(), |value| format!("'{value}'")),
+                        match (value, entity.get(attribute)) {
+                            (Some(value), _) => format!("'{value}'"),
+                            (None, None) => "absent".to_owned(),
+                            (None, Some(other)) => format!("{other}, which is not text"),
+                        },
                         mapped.join(", ")
                     ),
                 )
@@ -437,8 +535,11 @@ impl Reader<'_> {
         {
             pin.insert("version".to_owned(), Value::String(exact));
         }
+        let mut carried = Vec::new();
         for omitted in &shape.omit {
-            attributes.shift_remove(omitted);
+            if attributes.shift_remove(omitted).is_some() {
+                carried.push(omitted.clone());
+            }
             if let Some(entity) = document.get_mut("entity").and_then(Value::as_object_mut) {
                 entity.shift_remove(omitted);
             }
@@ -495,8 +596,53 @@ impl Reader<'_> {
             parent,
             successors,
             related,
+            omitted: carried,
         }
     }
+}
+
+/// Each attribute or field that names other records or notations and holds a
+/// value that cannot be a name: a number, for one, which is how YAML reads
+/// the notation `1.2` without quotes.
+fn unread_references(
+    profile: &Profile,
+    shape: &TypeShape,
+    entity_type: &str,
+    document: &Value,
+) -> BTreeSet<String> {
+    let name = |value: &Value| value.is_string() || value.is_null();
+    let names = |value: &Value| match value {
+        Value::Array(items) => items.iter().all(name),
+        other => name(other),
+    };
+    let entity = document.get("entity");
+    let held = |attribute: &str| entity.and_then(|entity| entity.get(attribute));
+    let lists = shape
+        .successors
+        .iter()
+        .map(|successors| successors.attribute.as_str())
+        .chain(shape.earlier_attribute())
+        .chain(
+            profile
+                .relationships
+                .iter()
+                .filter(|rule| rule.from == entity_type)
+                .filter_map(|rule| rule.source.attribute.as_deref()),
+        )
+        .filter(|attribute| held(attribute).is_some_and(|value| !names(value)));
+    let field = shape
+        .earlier_frontmatter()
+        .filter(|field| document.get(field).is_some_and(|value| !names(value)));
+    let parent = shape
+        .parent
+        .iter()
+        .map(|parent| parent.attribute.as_str())
+        .filter(|attribute| held(attribute).is_some_and(|value| !name(value)));
+    lists
+        .chain(field)
+        .chain(parent)
+        .map(str::to_owned)
+        .collect()
 }
 
 fn strings(value: Option<&Value>) -> Vec<String> {
@@ -511,8 +657,8 @@ fn strings(value: Option<&Value>) -> Vec<String> {
     }
 }
 
-/// The targets of the document's own relationships of one type, as permanent
-/// keys.
+/// The targets of the document's own relationships of one type: each a
+/// permanent key, or the path of a document from the source root.
 fn frontmatter_targets(document: &Value, rel_type: &str) -> Vec<String> {
     document
         .get("relationships")
@@ -530,6 +676,105 @@ fn frontmatter_targets(document: &Value, rel_type: &str) -> Vec<String> {
         .unwrap_or_default()
 }
 
+/// The records of a selection, as a reference in the source finds them.
+struct Lookup<'a> {
+    /// The permanent key of the record that holds a notation.
+    by_notation: HashMap<String, String>,
+    /// The entity type of the record under a permanent key.
+    types: HashMap<&'a str, &'a str>,
+    /// The permanent key of the record read from a path.
+    by_path: HashMap<&'a str, &'a str>,
+}
+
+impl Lookup<'_> {
+    fn key_of(&self, reference: &str, refers_to: RefersTo) -> Option<String> {
+        match refers_to {
+            RefersTo::Notation => self.by_notation.get(reference).cloned(),
+            RefersTo::Key => self
+                .types
+                .contains_key(reference)
+                .then(|| reference.to_owned()),
+        }
+    }
+
+    /// The records that replace one record, each once, and the references
+    /// that reach nothing.
+    fn successors<'r>(
+        &self,
+        rule: &Reference,
+        references: &'r [String],
+    ) -> (Vec<String>, Vec<&'r str>) {
+        let mut keys = Vec::new();
+        let mut missed = Vec::new();
+        for reference in references {
+            match self.key_of(reference, rule.refers_to) {
+                None => missed.push(reference.as_str()),
+                Some(key) if keys.contains(&key) => {},
+                Some(key) => keys.push(key),
+            }
+        }
+        (keys, missed)
+    }
+
+    /// The record a relationship reaches under `rule`. The document's own
+    /// relationships name a permanent key, or the path of a document from the
+    /// source root.
+    fn end_of(&self, rule: &RelationshipRule, reference: &str) -> Option<String> {
+        let found = if rule.source.attribute.is_some() {
+            self.key_of(reference, rule.source.refers_to.unwrap_or_default())
+        } else {
+            self.key_of(reference, RefersTo::Key).or_else(|| {
+                let path = reference.strip_prefix('/').unwrap_or(reference);
+                self.by_path.get(path).map(|key| (*key).to_owned())
+            })
+        };
+        found.filter(|key| self.types.get(key.as_str()) == Some(&rule.to.as_str()))
+    }
+
+    /// The relationships that start at one record, and each reference that
+    /// reaches nothing, with the attribute that holds it. Rules that read one
+    /// source may end at different types, so a reference is at fault only
+    /// when no rule of that source takes it.
+    fn related(
+        &self,
+        profile: &Profile,
+        draft: &Draft,
+    ) -> (Vec<Relationship>, Vec<(String, String)>) {
+        let mut relationships = Vec::new();
+        let mut taken: BTreeSet<(&str, &str, &str)> = BTreeSet::new();
+        let mut missed: Vec<(&str, &str, &str)> = Vec::new();
+        let pairs = draft.related.iter().filter_map(|(index, references)| {
+            let rule = profile.relationships.get(*index)?;
+            Some(references.iter().map(move |reference| (rule, reference)))
+        });
+        for (rule, reference) in pairs.flatten() {
+            // An attribute is one source whatever the type of the rules that
+            // read it; the document's own relationships are read by type.
+            let place = rule.source.attribute.as_deref().map_or(
+                ("relationships", rule.rel_type.as_str(), reference.as_str()),
+                |attribute| (attribute, "", reference.as_str()),
+            );
+            if let Some(to) = self.end_of(rule, reference) {
+                taken.insert(place);
+                relationships.push(Relationship {
+                    rel_type: rule.rel_type.clone(),
+                    from: draft.record.key.clone(),
+                    to,
+                    binding: rule.binding,
+                });
+            } else if !missed.contains(&place) {
+                missed.push(place);
+            }
+        }
+        let missed = missed
+            .into_iter()
+            .filter(|place| !taken.contains(place))
+            .map(|(attribute, _, reference)| (attribute.to_owned(), reference.to_owned()))
+            .collect();
+        (relationships, missed)
+    }
+}
+
 /// The cross-record checks: unique keys and notations, references, and
 /// cycles. Returns the records and relationships with every reference turned
 /// into a permanent key.
@@ -539,21 +784,22 @@ fn resolve(
     findings: &mut Vec<Finding>,
 ) -> (Vec<Record>, Vec<Relationship>) {
     let by_key = unique_keys(drafts, findings);
-    let by_notation = unique_notations(&by_key, findings);
-
-    let types: HashMap<String, String> = by_key
-        .values()
-        .map(|draft| (draft.record.key.clone(), draft.record.entity_type.clone()))
-        .collect();
-    let lookup = |reference: &str, refers_to: RefersTo| -> Option<String> {
-        match refers_to {
-            RefersTo::Notation => by_notation.get(reference).cloned(),
-            RefersTo::Key => types.contains_key(reference).then(|| reference.to_owned()),
-        }
+    let lookup = Lookup {
+        by_notation: unique_notations(&by_key, findings),
+        types: by_key
+            .values()
+            .map(|draft| (draft.record.key.as_str(), draft.record.entity_type.as_str()))
+            .collect(),
+        by_path: by_key
+            .values()
+            .map(|draft| (draft.record.path.as_str(), draft.record.key.as_str()))
+            .collect(),
     };
 
     let mut records = Vec::new();
-    let mut relationships = BTreeSet::new();
+    // Two rules may read one relationship from two places. It is one, and it
+    // binds when either rule says so.
+    let mut relationships: BTreeMap<(String, String, String), bool> = BTreeMap::new();
     for draft in by_key.values() {
         let mut record = draft.record.clone();
         let Some(shape) = profile.types.get(&record.entity_type) else {
@@ -569,47 +815,40 @@ fn resolve(
             .attribute(attribute)
         };
         if let (Some(rule), Some(reference)) = (&shape.parent, &draft.parent) {
-            record.parent = lookup(reference, rule.refers_to);
+            record.parent = lookup.key_of(reference, rule.refers_to);
             if record.parent.is_none() {
                 findings.push(unresolved(&rule.attribute, reference));
             }
         }
         if let Some(rule) = &shape.successors {
-            for reference in &draft.successors {
-                match lookup(reference, rule.refers_to) {
-                    Some(key) => record.successors.push(key),
-                    None => findings.push(unresolved(&rule.attribute, reference)),
-                }
-            }
+            let (keys, missed) = lookup.successors(rule, &draft.successors);
+            record.successors = keys;
+            findings.extend(missed.iter().map(|r| unresolved(&rule.attribute, r)));
         }
-        for (index, references) in &draft.related {
-            let Some(rule) = profile.relationships.get(*index) else {
-                continue;
-            };
-            let attribute = rule.source.attribute.as_deref().unwrap_or("relationships");
-            let refers_to = if rule.source.attribute.is_some() {
-                rule.source.refers_to.unwrap_or_default()
-            } else {
-                RefersTo::Key
-            };
-            for reference in references {
-                let target = lookup(reference, refers_to)
-                    .filter(|key| types.get(key).is_some_and(|t| *t == rule.to));
-                match target {
-                    Some(to) => relationships.extend([Relationship {
-                        rel_type: rule.rel_type.clone(),
-                        from: record.key.clone(),
-                        to,
-                        binding: rule.binding,
-                    }]),
-                    None => findings.push(unresolved(attribute, reference)),
-                }
-            }
+        let (found, missed) = lookup.related(profile, draft);
+        for one in found {
+            *relationships
+                .entry((one.rel_type, one.from, one.to))
+                .or_default() |= one.binding;
         }
+        findings.extend(
+            missed
+                .iter()
+                .map(|(attribute, reference)| unresolved(attribute, reference)),
+        );
         records.push(record);
     }
     cycle_findings(&records, findings);
-    (records, relationships.into_iter().collect())
+    let relationships = relationships
+        .into_iter()
+        .map(|((rel_type, from, to), binding)| Relationship {
+            rel_type,
+            from,
+            to,
+            binding,
+        })
+        .collect();
+    (records, relationships)
 }
 
 /// Keeps the first draft under each permanent key and reports every later
@@ -730,10 +969,67 @@ fn cycle_from<'a>(parents: &HashMap<&'a str, &'a str>, start: &'a str) -> Option
     None
 }
 
+/// The attributes the profile reads the parent and the relationships of a type
+/// from, each with its place in the profile.
+///
+/// The attributes for successors and earlier notations are not given: no
+/// record carries one until the first is retired or renamed. Nor is one under
+/// `omit`: the records no longer show whether they carried it.
+fn references<'a>(profile: &'a Profile, entity_type: &str) -> Vec<(String, &'a str)> {
+    let Some(shape) = profile.types.get(entity_type) else {
+        return Vec::new();
+    };
+    let parent = shape
+        .parent
+        .iter()
+        .map(|parent| (format!("types.{entity_type}.parent"), &*parent.attribute));
+    let related = profile
+        .relationships
+        .iter()
+        .filter(|rule| rule.from == entity_type)
+        .filter_map(|rule| {
+            let name = rule.source.attribute.as_deref()?;
+            Some(("relationships".to_owned(), name))
+        });
+    parent
+        .chain(related)
+        .filter(|(_, name)| !shape.omit.iter().any(|omitted| omitted == name))
+        .collect()
+}
+
+/// The attributes under `omit` and `changes` of a type, each with the field that
+/// names it. A name written wrongly under `omit` lets the attribute out.
+///
+/// Not given are the attributes for successors and earlier notations, which no
+/// record carries until the first is retired or renamed, and those that name a
+/// record, which are refused under `omit` for what they are.
+fn named_elsewhere<'a>(profile: &'a Profile, entity_type: &str) -> Vec<(&'static str, &'a str)> {
+    let Some(shape) = profile.types.get(entity_type) else {
+        return Vec::new();
+    };
+    let successors = shape.successors.as_ref().map(|s| s.attribute.as_str());
+    let omit = shape.omit.iter().map(|name| ("omit", name.as_str()));
+    omit.chain(shape.changes.keys().map(|name| ("changes", name.as_str())))
+        .filter(|(_, name)| {
+            Some(*name) != successors
+                && Some(*name) != shape.earlier_attribute()
+                && !IDENTITY.contains(name)
+        })
+        .collect()
+}
+
 /// The rules that hold a profile to the records it selects: every selected
-/// type has a record, and every contract attribute is one the type can
-/// carry. Both catch a name written wrongly in the profile.
-fn coverage_findings(profile: &Profile, ontology: &Ontology, records: &[Record]) -> Vec<Finding> {
+/// type has a record, and every attribute the contract names, or a parent or
+/// relationship is read from, is one the type can carry. Both catch a name written wrongly in the profile.
+///
+/// `omitted` holds each attribute under `omit` that a record carries, with the
+/// record's type: the records themselves no longer show it.
+fn coverage_findings(
+    profile: &Profile,
+    ontology: &Ontology,
+    records: &[Record],
+    omitted: &BTreeSet<(String, String)>,
+) -> Vec<Finding> {
     let mut findings = Vec::new();
     for entity_type in &profile.selection.types {
         let of_type: Vec<&Record> = records
@@ -761,12 +1057,41 @@ fn coverage_findings(profile: &Profile, ontology: &Ontology, records: &[Record])
                     .is_some()
             })
         };
-        for attribute in profile.contract(entity_type) {
-            if defined
+        let unknown = |attribute: &str| {
+            defined
                 .and_then(|properties| properties.get(attribute))
                 .is_none()
                 && !carried(attribute)
-            {
+        };
+        for (field, attribute) in named_elsewhere(profile, entity_type) {
+            let known = omitted.contains(&(entity_type.clone(), attribute.to_owned()));
+            if !known && unknown(attribute) {
+                findings.push(
+                    Finding::new(
+                        "invalid-profile",
+                        format!(
+                            "{field} of {entity_type} names {attribute}, which no selected record carries and the type's own schema in the ontology does not define, so it has no effect; correct the name, or, if a trait of the type defines it, add it once a record carries it"
+                        ),
+                    )
+                    .attribute(format!("types.{entity_type}.{field}")),
+                );
+            }
+        }
+        for (place, attribute) in references(profile, entity_type) {
+            if unknown(attribute) {
+                findings.push(
+                    Finding::new(
+                        "invalid-profile",
+                        format!(
+                            "{place} reads the attribute {attribute} of {entity_type}, which the ontology does not define for the type and no selected record carries"
+                        ),
+                    )
+                    .attribute(place),
+                );
+            }
+        }
+        for attribute in profile.contract(entity_type) {
+            if unknown(attribute) {
                 findings.push(
                     Finding::new(
                         "unknown-contract-attribute",
@@ -785,9 +1110,28 @@ fn coverage_findings(profile: &Profile, ontology: &Ontology, records: &[Record])
 /// The rules `check` applies to a profile.
 fn profile_findings(profile: &Profile, ontology: &Ontology, outputs: &Outputs) -> Vec<Finding> {
     let mut findings = version_findings(profile, ontology);
+    for (entity_type, shape) in &profile.types {
+        findings.extend(shape_findings(profile, entity_type, shape));
+    }
     let mut found = |slug: &str, attribute: &str, detail: String| {
         findings.push(Finding::new(slug, detail).attribute(attribute));
     };
+    if Path::new(&profile.ontology.corpus).is_absolute() {
+        found(
+            "invalid-profile",
+            "ontology.corpus",
+            "the corpus is an absolute path; name it from the source root, so that every copy of the source has its own".to_owned(),
+        );
+    }
+    for root in &profile.selection.roots {
+        if Path::new(root).is_absolute() {
+            found(
+                "invalid-profile",
+                "selection.roots",
+                format!("the folder {root} is an absolute path; name it from the source root"),
+            );
+        }
+    }
     for entity_type in &profile.selection.types {
         if !profile.types.contains_key(entity_type) {
             found(
@@ -865,6 +1209,98 @@ fn profile_findings(profile: &Profile, ontology: &Ontology, outputs: &Outputs) -
     findings
 }
 
+/// The attributes by which every output and the index name a record.
+const IDENTITY: [&str; 3] = ["name", "entity_id", "entity_type"];
+
+/// The rules for the contract of one type and the kinds of change it gives.
+fn shape_findings(profile: &Profile, entity_type: &str, shape: &TypeShape) -> Vec<Finding> {
+    let mut findings = Vec::new();
+    let mut found = |field: &str, detail: String| {
+        findings.push(
+            Finding::new("invalid-profile", detail)
+                .attribute(format!("types.{entity_type}.{field}")),
+        );
+    };
+    for attribute in &shape.contract {
+        if FIXED_FIELDS.contains(&attribute.as_str())
+            && !holds_fixed_field(profile, entity_type, shape, attribute)
+        {
+            found(
+                "contract",
+                format!(
+                    "the contract of {entity_type} names {attribute}, which is the name of a field every record has; the outputs would write that field in its place"
+                ),
+            );
+        }
+        if shape.omit.contains(attribute) {
+            found(
+                "omit",
+                format!(
+                    "{attribute} of {entity_type} is in the contract and under omit; an attribute left out of the release has no value to give a consumer"
+                ),
+            );
+        }
+    }
+    for attribute in IDENTITY {
+        if shape.omit.iter().any(|omitted| omitted == attribute) {
+            found(
+                "omit",
+                format!(
+                    "{attribute} of {entity_type} is under omit; every output and the index name a record by it, so it cannot be left out"
+                ),
+            );
+        }
+    }
+    for (attribute, kind) in &shape.changes {
+        let contracted = shape.contract.contains(attribute);
+        let why = if !kind.describes_an_attribute() {
+            "says what happened to a record, a contract, or an output, not to one attribute"
+        } else if *kind == ChangeKind::Correction && contracted {
+            "is for a change outside the contract, and the attribute is in it"
+        } else {
+            continue;
+        };
+        found(
+            "changes",
+            format!(
+                "a change to {attribute} of {entity_type} is given the kind {}, which {why}",
+                kind.as_str()
+            ),
+        );
+    }
+    findings
+}
+
+/// True when an attribute that has a fixed field's name is what the field is
+/// made from, so that both say the same thing.
+fn holds_fixed_field(
+    profile: &Profile,
+    entity_type: &str,
+    shape: &TypeShape,
+    attribute: &str,
+) -> bool {
+    let made_from = |reference: &Option<Reference>| {
+        reference.as_ref().is_some_and(|r| r.attribute == attribute)
+    };
+    match attribute {
+        "name" => true,
+        "status" => shape.status.attribute == attribute,
+        "parent" => made_from(&shape.parent),
+        "successors" => made_from(&shape.successors),
+        "earlier" => shape.earlier_attribute() == Some(attribute),
+        "bound" => {
+            let mut binding = profile
+                .relationships
+                .iter()
+                .filter(|rule| rule.binding && rule.from == entity_type)
+                .peekable();
+            binding.peek().is_some()
+                && binding.all(|rule| rule.source.attribute.as_deref() == Some(attribute))
+        },
+        _ => false,
+    }
+}
+
 /// The rules for the versions a profile names: the profile interface it is
 /// written against and the ontology versions it accepts.
 fn version_findings(profile: &Profile, ontology: &Ontology) -> Vec<Finding> {
@@ -916,6 +1352,20 @@ fn major(version: &str) -> Option<u64> {
 /// The rules `check` applies to a consumer registry.
 fn consumers_findings(profile: &Profile, consumers: &Consumers) -> Vec<Finding> {
     let mut findings = Vec::new();
+    let supported = crate::interfaces::version_of("consumer-registry").unwrap_or_default();
+    let written = &consumers.interface_version;
+    // A registry that is not there names no version.
+    if !written.is_empty() && major(written) != major(&supported) {
+        findings.push(
+            Finding::new(
+                "unsupported-interface-version",
+                format!(
+                    "the registry is written against consumer registry interface {written}; this build supports {supported}"
+                ),
+            )
+            .attribute("interfaceVersion"),
+        );
+    }
     let mut names = BTreeSet::new();
     for consumer in &consumers.consumers {
         let mut found = |attribute: &str, detail: String| {

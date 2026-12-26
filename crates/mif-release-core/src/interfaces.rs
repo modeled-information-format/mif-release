@@ -64,7 +64,7 @@ mod tests {
     #[test]
     fn there_are_seven() {
         assert_eq!(interfaces().unwrap().len(), 7);
-        assert_eq!(version_of("profile").unwrap(), "0.1.0");
+        assert_eq!(version_of("profile").unwrap(), "0.2.0");
         assert!(version_of("nothing").is_err());
     }
 }

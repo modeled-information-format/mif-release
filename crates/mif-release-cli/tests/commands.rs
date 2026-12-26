@@ -703,3 +703,49 @@ format = 'pretty'",
     );
     std::fs::remove_dir_all(&folder).unwrap();
 }
+
+/// Git sets these variables for a hook and for `git rebase --exec`.
+#[test]
+fn the_variables_of_another_repository_do_not_lead_the_tool_there() {
+    let work = scratch("git-variables");
+    let bundle = work.join("mine/bundle");
+    let other = work.join("other");
+    for (at, top, tag) in [
+        (&bundle, work.join("mine"), "v0.1.0"),
+        (&other, other.clone(), "v9.0.0"),
+    ] {
+        copy_tree(&repo().join("fixtures/vault"), at);
+        git(&top, &["init", "--quiet", "--initial-branch", "main"]);
+        git(&top, &["add", "-A"]);
+        git(&top, &["commit", "--quiet", "-m", "the fixture"]);
+        git(&top, &["tag", tag]);
+    }
+    let run_in = |git_dir: PathBuf, arguments: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_mif-release"))
+            .args(arguments)
+            .args(["--source", bundle.to_str().unwrap()])
+            .env("XDG_CONFIG_HOME", repo().join("fixtures"))
+            .env("GIT_INDEX_FILE", git_dir.join("index"))
+            .env("GIT_DIR", git_dir)
+            .output()
+            .unwrap()
+    };
+    let diff = document(&run_in(other.join(".git"), &["diff", "--format", "json"]));
+    assert_eq!(diff["changes"]["previousVersion"], "0.1.0");
+    let out = work.join("release");
+    let arguments = [
+        "build",
+        "--version",
+        "0.2.0",
+        "--out",
+        out.to_str().unwrap(),
+    ];
+    let built = run_in(work.join("mine/.git"), &arguments);
+    assert_eq!(
+        built.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&built.stderr)
+    );
+    let _ = std::fs::remove_dir_all(&work);
+}

@@ -28,11 +28,16 @@ pub struct IndexType {
 
 /// One output of the release.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct IndexOutput {
     /// The output's name.
     pub name: String,
     /// The output's version.
     pub version: String,
+    /// The checksum of the output's mapping in the profile. Absent from a
+    /// release of a format version below 0.3.0.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mapping_sha256: Option<String>,
 }
 
 /// What the index holds for one record.
@@ -122,11 +127,14 @@ impl Index {
             .collect();
         let mut listed: Vec<IndexOutput> = profile
             .outputs
-            .keys()
-            .filter_map(|name| {
+            .iter()
+            .filter_map(|(name, mapping)| {
                 Some(IndexOutput {
                     name: name.clone(),
                     version: version_of(outputs.get(name)?),
+                    mapping_sha256: Some(crate::text::sha256(&crate::text::json_bytes(&sorted(
+                        mapping,
+                    )))),
                 })
             })
             .collect();
@@ -158,23 +166,39 @@ impl Index {
     }
 }
 
+/// The value with the members of every object in the order of their names, so
+/// that a mapping written in another order has the same checksum.
+fn sorted(value: &Value) -> Value {
+    match value {
+        Value::Object(members) => {
+            let members: BTreeMap<&String, Value> = members
+                .iter()
+                .map(|(name, member)| (name, sorted(member)))
+                .collect();
+            members
+                .into_iter()
+                .map(|(name, member)| (name.clone(), member))
+                .collect()
+        },
+        Value::Array(items) => items.iter().map(sorted).collect(),
+        other => other.clone(),
+    }
+}
+
 fn index_record(profile: &Profile, record: &Record) -> IndexRecord {
     let mut attributes = Map::new();
     if let Some(shape) = profile.types.get(&record.entity_type) {
         for attribute in shape.contract.iter().chain(shape.changes.keys()) {
-            if attributes.contains_key(attribute) {
+            // An attribute left out of the release has no place here. Held as
+            // null, it would be compared with the previous release, and the
+            // change list would publish the value it had.
+            if attributes.contains_key(attribute) || shape.omit.contains(attribute) {
                 continue;
             }
-            let value = if attribute == "name" {
-                Value::String(record.name.clone())
-            } else if *attribute == shape.status.attribute {
+            let value = if *attribute == shape.status.attribute {
                 Value::String(record.status.as_str().to_owned())
             } else {
-                record
-                    .attributes
-                    .get(attribute)
-                    .cloned()
-                    .unwrap_or(Value::Null)
+                record.attribute(attribute)
             };
             attributes.insert(attribute.clone(), value);
         }

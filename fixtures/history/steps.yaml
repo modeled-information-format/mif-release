@@ -147,7 +147,46 @@ steps:
       changes:
         - kind: contract-attribute-removed
           consumers: [harbour-handbook]
-  - step: 13-key-changed
+        - kind: output-reshaped
+          consumers: [harbour-handbook, planning-workbook]
+  - step: 13-output-removed
+    summary: "The registry and the knowledge metadata no longer name tier, which step 12 dropped, and the release no longer holds the schema output."
+    edits:
+      - file: consumers.yaml
+        replace:
+          - ["[name, definition, tier]", "[name, definition]"]
+      - file: release-profile.yaml
+        replace:
+          - ["  schema: {}\n", ""]
+          - ["        - parent\n        - tier\n", "        - parent\n"]
+    version: 0.13.0
+    expect:
+      level: major
+      breaking: true
+      minimumVersion: 0.13.0
+      changes:
+        - kind: output-removed
+          consumers: []
+        - kind: output-reshaped
+          consumers: [crew-assistant]
+  - step: 14-additions
+    summary: "The profile adds scope to the constraint contract and brings the schema output back."
+    edits:
+      - file: release-profile.yaml
+        replace:
+          - ["      - verification\n", "      - verification\n      - scope\n"]
+          - ["  knowledge:\n", "  schema: {}\n  knowledge:\n"]
+    version: 0.14.0
+    expect:
+      level: minor
+      breaking: false
+      minimumVersion: 0.14.0
+      changes:
+        - kind: contract-attribute-added
+          consumers: []
+        - kind: output-added
+          consumers: []
+  - step: 15-key-changed
     summary: "The fog signal record keeps its notation and is given a new document id. This is refused at any level."
     expect:
       refused:

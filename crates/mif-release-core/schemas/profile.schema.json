@@ -4,7 +4,7 @@
   "title": "Release profile",
   "description": "release-profile.yaml: what a vault releases and how each output is shaped.",
   "x-interface": "profile",
-  "x-interface-version": "0.1.0",
+  "x-interface-version": "0.2.0",
   "type": "object",
   "additionalProperties": false,
   "required": ["interfaceVersion", "name", "version", "ontology", "selection", "types"],
@@ -131,7 +131,9 @@
         "merged",
         "retired",
         "contract-attribute-removed",
-        "contract-attribute-renamed"
+        "contract-attribute-renamed",
+        "contract-attribute-added",
+        "output-added"
       ]
     },
     "typeShape": {
@@ -204,7 +206,7 @@
           "default": []
         },
         "changes": {
-          "description": "The kind of change a difference in an attribute is. An attribute not listed here is attribute-changed when it is in the contract and a correction when it is not.",
+          "description": "The kind of change a difference in an attribute is. An attribute not listed here is attribute-changed when it is in the contract and a correction when it is not. The kind is one that describes an attribute: correction, for an attribute outside the contract only, renamed, redefined, attribute-changed, moved, status-changed, or strength-changed.",
           "type": "object",
           "propertyNames": { "$ref": "#/$defs/attribute" },
           "additionalProperties": { "$ref": "#/$defs/changeKind" },

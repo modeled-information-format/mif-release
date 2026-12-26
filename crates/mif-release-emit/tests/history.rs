@@ -51,6 +51,15 @@ fn brief(changes: &Value) -> Vec<(String, Vec<String>)> {
     list
 }
 
+/// A version the changes do not allow: above the previous release and below
+/// the next minor version, or, for a patch, below every release.
+fn too_low(previous: &str, level: &Value) -> String {
+    match previous.rsplit_once('.') {
+        Some((minor, _)) if *level != "patch" => format!("{minor}.99"),
+        _ => "0.0.9".to_owned(),
+    }
+}
+
 #[test]
 fn the_fixture_history_yields_the_expected_level_and_consumers_at_every_step() {
     let steps: Value = serde_norway::from_str(
@@ -129,8 +138,9 @@ fn the_fixture_history_yields_the_expected_level_and_consumers_at_every_step() {
         git(&vault, &["commit", "--quiet", "-m", name]);
         // A version lower than the changes allow is refused.
         let previous = list["previousVersion"].as_str().unwrap();
-        let problem = build(previous).unwrap_err().to_problem();
-        assert_eq!(problem.exit_code, Some(3), "{name}: {}", problem.detail);
+        let low = too_low(previous, &list["level"]);
+        let problem = build(&low).unwrap_err().to_problem();
+        assert!(problem.problem_type.contains("version-too-low"), "{name}");
         let check = mif_release_core::check(&source, &registry).unwrap();
         if check["ok"] == true {
             build(version)

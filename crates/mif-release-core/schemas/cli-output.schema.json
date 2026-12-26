@@ -4,7 +4,7 @@
   "title": "Command output",
   "description": "What each command writes to standard output under --format json when it succeeds. A failure writes a problem details document to standard error instead and exits with the problem's exit code.",
   "x-interface": "command-line",
-  "x-interface-version": "0.2.0",
+  "x-interface-version": "0.3.0",
   "type": "object",
   "required": ["command"],
   "oneOf": [
@@ -96,7 +96,10 @@
       "properties": {
         "command": { "const": "verify" },
         "ok": { "type": "boolean" },
-        "version": { "$ref": "#/$defs/semver" },
+        "version": {
+          "description": "The release version the manifest states, or null when it states none that is three numbers.",
+          "oneOf": [{ "$ref": "#/$defs/semver" }, { "type": "null" }]
+        },
         "manifestSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
         "checks": {
           "description": "One entry for the layout, one for the checksums, and one for each output's declared check.",
@@ -125,7 +128,13 @@
           "description": "The loader's document for the verb, as loader-documents.schema.json defines it.",
           "$ref": "https://modeled-information-format.github.io/mif-release/schema/loader-documents.schema.json"
         }
-      }
+      },
+      "oneOf": [
+        { "properties": { "verb": { "const": "describe" }, "document": { "properties": { "document": { "const": "description" } } } } },
+        { "properties": { "verb": { "const": "plan" }, "document": { "properties": { "document": { "const": "plan" } } } } },
+        { "properties": { "verb": { "const": "apply" }, "document": { "properties": { "document": { "const": "result" } } } } },
+        { "properties": { "verb": { "const": "drift" }, "document": { "properties": { "document": { "const": "drift" } } } } }
+      ]
     },
     "describe": {
       "type": "object",

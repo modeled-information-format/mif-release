@@ -26,7 +26,7 @@ and no change is raised to major on a consumer's account.
 
 | Field | Required | Meaning |
 |---|---|---|
-| `interfaceVersion` | Yes | The version of this interface the file is written against. |
+| `interfaceVersion` | Yes | The version of this interface the file is written against. Another major number than this build supports fails `check` with the finding `unsupported-interface-version`. |
 | `consumers` | Yes | The consumers. |
 
 ## Consumer
@@ -62,9 +62,10 @@ its `relationships` name a relationship type that starts or ends at it.
 | `correction` | None | Never |
 | `record-added` | None | Never |
 | `renamed`, `redefined`, `attribute-changed`, `moved`, `status-changed`, `strength-changed` | Those whose `attributes` or `values` list the attribute | The attribute is under their `values` |
-| `binding-added`, `binding-removed` | Those whose `relationships` list the type | Always, for those consumers |
+| `binding-added`, `binding-removed` | Those whose `relationships` list the type, and those whose `attributes` or `values` list the attribute that holds it | The type is under their `relationships`, or the attribute is under their `values` |
 | `split`, `merged`, `retired` | Every consumer that took the record | Already major |
 | `contract-attribute-removed`, `contract-attribute-renamed` | Those whose `attributes` or `values` list it, whatever their `statuses` | Already major |
+| `contract-attribute-added`, `output-added` | None | Never |
 | `output-removed`, `output-reshaped` | Those whose `reads` list the output | Already major |
 
 A status change that takes a record out of a consumer's `statuses` is, for
@@ -73,6 +74,10 @@ names the consumer.
 
 A binding change is matched on the record the binding starts at: its status
 after the change for a binding added, and before it for a binding removed.
+
+A move that also changes the notation alters two attributes, the parent's and
+`entity_id`, and is matched on both. For a `merged` change each record retired
+is matched with its own type and its own status before.
 
 ## Example
 
@@ -110,7 +115,10 @@ consumers:
 | Every output under `reads` is one the profile emits. |
 | Every attribute under `attributes` and `values` is in the contract of its type. |
 | Every type under `relationships` is one the profile carries. |
-| Every loader named is one this build holds, or the entry is reported as a loader outside this build. |
+
+`check` does not hold `loader` to the loaders of this build: a consumer may have
+one of its own. `mif-release describe` lists those this build holds, and `load`
+refuses any other name.
 
 ## What the registry does not hold
 

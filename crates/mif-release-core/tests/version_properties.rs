@@ -30,7 +30,7 @@ const RECORDS: usize = 5;
 
 const LEVELS: [Level; 3] = [Level::Patch, Level::Minor, Level::Major];
 
-const KINDS: [ChangeKind; 17] = [
+const KINDS: [ChangeKind; 19] = [
     ChangeKind::Correction,
     ChangeKind::RecordAdded,
     ChangeKind::Renamed,
@@ -46,6 +46,8 @@ const KINDS: [ChangeKind; 17] = [
     ChangeKind::Retired,
     ChangeKind::ContractAttributeRemoved,
     ChangeKind::ContractAttributeRenamed,
+    ChangeKind::ContractAttributeAdded,
+    ChangeKind::OutputAdded,
     ChangeKind::OutputRemoved,
     ChangeKind::OutputReshaped,
 ];
@@ -309,6 +311,7 @@ fn index(version: &str, records: Vec<IndexRecord>, whole: &BTreeSet<Whole>) -> I
     let output = |name: &str, version: &str| IndexOutput {
         name: name.to_owned(),
         version: version.to_owned(),
+        mapping_sha256: None,
     };
     let mut outputs = vec![output("tables", tables)];
     if !whole.contains(&Whole::DropOutput) {
@@ -320,7 +323,7 @@ fn index(version: &str, records: Vec<IndexRecord>, whole: &BTreeSet<Whole>) -> I
         parent_attribute: None,
     };
     Index {
-        format_version: "0.2.0".to_owned(),
+        format_version: "0.3.0".to_owned(),
         version: version.to_owned(),
         types: BTreeMap::from([("constraint".to_owned(), constraint)]),
         outputs,

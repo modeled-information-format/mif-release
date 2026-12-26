@@ -6,7 +6,7 @@ description: The mif-release commands, their options, their output, and their ex
 
 # Command line
 
-Interface version: 0.2.0
+Interface version: 0.3.0
 
 Every command prints a document in JSON when asked, exits with a documented
 code, and reports errors as problem details.
@@ -108,16 +108,32 @@ Build a release directory for a given version. Refuses a version lower than
 
 `build` reads the source commit and its date from git, so the source must be
 a git repository with its changes committed. It refuses, as
-`source-not-committed` with exit code 3, a source that holds a changed or
-untracked file, since the release would not match the commit it names.
+`source-not-committed` with exit code 3, a source folder that holds a changed or
+untracked file.
+
+`build` makes the release from the commit, not from the files in the folder. It
+exports the commit from git, with its submodules, and reads the source there. It
+also reads the source as it stands, which is what `check` and `diff` read, and
+refuses, as `source-not-committed`, a source that is not the same in both. So
+these stop a build: a record or a link that git ignores, a changed file that git
+was told not to look at, a file outside the repository or a link that leads out
+of it, a changed submodule, and a submodule that is not checked out and lies in
+a folder the build reads.
+A difference that no part of the release rests on, such as a comment in the
+profile, does not.
 
 Without `--previous`, `build` finds the previous release from the release
-tags of the source: the tags made of the profile's tag prefix and a version.
+tags of the source: the tags made of the profile's tag prefix and three
+numbers.
 It follows the newest tag below the version being built and rebuilds that
 release's records from the tag, so a release can be built at the commit its
 own tag names. With no tag below, the release is the first. A release tag
 above the version being built is refused as `version-too-low`. `diff`
 without `--previous` follows the newest release tag.
+
+With or without `--previous`, `build` refuses, as `version-too-low`, a
+version whose release tag names another commit than the one being built: a
+version that is taken never stands for a second source.
 
 ### `verify`
 
@@ -175,7 +191,8 @@ output. Each has a `command` field that names the command. Those of `check`,
 
 Each entry of `checks` has a `name`, whether it is `ok`, and its `findings`.
 `verify` runs one check for the layout, one for the checksums, and one for
-each output's declared check.
+each output's declared check. Its `version` is null when the manifest states
+none that is three numbers.
 
 A finding is a problem details document: `type`, `title`, `status`, `detail`,
 and `instance`, with the `path` of the file, the permanent `key`, and the

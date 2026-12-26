@@ -14,7 +14,7 @@ use serde_json::{Value, json};
 
 use crate::consumers::{Consumer, Consumers};
 use crate::index::{Index, IndexRecord, IndexRelationship};
-use crate::profile::{ChangeKind, Level, Profile, Status, TypeShape};
+use crate::profile::{ChangeKind, Level, Profile, Reference, RelationshipRule, Status, TypeShape};
 
 /// One change since the previous release.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -122,20 +122,22 @@ pub const fn minimum_version(previous: &Version, level: Level) -> Version {
 /// Which consumers a change touches, and for which of them it is major.
 enum Touch<'a> {
     Nothing,
-    Attribute {
+    /// One change that alters each of these attributes of a record.
+    Attributes {
         entity_type: &'a str,
-        attribute: &'a str,
+        attributes: &'a [&'a str],
         before: Status,
         after: Status,
     },
+    /// A binding, and the attributes that hold it where any do.
     Binding {
         rel_type: &'a str,
+        entity_type: &'a str,
+        attributes: &'a [&'a str],
         status: Status,
     },
-    Record {
-        entity_type: &'a str,
-        before: &'a [Status],
-    },
+    /// Records that went out of use: the type of each, and its status before.
+    Records(&'a [(&'a str, Status)]),
     Contract {
         entity_type: &'a str,
         attribute: &'a str,
@@ -172,41 +174,46 @@ impl Classifier<'_> {
         for consumer in self.consumers {
             let (touches, raises) = match *touch {
                 Touch::Nothing => (false, false),
-                Touch::Attribute {
+                Touch::Attributes {
                     entity_type,
-                    attribute,
+                    attributes,
                     before,
                     after,
                 } => {
                     let takes = consumer.takes(before) || consumer.takes(after);
                     let leaves = consumer.takes(before) && !consumer.takes(after);
-                    let is_status = self
-                        .profile
-                        .types
-                        .get(entity_type)
-                        .is_some_and(|shape| shape.status.attribute == attribute);
-                    let on_value = consumer.depends_on_value(entity_type, attribute);
-                    let listed = on_value || consumer.depends_on_attribute(entity_type, attribute);
+                    let types = &self.profile.types;
+                    let status = types.get(entity_type).map(|s| s.status.attribute.as_str());
+                    let is_status = status.is_some_and(|status| attributes.contains(&status));
+                    let on_value = consumer.depends_on_any_value(entity_type, attributes);
+                    let listed =
+                        on_value || consumer.depends_on_any_attribute(entity_type, attributes);
                     let removed = is_status && leaves && self.concerns(consumer, entity_type);
                     ((takes && listed) || removed, (takes && on_value) || removed)
                 },
-                Touch::Binding { rel_type, status } => {
+                Touch::Binding {
+                    rel_type,
+                    entity_type,
+                    attributes,
+                    status,
+                } => {
                     let rests = consumer
                         .depends_on
                         .relationships
                         .iter()
-                        .any(|r| r == rel_type);
+                        .any(|r| r == rel_type)
+                        || consumer.depends_on_any_value(entity_type, attributes);
+                    let listed =
+                        rests || consumer.depends_on_any_attribute(entity_type, attributes);
                     (
-                        rests && consumer.takes(status),
+                        listed && consumer.takes(status),
                         rests && consumer.takes(status),
                     )
                 },
-                Touch::Record {
-                    entity_type,
-                    before,
-                } => (
-                    self.concerns(consumer, entity_type)
-                        && before.iter().any(|status| consumer.takes(*status)),
+                Touch::Records(records) => (
+                    records.iter().any(|(entity_type, status)| {
+                        self.concerns(consumer, entity_type) && consumer.takes(*status)
+                    }),
                     false,
                 ),
                 Touch::Contract {
@@ -281,11 +288,12 @@ fn show(value: &Value) -> String {
     }
 }
 
-/// The attributes of a type that are compared as structure, not as values:
-/// the status, the parent, the earlier notations, the successors, and each
-/// attribute that holds a relationship.
+/// The attributes of a type that are compared as structure: the status, the
+/// parent, the earlier notations, the successors, the notation, the type, and
+/// each attribute that holds a relationship. The profile's `changes` does not
+/// apply to them.
 fn structural(profile: &Profile, entity_type: &str) -> BTreeSet<String> {
-    let mut names = BTreeSet::new();
+    let mut names = BTreeSet::from(["entity_id", "entity_type"].map(str::to_owned));
     if let Some(shape) = profile.types.get(entity_type) {
         names.insert(shape.status.attribute.clone());
         names.extend(shape.parent.iter().map(|p| p.attribute.clone()));
@@ -300,6 +308,118 @@ fn structural(profile: &Profile, entity_type: &str) -> BTreeSet<String> {
             .filter_map(|rule| rule.source.attribute.clone()),
     );
     names
+}
+
+/// The binding relationships of a release.
+fn bindings(index: &Index) -> BTreeSet<&IndexRelationship> {
+    index
+        .relationships
+        .iter()
+        .filter(|relationship| relationship.binding)
+        .collect()
+}
+
+/// What another change in the list already says about a record, so that an
+/// attribute compared as structure is not reported a second time.
+struct Reported<'a> {
+    /// The records retired in this release.
+    retired: BTreeSet<&'a str>,
+    /// Each record whose bindings differ, with the relationship type and the
+    /// type of the record at the other end.
+    rebound: BTreeSet<(&'a str, &'a str, &'a str)>,
+    /// The attribute that named the parent in the previous release, by type.
+    parents: BTreeMap<&'a str, &'a str>,
+}
+
+/// The attribute that names the parent of a type: the one of the profile, or,
+/// for a type that no longer forms a hierarchy, the one it had.
+fn parent_attribute<'a>(
+    shape: &'a TypeShape,
+    reported: &Reported<'a>,
+    entity_type: &str,
+) -> Option<&'a str> {
+    shape
+        .parent
+        .as_ref()
+        .map(|parent| parent.attribute.as_str())
+        .or_else(|| reported.parents.get(entity_type).copied())
+}
+
+/// True when the only new earlier notation is the one the record had, which
+/// the change of its notation states.
+fn keeps_old_notation(old: &IndexRecord, new: &IndexRecord) -> bool {
+    let mut expected: BTreeSet<&String> = old.earlier_notations.iter().collect();
+    expected.insert(&old.notation);
+    old.notation != new.notation && expected == new.earlier_notations.iter().collect()
+}
+
+impl Reported<'_> {
+    /// True when a difference in `attribute`, which is compared as structure,
+    /// is stated by another change to the record.
+    fn covers(
+        &self,
+        profile: &Profile,
+        shape: &TypeShape,
+        attribute: &str,
+        old: &IndexRecord,
+        new: &IndexRecord,
+    ) -> bool {
+        let names = |reference: &Option<Reference>| {
+            reference.as_ref().is_some_and(|r| r.attribute == attribute)
+        };
+        let held: Vec<&RelationshipRule> = profile
+            .relationships
+            .iter()
+            .filter(|rule| {
+                rule.from == new.entity_type && rule.source.attribute.as_deref() == Some(attribute)
+            })
+            .collect();
+        let rebound = held.iter().all(|rule| rule.binding)
+            && held.iter().any(|rule| {
+                self.rebound
+                    .contains(&(new.key.as_str(), rule.rel_type.as_str(), rule.to.as_str()))
+            });
+        // The index holds the release status, so a difference in it is
+        // always a change of status.
+        attribute == shape.status.attribute
+            || matches!(attribute, "entity_id" | "entity_type")
+            || (shape.earlier_attribute() == Some(attribute) && keeps_old_notation(old, new))
+            || (names(&shape.successors) && self.retired.contains(new.key.as_str()))
+            || rebound
+    }
+}
+
+/// The entity type of the record with this key, in the release or, for a
+/// record that is gone from it, in the one before.
+fn type_of<'a>(
+    key: &str,
+    after: &BTreeMap<&str, &'a IndexRecord>,
+    before: &BTreeMap<&str, &'a IndexRecord>,
+) -> &'a str {
+    after
+        .get(key)
+        .or_else(|| before.get(key))
+        .map_or("", |record| record.entity_type.as_str())
+}
+
+/// The order of a change list: changes with a key first.
+fn in_order(a: &Change, b: &Change) -> std::cmp::Ordering {
+    (
+        a.key.is_none(),
+        &a.key,
+        a.kind,
+        &a.attribute,
+        &a.entity_type,
+        &a.summary,
+    )
+        .cmp(&(
+            b.key.is_none(),
+            &b.key,
+            b.kind,
+            &b.attribute,
+            &b.entity_type,
+            &b.summary,
+        ))
 }
 
 /// Compares the previous release with the source as it stands.
@@ -343,7 +463,25 @@ pub fn classify(
         consumers: &consumers.consumers,
         changes: Vec::new(),
     };
-    let retirements = retirements(&before, &after);
+    let (old_bindings, new_bindings) = (bindings(previous), bindings(current));
+    let reported = Reported {
+        retired: retirements(&before, &after),
+        rebound: old_bindings
+            .symmetric_difference(&new_bindings)
+            .map(|relationship| {
+                (
+                    relationship.from.as_str(),
+                    relationship.rel_type.as_str(),
+                    type_of(&relationship.to, &after, &before),
+                )
+            })
+            .collect(),
+        parents: previous
+            .types
+            .iter()
+            .filter_map(|(name, held)| Some((name.as_str(), held.parent_attribute.as_deref()?)))
+            .collect(),
+    };
     for record in &current.records {
         match before.get(record.key.as_str()) {
             None => {
@@ -353,36 +491,24 @@ pub fn classify(
                 });
             },
             Some(old) if old.entity_type == record.entity_type => {
-                record_changes(&mut classifier, old, record, &retirements);
+                record_changes(&mut classifier, old, record, &reported);
             },
             Some(_) => {},
         }
     }
-    merges(&mut classifier, &before, &after, &retirements);
-    binding_changes(&mut classifier, previous, current, &before, &after);
-    corrections(&mut classifier, &before, current);
+    merges(&mut classifier, &before, &after, &reported.retired);
+    binding_changes(
+        &mut classifier,
+        (&old_bindings, &new_bindings),
+        &before,
+        &after,
+    );
+    corrections(&mut classifier, &before, previous, current);
     contract_changes(&mut classifier, previous, current);
     output_changes(&mut classifier, previous, current);
 
     let mut changes = classifier.changes;
-    changes.sort_by(|a, b| {
-        (
-            a.key.is_none(),
-            &a.key,
-            a.kind,
-            &a.attribute,
-            &a.entity_type,
-            &a.summary,
-        )
-            .cmp(&(
-                b.key.is_none(),
-                &b.key,
-                b.kind,
-                &b.attribute,
-                &b.entity_type,
-                &b.summary,
-            ))
-    });
+    changes.sort_by(in_order);
     let level = most_severe(changes.iter().map(|change| change.level));
     let minimum_version = match (level, Version::parse(&previous.version)) {
         (Some(level), Ok(previous)) if refusals.is_empty() => {
@@ -491,7 +617,7 @@ fn record_changes(
     classifier: &mut Classifier<'_>,
     old: &IndexRecord,
     new: &IndexRecord,
-    retired: &BTreeSet<&str>,
+    reported: &Reported<'_>,
 ) {
     let profile = classifier.profile;
     let Some(shape) = profile.types.get(&new.entity_type) else {
@@ -500,12 +626,9 @@ fn record_changes(
     let entity_type = new.entity_type.as_str();
     let status_attribute = shape.status.attribute.as_str();
 
-    if retired.contains(new.key.as_str()) {
-        let statuses = [old.status];
-        let touch = Touch::Record {
-            entity_type,
-            before: &statuses,
-        };
+    if reported.retired.contains(new.key.as_str()) {
+        let records = [(entity_type, old.status)];
+        let touch = Touch::Records(&records);
         match new.successors.as_slice() {
             [] => classifier.push_for(new, ChangeKind::Retired, &touch, |change| {
                 change.summary = format!("{} was retired from use.", label(new));
@@ -525,9 +648,9 @@ fn record_changes(
             }),
         }
     } else if old.status != new.status {
-        let touch = Touch::Attribute {
+        let touch = Touch::Attributes {
             entity_type,
-            attribute: status_attribute,
+            attributes: &[status_attribute],
             before: old.status,
             after: new.status,
         };
@@ -544,16 +667,31 @@ fn record_changes(
         });
     }
 
-    let moved = old.parent != new.parent;
-    if let (true, Some(parent)) = (moved, &shape.parent) {
-        let touch = Touch::Attribute {
+    // What a new notation alters: the notation, and the list that keeps the
+    // old one.
+    let renumbered: Vec<&str> = if old.notation == new.notation {
+        Vec::new()
+    } else {
+        std::iter::once("entity_id")
+            .chain(
+                shape
+                    .earlier_attribute()
+                    .filter(|_| keeps_old_notation(old, new)),
+            )
+            .collect()
+    };
+    if old.parent != new.parent {
+        // A notation that changed with the parent is part of the move.
+        let parent = parent_attribute(shape, reported, entity_type);
+        let altered: Vec<&str> = parent.into_iter().chain(renumbered).collect();
+        let touch = Touch::Attributes {
             entity_type,
-            attribute: &parent.attribute,
+            attributes: &altered,
             before: old.status,
             after: new.status,
         };
         classifier.push_for(new, ChangeKind::Moved, &touch, |change| {
-            change.attribute = Some(parent.attribute.clone());
+            change.attribute = parent.map(str::to_owned);
             change.from = Some(json!(old.parent));
             change.to = Some(json!(new.parent));
             change.summary = if old.notation == new.notation {
@@ -566,10 +704,10 @@ fn record_changes(
                 )
             };
         });
-    } else if old.notation != new.notation {
-        let touch = Touch::Attribute {
+    } else if !renumbered.is_empty() {
+        let touch = Touch::Attributes {
             entity_type,
-            attribute: "entity_id",
+            attributes: &renumbered,
             before: old.status,
             after: new.status,
         };
@@ -585,34 +723,48 @@ fn record_changes(
         });
     }
 
-    attribute_changes(classifier, shape, old, new);
+    attribute_changes(classifier, shape, old, new, reported);
 }
 
-/// Reports each contract attribute whose value differs, leaving out the
-/// attributes compared as structure.
+/// Reports each attribute whose value differs. An attribute compared as
+/// structure is reported when it is in the contract and no other change to
+/// the record states the difference.
 fn attribute_changes(
     classifier: &mut Classifier<'_>,
     shape: &TypeShape,
     old: &IndexRecord,
     new: &IndexRecord,
+    reported: &Reported<'_>,
 ) {
     let entity_type = new.entity_type.as_str();
-    let skip = structural(classifier.profile, entity_type);
+    let profile = classifier.profile;
+    let structure = structural(profile, entity_type);
     for (attribute, value) in &new.attributes {
         let Some(earlier) = old.attributes.get(attribute) else {
             continue;
         };
-        if earlier == value || skip.contains(attribute) {
+        let moved = old.parent != new.parent
+            && parent_attribute(shape, reported, entity_type) == Some(attribute.as_str());
+        if earlier == value || moved {
             continue;
         }
-        let kind = shape
-            .changes
-            .get(attribute)
-            .copied()
-            .unwrap_or(ChangeKind::AttributeChanged);
-        let touch = Touch::Attribute {
+        let kind = if structure.contains(attribute) {
+            if !shape.contract.contains(attribute)
+                || reported.covers(profile, shape, attribute, old, new)
+            {
+                continue;
+            }
+            ChangeKind::AttributeChanged
+        } else {
+            shape
+                .changes
+                .get(attribute)
+                .copied()
+                .unwrap_or(ChangeKind::AttributeChanged)
+        };
+        let touch = Touch::Attributes {
             entity_type,
-            attribute,
+            attributes: &[attribute],
             before: old.status,
             after: new.status,
         };
@@ -630,27 +782,61 @@ fn attribute_changes(
     }
 }
 
-/// Reports a correction for each record whose projection differs and that no
-/// other change accounts for.
+/// The relationships of each record that do not bind: the type and the key at
+/// the other end.
+fn loose(index: &Index) -> BTreeMap<&str, BTreeSet<(&str, &str)>> {
+    let bound: BTreeSet<(&str, &str, &str)> = bindings(index)
+        .into_iter()
+        .map(|r| (r.from.as_str(), r.rel_type.as_str(), r.to.as_str()))
+        .collect();
+    let mut loose: BTreeMap<&str, BTreeSet<(&str, &str)>> = BTreeMap::new();
+    for r in &index.relationships {
+        let (from, rel_type, to) = (r.from.as_str(), r.rel_type.as_str(), r.to.as_str());
+        if !bound.contains(&(from, rel_type, to)) {
+            loose.entry(from).or_default().insert((rel_type, to));
+        }
+    }
+    loose
+}
+
+/// Everything the index holds of a record but its attributes, which are
+/// compared one by one. A profile that reads one of these from another place
+/// changes it without a change to the record.
+fn outside_the_contract(record: &IndexRecord) -> impl PartialEq + '_ {
+    (
+        (&record.sha256, &record.notation, &record.name),
+        (record.status, &record.parent),
+        (&record.earlier_notations, &record.successors),
+    )
+}
+
+/// Reports a correction for each record that differs, or whose relationships
+/// that do not bind differ, and that no other change accounts for. A merge accounts for the records it retired; the
+/// records that take the place of others may have a correction of their own.
 fn corrections(
     classifier: &mut Classifier<'_>,
     before: &BTreeMap<&str, &IndexRecord>,
+    previous: &Index,
     current: &Index,
 ) {
+    let (old_loose, new_loose) = (loose(previous), loose(current));
     let accounted: BTreeSet<String> = classifier
         .changes
         .iter()
         .flat_map(|change| {
-            change
-                .key
-                .iter()
-                .chain(change.related.iter().flatten())
-                .cloned()
+            if change.kind == ChangeKind::Merged {
+                change.related.clone().unwrap_or_default()
+            } else {
+                change.key.iter().cloned().collect()
+            }
         })
         .collect();
     for record in &current.records {
         let differs = before.get(record.key.as_str()).is_some_and(|old| {
-            old.sha256 != record.sha256 && old.entity_type == record.entity_type
+            let key = record.key.as_str();
+            old.entity_type == record.entity_type
+                && (outside_the_contract(old) != outside_the_contract(record)
+                    || old_loose.get(key) != new_loose.get(key))
         });
         if differs && !accounted.contains(&record.key) {
             classifier.push_for(record, ChangeKind::Correction, &Touch::Nothing, |change| {
@@ -678,18 +864,12 @@ fn merges(
         }
     }
     for (successor, group) in groups {
-        let statuses: Vec<Status> = group
+        let records: Vec<(&str, Status)> = group
             .iter()
             .filter_map(|record| before.get(record.key.as_str()))
-            .map(|old| old.status)
+            .map(|old| (old.entity_type.as_str(), old.status))
             .collect();
-        let entity_type = group
-            .first()
-            .map_or("", |record| record.entity_type.as_str());
-        let touch = Touch::Record {
-            entity_type,
-            before: &statuses,
-        };
+        let touch = Touch::Records(&records);
         match (group.len() > 1, after.get(successor)) {
             (true, Some(into)) => classifier.push_for(into, ChangeKind::Merged, &touch, |change| {
                 change.related = Some(group.iter().map(|record| record.key.clone()).collect());
@@ -723,25 +903,16 @@ fn replaced(
 
 fn binding_changes(
     classifier: &mut Classifier<'_>,
-    previous: &Index,
-    current: &Index,
+    (old, new): (&BTreeSet<&IndexRelationship>, &BTreeSet<&IndexRelationship>),
     before: &BTreeMap<&str, &IndexRecord>,
     after: &BTreeMap<&str, &IndexRecord>,
 ) {
-    let bindings = |index: &Index| -> BTreeSet<IndexRelationship> {
-        index
-            .relationships
-            .iter()
-            .filter(|relationship| relationship.binding)
-            .cloned()
-            .collect()
-    };
-    let (old, new) = (bindings(previous), bindings(current));
+    let profile = classifier.profile;
     let sides = [
-        (ChangeKind::BindingAdded, new.difference(&old), "now binds"),
+        (ChangeKind::BindingAdded, new.difference(old), "now binds"),
         (
             ChangeKind::BindingRemoved,
-            old.difference(&new),
+            old.difference(new),
             "no longer binds",
         ),
     ];
@@ -757,8 +928,23 @@ fn binding_changes(
             } else {
                 earlier.status
             };
+            let entity_type = record.entity_type.as_str();
+            let target_type = type_of(&relationship.to, after, before);
+            let attributes: Vec<&str> = profile
+                .relationships
+                .iter()
+                .filter(|rule| {
+                    rule.binding
+                        && rule.rel_type == relationship.rel_type
+                        && rule.from == entity_type
+                        && rule.to == target_type
+                })
+                .filter_map(|rule| rule.source.attribute.as_deref())
+                .collect();
             let touch = Touch::Binding {
                 rel_type: &relationship.rel_type,
+                entity_type,
+                attributes: &attributes,
                 status,
             };
             let target = after
@@ -811,7 +997,7 @@ fn contract_changes(classifier: &mut Classifier<'_>, previous: &Index, current: 
         let Some(new) = current.types.get(entity_type) else {
             continue;
         };
-        let entered: Vec<&String> = new
+        let mut entered: Vec<&String> = new
             .contract
             .iter()
             .filter(|a| !old.contract.contains(a))
@@ -822,6 +1008,8 @@ fn contract_changes(classifier: &mut Classifier<'_>, previous: &Index, current: 
                 attribute,
             };
             let renamed = renamed_to(previous, current, entity_type, attribute, &entered);
+            // An attribute takes the place of one other, not of two.
+            entered.retain(|attribute| Some(*attribute) != renamed);
             let kind = if renamed.is_some() {
                 ChangeKind::ContractAttributeRenamed
             } else {
@@ -838,6 +1026,17 @@ fn contract_changes(classifier: &mut Classifier<'_>, previous: &Index, current: 
                 change.to = renamed.map(|name| json!(name));
                 change.summary = summary;
             });
+        }
+        for attribute in entered {
+            classifier.push(
+                ChangeKind::ContractAttributeAdded,
+                &Touch::Nothing,
+                |change| {
+                    change.entity_type = Some(entity_type.clone());
+                    change.attribute = Some(attribute.clone());
+                    change.summary = format!("{attribute} entered the contract of {entity_type}.");
+                },
+            );
         }
     }
 }
@@ -859,7 +1058,25 @@ fn output_changes(classifier: &mut Classifier<'_>, previous: &Index, current: &I
                     );
                 });
             },
+            // A release of an earlier format does not say what the mapping was.
+            Some(new)
+                if old.mapping_sha256.is_some() && old.mapping_sha256 != new.mapping_sha256 =>
+            {
+                classifier.push(ChangeKind::OutputReshaped, &touch, |change| {
+                    change.summary = format!(
+                        "The mapping of the output {} changed in the profile.",
+                        old.name
+                    );
+                });
+            },
             Some(_) => {},
+        }
+    }
+    for new in &current.outputs {
+        if !previous.outputs.iter().any(|old| old.name == new.name) {
+            classifier.push(ChangeKind::OutputAdded, &Touch::Nothing, |change| {
+                change.summary = format!("The output {} entered the release.", new.name);
+            });
         }
     }
 }
@@ -873,6 +1090,19 @@ fn reshaped(old: &str, new: &str) -> bool {
         .is_some_and(|(old, new)| {
             new.major > old.major || (new.major == 0 && new.minor > old.minor)
         })
+}
+
+/// Text on one line, as a table cell needs it: each line break, with the
+/// space around it, becomes one space.
+fn one_line(text: &str) -> String {
+    if !text.contains(['\n', '\r']) {
+        return text.to_owned();
+    }
+    text.split(['\n', '\r'])
+        .map(str::trim)
+        .filter(|line| !line.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 /// The change list for people: `CHANGES.md`.
@@ -906,7 +1136,9 @@ pub fn markdown(list: &ChangeList) -> String {
             "| {} | {} | {} | {consumers} |",
             change.kind.as_str(),
             change.level.as_str(),
-            change.summary.replace('|', "\\|"),
+            one_line(&change.summary)
+                .replace('\\', "\\\\")
+                .replace('|', "\\|"),
         );
     }
     text

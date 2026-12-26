@@ -4,7 +4,7 @@
   "title": "Release manifest",
   "description": "manifest.json at the root of a release directory. It lists every other file in the release with its size and checksum. It is the only file that carries a date, and the date is the source commit's.",
   "x-interface": "release-format",
-  "x-interface-version": "0.2.0",
+  "x-interface-version": "0.3.0",
   "type": "object",
   "additionalProperties": false,
   "required": ["formatVersion", "release", "profile", "ontology", "tool", "counts", "outputs", "files"],
@@ -112,9 +112,9 @@
         "required": ["path", "size", "sha256", "mediaType"],
         "properties": {
           "path": {
-            "description": "Path relative to the release root, with forward slashes.",
+            "description": "Path relative to the release root, with forward slashes. No part of it is empty, '.', or '..'.",
             "type": "string",
-            "pattern": "^[^/\\\\][^\\\\]*$"
+            "pattern": "^([^/\\\\.][^/\\\\]*|\\.[^/\\\\.][^/\\\\]*|\\.\\.[^/\\\\]+)(/([^/\\\\.][^/\\\\]*|\\.[^/\\\\.][^/\\\\]*|\\.\\.[^/\\\\]+))*$"
           },
           "size": { "type": "integer", "minimum": 0 },
           "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },

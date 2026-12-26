@@ -116,12 +116,12 @@ version of its own, and tests that fail when the code and the schema disagree.
 | Interface | Version | Reference |
 |---|---|---|
 | Source contract | 0.2.0 | [docs/reference/source-contract.md](docs/reference/source-contract.md) |
-| Profile | 0.1.0 | [docs/reference/profile.md](docs/reference/profile.md) |
-| Release format | 0.2.0 | [docs/reference/release-format.md](docs/reference/release-format.md) |
+| Profile | 0.2.0 | [docs/reference/profile.md](docs/reference/profile.md) |
+| Release format | 0.3.0 | [docs/reference/release-format.md](docs/reference/release-format.md) |
 | Output contract | 0.1.0 | [docs/reference/output-contract.md](docs/reference/output-contract.md) |
 | Loader contract | 0.1.0 | [docs/reference/loader-contract.md](docs/reference/loader-contract.md) |
 | Consumer registry | 0.1.0 | [docs/reference/consumer-registry.md](docs/reference/consumer-registry.md) |
-| Command line | 0.2.0 | [docs/reference/command-line.md](docs/reference/command-line.md) |
+| Command line | 0.3.0 | [docs/reference/command-line.md](docs/reference/command-line.md) |
 
 The schemas are in `crates/mif-release-core/schemas/`, indexed by
 `interfaces.json`.

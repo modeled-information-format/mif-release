@@ -4,7 +4,7 @@
   "title": "Change list",
   "description": "changes.json in a release, and the document the diff command prints. Each change since the previous release with its kind, its level, and the registered consumers it affects.",
   "x-interface": "release-format",
-  "x-interface-version": "0.2.0",
+  "x-interface-version": "0.3.0",
   "type": "object",
   "additionalProperties": false,
   "required": ["formatVersion", "version", "previousVersion", "level", "breaking", "minimumVersion", "changes", "refusals"],
@@ -80,6 +80,8 @@
             "retired",
             "contract-attribute-removed",
             "contract-attribute-renamed",
+            "contract-attribute-added",
+            "output-added",
             "output-removed",
             "output-reshaped"
           ]

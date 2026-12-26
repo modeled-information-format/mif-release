@@ -36,7 +36,7 @@ Every output returns a descriptor. The `describe` command prints them.
 | `mapping` | Yes | Its own section of the profile, as a JSON Schema under `schema`. |
 | `writes` | Yes | The files it writes, each as a `pattern` with a `mediaType` and an optional `description`. |
 | `check` | Yes | How `verify` checks what it wrote: a `kind` and a `description`. |
-| `carriesVersion` | No | Where in its files it writes the release version, or null when the form has no place for one. |
+| `carriesVersion` | No | Where in its files it writes the release version, or null when the form has no place for one. Absent means the same as null. |
 | `referencePage` | Yes | The path of its reference page, under `docs/reference/outputs/`. |
 
 ### `reads`

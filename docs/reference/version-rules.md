@@ -17,7 +17,7 @@ The examples use the invented fixture in `fixtures/vault/`.
 
 | Side | What it is |
 |---|---|
-| Before | The index of the previous release: each type's contract, every record, every relationship, and the outputs with their versions. |
+| Before | The index of the previous release: each type's contract, every record, every relationship, and the outputs with their versions and the checksums of their mappings. |
 | After | The same index, made from the source as it stands. |
 
 Records are matched on the permanent key. Nothing else in a release is
@@ -30,12 +30,12 @@ default; the next two tables state what raises it.
 
 | Kind | Default level | Breaking by default | Reported when |
 |---|---|---|---|
-| `correction` | Patch | No | A record's checksum differs, its type is the same, and no other change in the list names the record, as its `key` or in its `related`. |
+| `correction` | Patch | No | A record's checksum, name, earlier notations, or successors differ, or the relationships that start at it and do not bind do, its type is the same, and no other change accounts for the record: none has it as its `key`, apart from a `merged`, and no `merged` holds it in its `related`. So a record that replaces others may have a correction of its own. An attribute of the contract is never the difference. |
 | `record-added` | Minor | No | A record's permanent key is not in the previous release. |
 | `renamed` | Minor | No | An attribute the profile's `changes` gives this kind has another value. In the fixture: `name`. |
 | `redefined` | Minor | No | An attribute the profile's `changes` gives this kind has another value. In the fixture: `definition` and `statements`. |
-| `attribute-changed` | Minor | No | An attribute held in the index for the record, with no entry in `changes`, has another value. Also a notation that changed while the parent did not; the attribute is then `entity_id`. |
-| `moved` | Minor | No | The record's parent differs, for a type with a hierarchy. A notation that changed in the same release is stated in the summary and is not a second change. |
+| `attribute-changed` | Minor | No | An attribute held in the index for the record, with no entry in `changes`, has another value. Also a contract attribute compared as structure whose difference no other change states; see the row "Structure" below. Also a notation that changed while the parent did not; the attribute is then `entity_id`. |
+| `moved` | Minor | No | The record's parent differs, for a type with a hierarchy in either release. So a `parent` that leaves the profile moves every record that had one. A notation that changed in the same release is stated in the summary and is not a second change. |
 | `status-changed` | Minor | No | The release status differs, and the record was not retired in this release. |
 | `binding-added` | Minor | No | A relationship the profile marks `binding: true` is in the source and not in the previous release, and the record it starts at is in both. |
 | `binding-removed` | Minor | No | A binding relationship is in the previous release and not in the source, and the record it starts at is in both. |
@@ -45,15 +45,20 @@ default; the next two tables state what raises it.
 | `retired` | Major | Yes | A record went to retired in this release and names no successor, or names one successor that no other record retired in this release names. In the second case `related` holds the successor. |
 | `contract-attribute-removed` | Major | Yes | An attribute is in a type's contract in the previous release and not in the source, and no attribute took its place. |
 | `contract-attribute-renamed` | Major | Yes | An attribute left a type's contract, and an attribute that entered it holds, on every record of the type in the previous release, the value the first one held. At least one of those values is not null. |
+| `contract-attribute-added` | Minor | No | An attribute is in a type's contract in the source and not in the previous release, the type is in both, and the attribute took the place of no other. |
+| `output-added` | Minor | No | An output of the source's profile is not in the previous release. |
 | `output-removed` | Major | Yes | An output of the previous release is not in the source's profile. |
-| `output-reshaped` | Major | Yes | An output's version rose by a major number, or by a minor number while its new version is below 1.0. |
+| `output-reshaped` | Major | Yes | An output's version rose by a major number, or by a minor number while its new version is below 1.0, or its mapping in the source's profile is not the one of the previous release. The order of the members of an object in the mapping does not count. The tool cannot tell a mapping change that breaks a reader from one that does not, so each is major. |
 
 | Detail | Rule |
 |---|---|
-| Structure | The status, the parent, the earlier notations, the successors, and each attribute that holds a relationship are compared as structure. A difference in one of them is never `attribute-changed` or a kind from `changes`. |
+| Structure | The status, the parent, the earlier notations, the successors, and each attribute that holds a relationship are compared as structure. A difference in one of them never takes a kind from `changes`. |
+| Structure in the contract | Where the contract holds such an attribute and no other change to the record states the difference, the difference is `attribute-changed`. Another change states it when the status changed, the record moved, the notation changed and the list of earlier notations gained the old one and nothing else, the record was retired (for its successors), or its bindings changed (for the attribute that holds them). |
+| The notation and the type in the contract | A contract that lists `entity_id` or `entity_type` adds no change of its own. A new notation is reported once, and another type is the refusal `key-reused`. |
 | Attributes compared | The contract attributes, and any other attribute the profile's `changes` names. An attribute is compared only when the record has it in both releases. |
 | A record of another type under the same key | No change is reported. It is the refusal `key-reused`. |
 | First release | No changes are listed. |
+| What is not compared | The name of the attribute that holds a type's status or parent. What the attribute says is compared, and so is its name where it is in the contract. A lower version of an output, and a higher patch number of one, are not reported. |
 | Order | Changes with a key first, by key; then by kind, in the order of the table above; then by attribute, a change without one first; then by type; then by summary. |
 
 ## What raises a level
@@ -61,7 +66,7 @@ default; the next two tables state what raises it.
 | Cause | Applies to | Effect |
 |---|---|---|
 | The profile's `changeRules.levels` | Any kind the profile schema lists | The level is the higher of the default and the level given. |
-| A registered consumer lists the attribute under `dependsOn.values`, and takes the record's status before or after the change | `renamed`, `redefined`, `strength-changed`, `attribute-changed`, `moved`, `status-changed` | Major |
+| A registered consumer lists the attribute under `dependsOn.values`, and takes the record's status before or after the change | `renamed`, `redefined`, `strength-changed`, `attribute-changed`, `moved`, `status-changed`, and `binding-added` and `binding-removed` for the attribute that holds the binding | Major |
 | A status change takes the record out of the `statuses` of a registered consumer that depends on the record's type | `status-changed` | Major |
 | A registered consumer lists the relationship type under `dependsOn.relationships`, and takes the status of the record the binding starts at: after the change for an addition, before it for a removal | `binding-added`, `binding-removed` | Major |
 
@@ -106,6 +111,7 @@ The checks run in this order. The first that fails stops the build.
 | No refusal stands. | The first refusal | The refusal's kind | 3 |
 | The version is above the previous release's. | Both versions | `version-too-low` | 3 |
 | The version is not below `minimumVersion`. | Both versions and the level | `version-too-low` | 3 |
+| With or without `--previous`: a release tag of the version, if there is one, names the commit being built. | The tag and both commits | `version-too-low` | 3 |
 
 | Case | Result |
 |---|---|
@@ -132,11 +138,11 @@ with code 3. A problem type is the address
 | Profile field | Effect on these rules |
 |---|---|
 | `changeRules.levels` | Raises the level of a kind. A level below the default fails `check` with the finding `invalid-profile`, and is ignored by the classifier. |
-| `types.<type>.changes` | Gives a difference in an attribute its kind. |
-| `types.<type>.contract` | Sets which attributes are compared, and which removals are contract changes. |
+| `types.<type>.changes` | Gives a difference in an attribute its kind: `correction`, `renamed`, `redefined`, `attribute-changed`, `moved`, `status-changed`, or `strength-changed`. Any other kind fails `check`, and so does `correction` for an attribute in the contract. |
+| `types.<type>.contract` | Sets which attributes are compared, and which additions and removals are contract changes. |
 | `types.<type>.status.map` | Sets the release status of each source value, so which edits are retirements. |
 | `relationships[].binding` | Sets which relationships give binding changes. |
-| `outputs` | Sets which outputs a release holds, so which removals are `output-removed`. |
+| `outputs` | Sets which outputs a release holds, so which are `output-added` and `output-removed`. A change to a mapping is `output-reshaped`. |
 | `release.tagPrefix` | Sets which git tags mark releases. Default `v`. |
 
 A profile cannot lower a level, cannot turn a refusal into a change, and
@@ -148,20 +154,31 @@ can be named under `changes` or `changeRules.levels`.
 
 | Command line | Previous release |
 |---|---|
-| `--previous DIR` | The release in `DIR`. Its `index.json` is compared. A directory without a readable index is refused with `invalid-input`, exit code 4. |
-| `diff` without `--previous` | The newest release tag. Its tree is exported from git and its index is made again from that tree: the records, the profile, and the registry are those of the tag. |
-| `build --version V` without `--previous` | The newest release tag below `V`. A tag equal to `V` is passed over, so a release can be built at the commit its own tag names. |
+| `--previous DIR` | The release in `DIR`. Its `index.json` is compared. A directory without a readable index, or with one that does not conform to its schema or follows another major version of the release format, is refused with `invalid-input`, exit code 4. |
+| `diff` without `--previous` | The newest release tag. Every file of its tree is exported from git, whatever `.gitattributes` says about archives, with the files of each submodule at the commit the tag records, and its index is made again from that tree: the records and the profile are those of the tag. The registry of the tag is not read; the consumers are those of the source. |
+| `build --version V` without `--previous` | The newest release tag below `V`. A tag equal to `V` is passed over, so a release can be built at the commit its own tag names, and at no other. |
 | No `--previous` and no release tag that qualifies | None. The release is the first. |
 
 A release tag is the profile's `tagPrefix` followed by a version, for example
-`v0.2.0`. A tag with the prefix that does not end in a version is ignored.
+`v0.2.0`. A tag with the prefix that does not end in three numbers is ignored, so a pre-release tag such as `v1.0.0-rc.1` is not a release.
 The newest tag is the one with the highest version, not the latest date.
 
 An index made again from a tag takes its output versions from the running
 build, not from the build that made the tagged release. Both sides of the
 comparison then carry the same output versions, so an `output-reshaped`
 change between two versions of the tool is seen only when the previous
-release is given with `--previous DIR`.
+release is given with `--previous DIR`. A change to a mapping is seen either
+way, unless the release in `DIR` has a format version below 0.3.0, which does
+not hold the checksum of a mapping.
+
+The source of a tag was released as it is. The rules for the form of a profile
+are not applied to it again, so a rule added to `check`
+since does not stop the comparison. Another finding in it, such as a reference
+that leads to no record, does; the error names the tag, and `--previous DIR`
+is the way past it. So it is for a tag that holds no profile at the path given,
+and for one whose submodule is at a commit this copy of the repository does
+not hold; both are `invalid-input`, exit code 4. Where the tags are older than
+the use of this tool, another `release.tagPrefix` passes over them.
 
 ## Related
 
