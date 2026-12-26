@@ -275,8 +275,6 @@ pub fn export(root: &Path, commit: &str, into: &Path) -> Result<Exported, CoreEr
 
 /// Writes one commit of the repository at `top` to the folder `tree`, then
 /// each submodule at the commit recorded for it.
-///
-/// A submodule that is not checked out is left empty, as it is in the source.
 fn write_tree(
     top: &Path,
     treeish: &str,
@@ -299,10 +297,8 @@ fn write_tree(
     )?;
     for (commit, path) in index.submodules()? {
         let (submodule, folder) = (top.join(&path), tree.join(&path));
-        let empty = std::fs::read_dir(&submodule).is_ok_and(|mut files| files.next().is_none());
-        if empty {
-            continue;
-        }
+        // A folder that is not a checkout of its own would answer for the
+        // repository around it.
         let commit = format!("{commit}^{{commit}}");
         if submodule.join(".git").exists() && git(&submodule, &["cat-file", "-e", &commit]).is_ok()
         {

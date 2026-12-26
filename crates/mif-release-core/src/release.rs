@@ -272,38 +272,78 @@ fn read_commit(
         let file = source.profile.display();
         return Err(Unread::Fault(format!("it holds no profile {file}")));
     }
+    refuse_link_out(&exported, &file)?;
     let profile = Profile::load(&file).map_err(fault)?;
-    if let Some(submodule) = missing_submodule(&exported, &held, &profile) {
+    if let Some(submodule) = missing_submodule(&exported, &held, &profile, registry) {
         return Err(Unread::Fault(format!(
-            "this copy of the repository does not hold the commit recorded for the submodule {}",
-            submodule.display()
+            "this copy of the repository does not hold the commit recorded for the submodule {submodule}, which the build may read; get it with 'git submodule update --init {submodule}', or name folders without it in selection.roots",
+            submodule = submodule.display()
         )));
     }
+    // The records are held to the source root where they are selected.
+    let corpus = held.root.join(&profile.ontology.corpus);
+    refuse_link_out(&exported, &corpus)?;
+    for definition in std::fs::read_dir(&corpus).into_iter().flatten().flatten() {
+        refuse_link_out(&exported, &definition.path())?;
+    }
     let consumers = if registry {
-        Consumers::load(&held.root.join(&held.consumers)).map_err(fault)?
+        let file = held.root.join(&held.consumers);
+        refuse_link_out(&exported, &file)?;
+        Consumers::load(&file).map_err(fault)?
     } else {
         Consumers::default()
     };
     read_with(&held, outputs, profile, consumers).map_err(fault)
 }
 
-/// A submodule whose files could not be exported and that the profile reads
-/// from. Records or definitions that are not there would look like ones the
-/// commit never had.
+/// Refuses a path that leads out of the exported tree through a symbolic
+/// link: what stands there is not the commit's. A path that leads nowhere is
+/// left to the reading of it.
+fn refuse_link_out(exported: &crate::git::Exported, path: &Path) -> Result<(), Unread> {
+    let (Ok(top), Ok(real)) = (exported.top.canonicalize(), path.canonicalize()) else {
+        return Ok(());
+    };
+    if real.starts_with(&top) {
+        return Ok(());
+    }
+    let shown = path.strip_prefix(&exported.top).unwrap_or(path).display();
+    Err(Unread::Fault(format!(
+        "{shown} is a link that leads out of the repository"
+    )))
+}
+
+/// True for a path within a selected folder that the walk over the folder goes
+/// into: it passes over a hidden name.
+fn walked(within: &Path) -> bool {
+    !within
+        .iter()
+        .any(|part| part.as_encoded_bytes().starts_with(b"."))
+}
+
+/// A submodule whose files could not be exported and that the build may read
+/// from. Records, definitions, or consumers that are not there would look like
+/// ones the commit never had.
 fn missing_submodule<'a>(
     exported: &'a crate::git::Exported,
     held: &Source,
     profile: &Profile,
+    registry: bool,
 ) -> Option<&'a Path> {
+    let registry = registry
+        .then(|| held.root.join(&held.consumers))
+        .and_then(|file| file.parent()?.canonicalize().ok());
     let folders: Vec<PathBuf> = std::iter::once(&profile.ontology.corpus)
         .chain(&profile.selection.roots)
         .filter_map(|folder| held.root.join(folder).canonicalize().ok())
         .collect();
     let submodule = exported.missing.iter().find(|submodule| {
         submodule.canonicalize().is_ok_and(|submodule| {
-            folders
-                .iter()
-                .any(|folder| submodule.starts_with(folder) || folder.starts_with(&submodule))
+            let holds = |folder: &PathBuf| folder.starts_with(&submodule);
+            let selected = |folder: &PathBuf| submodule.strip_prefix(folder).is_ok_and(walked);
+            registry.as_ref().is_some_and(holds)
+                || folders
+                    .iter()
+                    .any(|folder| holds(folder) || selected(folder))
         })
     })?;
     Some(submodule.strip_prefix(&exported.top).unwrap_or(submodule))
@@ -392,7 +432,10 @@ fn difference(seen: &Checked, held: &Checked, source: &Source) -> Option<String>
     if seen.relationships != held.relationships {
         return Some("the relationships differ".to_owned());
     }
-    held.findings.first().map(|finding| finding.detail.clone())
+    // A finding in both is a fault of the source, and is reported as one.
+    let own = |finding: &&Finding| seen.findings.iter().all(|f| f.detail != finding.detail);
+    let finding = held.findings.iter().find(own);
+    finding.map(|finding| finding.detail.clone())
 }
 
 /// The index of the release in the directory `dir`.

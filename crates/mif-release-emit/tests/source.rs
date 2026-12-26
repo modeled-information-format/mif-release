@@ -949,3 +949,126 @@ fn a_registry_outside_the_repository_stops_the_build() {
     let _ = std::fs::remove_dir_all(&dir);
     let _ = std::fs::remove_dir_all(&elsewhere);
 }
+
+#[cfg(unix)]
+#[test]
+fn a_committed_link_that_leads_out_of_the_repository_is_not_the_commit() {
+    for name in [
+        PROFILE,
+        "consumers.yaml",
+        "ontologies",
+        "ontologies/mif-base.ontology.yaml",
+    ] {
+        let dir = vault("link-out");
+        let elsewhere = common::scratch("link-out-elsewhere").join("live");
+        std::fs::rename(dir.join(name), &elsewhere).unwrap();
+        std::os::unix::fs::symlink(&elsewhere, dir.join(name)).unwrap();
+        git(&dir, &["init", "--quiet"]);
+        commit(&dir);
+        assert_not_committed(build(&dir, "0.1.0"), "leads out of the repository");
+        if name != "consumers.yaml" {
+            // Nor does it stand for the release a tag names.
+            git(&dir, &["tag", "v0.1.0"]);
+            let error = compare(&dir, PROFILE).unwrap_err().to_string();
+            assert!(
+                error.contains("leads out") && error.contains("v0.1.0"),
+                "{error}"
+            );
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}
+
+#[test]
+fn a_submodule_that_is_not_checked_out_stops_a_build_that_may_read_it() {
+    let (dir, corpus) = with_ontology_submodule("not-checked-out");
+    // The ontologies stay; a second submodule holds one of the records.
+    let records = common::scratch("not-checked-out-records");
+    std::fs::rename(dir.join(REST), records.join("crew-rest.md")).unwrap();
+    git(&records, &["init", "--quiet"]);
+    commit(&records);
+    let add = |to: &str| {
+        let from = records.to_str().unwrap();
+        let all = [
+            "-c",
+            "protocol.file.allow=always",
+            "submodule",
+            "--quiet",
+            "add",
+            from,
+            to,
+        ];
+        git(&dir, &all);
+    };
+    add("records/more");
+    add("theme");
+    commit(&dir);
+    build(&dir, "0.1.0").unwrap();
+    // One outside the selected folders is no matter.
+    git(&dir, &["submodule", "--quiet", "deinit", "-f", "theme"]);
+    build(&dir, "0.1.0").unwrap();
+    git(
+        &dir,
+        &["submodule", "--quiet", "deinit", "-f", "records/more"],
+    );
+    assert_not_committed(
+        build(&dir, "0.1.0"),
+        "git submodule update --init records/more",
+    );
+    for used in [&dir, &corpus, &records] {
+        let _ = std::fs::remove_dir_all(used);
+    }
+}
+
+#[test]
+fn a_fault_of_the_registry_is_a_finding_and_not_a_missing_commit() {
+    let dir = vault("registry-fault");
+    replace(
+        &dir.join("consumers.yaml"),
+        "[name, definition, tier]",
+        "[name, definitoin, tier]",
+    );
+    git(&dir, &["init", "--quiet"]);
+    commit(&dir);
+    let error = build(&dir, "0.1.0").unwrap_err();
+    assert!(matches!(error, CoreError::Findings { .. }), "{error}");
+    assert!(error.to_string().contains("definitoin"), "{error}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_reference_that_is_a_number_is_a_finding() {
+    for (file, from, to, attribute) in [
+        (
+            "records/constraints/paper-manifest.md",
+            "    - C-002\n",
+            "    - 1.2\n",
+            "successors",
+        ),
+        (
+            "records/capabilities/berth-upkeep.md",
+            "  parent_id: HM\n",
+            "  parent_id: 1.2\n",
+            "parent_id",
+        ),
+        (
+            REST,
+            "  hardness: hard\n",
+            "  hardness: hard\n  former_ids: [C-900, 1.2]\n",
+            "former_ids",
+        ),
+    ] {
+        let dir = vault("number");
+        replace(&dir.join(file), from, to);
+        let found = findings(&dir);
+        assert!(
+            found
+                .iter()
+                .any(|(title, detail)| title == "unresolved reference"
+                    && detail.starts_with(attribute)
+                    && detail.contains("not text")),
+            "{attribute}: {found:?}"
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}

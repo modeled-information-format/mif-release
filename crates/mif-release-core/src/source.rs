@@ -375,6 +375,17 @@ impl Reader<'_> {
             findings.push(finding);
         }
         let status = self.status(shape, &entity, &key, findings);
+        for attribute in unread_references(self.profile, shape, &entity_type, &document) {
+            findings.push(
+                self.finding(
+                    "unresolved-reference",
+                    format!(
+                        "{attribute} holds a value that is not text, so it names nothing; put a notation that looks like a number in quotes"
+                    ),
+                )
+                .attribute(attribute),
+            );
+        }
         let draft = self.draft(shape, &document, &entity, body);
         let status = status?;
         Some(Draft {
@@ -570,6 +581,50 @@ impl Reader<'_> {
             related,
         }
     }
+}
+
+/// Each attribute or field that names other records or notations and holds a
+/// value that cannot be a name: a number, for one, which is how YAML reads
+/// the notation `1.2` without quotes.
+fn unread_references(
+    profile: &Profile,
+    shape: &TypeShape,
+    entity_type: &str,
+    document: &Value,
+) -> BTreeSet<String> {
+    let name = |value: &Value| value.is_string() || value.is_null();
+    let names = |value: &Value| match value {
+        Value::Array(items) => items.iter().all(name),
+        other => name(other),
+    };
+    let entity = document.get("entity");
+    let held = |attribute: &str| entity.and_then(|entity| entity.get(attribute));
+    let lists = shape
+        .successors
+        .iter()
+        .map(|successors| successors.attribute.as_str())
+        .chain(shape.earlier_attribute())
+        .chain(
+            profile
+                .relationships
+                .iter()
+                .filter(|rule| rule.from == entity_type)
+                .filter_map(|rule| rule.source.attribute.as_deref()),
+        )
+        .filter(|attribute| held(attribute).is_some_and(|value| !names(value)));
+    let field = shape
+        .earlier_frontmatter()
+        .filter(|field| document.get(field).is_some_and(|value| !names(value)));
+    let parent = shape
+        .parent
+        .iter()
+        .map(|parent| parent.attribute.as_str())
+        .filter(|attribute| held(attribute).is_some_and(|value| !name(value)));
+    lists
+        .chain(field)
+        .chain(parent)
+        .map(str::to_owned)
+        .collect()
 }
 
 fn strings(value: Option<&Value>) -> Vec<String> {

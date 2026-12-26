@@ -87,7 +87,7 @@ file, the permanent key, and the attribute at fault.
 | The status attribute holds a value the profile maps. | The value and the mapped values. |
 | No two records share a permanent key. | Both files. |
 | No two records share a notation, and no notation equals an earlier notation of another record. | Both files. |
-| Every reference resolves: a parent, a successor, and each end of a relationship names a record in the selection. | The reference and where it is. |
+| Every reference resolves: a parent, a successor, and each end of a relationship names a record in the selection. A reference or an earlier notation is text: YAML reads `1.2` without quotes as a number, which names nothing. | The reference and where it is. |
 | No selected folder, and no symbolic link in one, leads out of the source. A link that stays inside is followed, and what it leads to is read once. | The link. The finding is `outside-source`. |
 | A hierarchy has no cycle. | The records in the cycle. |
 

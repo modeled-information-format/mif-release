@@ -115,7 +115,10 @@ consumers:
 | Every output under `reads` is one the profile emits. |
 | Every attribute under `attributes` and `values` is in the contract of its type. |
 | Every type under `relationships` is one the profile carries. |
-| Every loader named is one this build holds, or the entry is reported as a loader outside this build. |
+
+`check` does not hold `loader` to the loaders of this build: a consumer may have
+one of its own. `mif-release describe` lists those this build holds, and `load`
+refuses any other name.
 
 ## What the registry does not hold
 

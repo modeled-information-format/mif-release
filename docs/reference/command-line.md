@@ -116,7 +116,9 @@ exports the commit from git, with its submodules, and reads the source there. It
 also reads the source as it stands, which is what `check` and `diff` read, and
 refuses, as `source-not-committed`, a source that is not the same in both. So
 these stop a build: a record or a link that git ignores, a changed file that git
-was told not to look at, a file outside the repository, and a changed submodule.
+was told not to look at, a file outside the repository or a link that leads out
+of it, a changed submodule, and a submodule that is not checked out and lies in
+a folder the build reads.
 A difference that no part of the release rests on, such as a comment in the
 profile, does not.
 
