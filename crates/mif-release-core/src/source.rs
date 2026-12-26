@@ -113,6 +113,8 @@ struct Draft {
     /// For each relationship rule that starts at this record's type: the
     /// rule's index and the references.
     related: Vec<(usize, Vec<String>)>,
+    /// The attributes under `omit` that the record carries in the source.
+    omitted: Vec<String>,
 }
 
 /// Reads and checks the vault at `source`.
@@ -169,9 +171,17 @@ pub(crate) fn read_with(
         }
     }
 
+    let omitted: BTreeSet<(String, String)> = drafts
+        .iter()
+        .flat_map(|draft| {
+            let entity_type = &draft.record.entity_type;
+            let omitted = draft.omitted.iter();
+            omitted.map(|attribute| (entity_type.clone(), attribute.clone()))
+        })
+        .collect();
     let (records, relationships) = resolve(&profile, drafts, &mut findings);
     findings.extend(
-        coverage_findings(&profile, &ontology, &records)
+        coverage_findings(&profile, &ontology, &records, &omitted)
             .into_iter()
             .map(|finding| finding.at(profile_file.clone())),
     );
@@ -525,8 +535,11 @@ impl Reader<'_> {
         {
             pin.insert("version".to_owned(), Value::String(exact));
         }
+        let mut carried = Vec::new();
         for omitted in &shape.omit {
-            attributes.shift_remove(omitted);
+            if attributes.shift_remove(omitted).is_some() {
+                carried.push(omitted.clone());
+            }
             if let Some(entity) = document.get_mut("entity").and_then(Value::as_object_mut) {
                 entity.shift_remove(omitted);
             }
@@ -583,6 +596,7 @@ impl Reader<'_> {
             parent,
             successors,
             related,
+            omitted: carried,
         }
     }
 }
@@ -983,10 +997,39 @@ fn references<'a>(profile: &'a Profile, entity_type: &str) -> Vec<(String, &'a s
         .collect()
 }
 
+/// The attributes under `omit` and `changes` of a type, each with the field that
+/// names it. A name written wrongly under `omit` lets the attribute out.
+///
+/// Not given are the attributes for successors and earlier notations, which no
+/// record carries until the first is retired or renamed, and those that name a
+/// record, which are refused under `omit` for what they are.
+fn named_elsewhere<'a>(profile: &'a Profile, entity_type: &str) -> Vec<(&'static str, &'a str)> {
+    let Some(shape) = profile.types.get(entity_type) else {
+        return Vec::new();
+    };
+    let successors = shape.successors.as_ref().map(|s| s.attribute.as_str());
+    let omit = shape.omit.iter().map(|name| ("omit", name.as_str()));
+    omit.chain(shape.changes.keys().map(|name| ("changes", name.as_str())))
+        .filter(|(_, name)| {
+            Some(*name) != successors
+                && Some(*name) != shape.earlier_attribute()
+                && !IDENTITY.contains(name)
+        })
+        .collect()
+}
+
 /// The rules that hold a profile to the records it selects: every selected
 /// type has a record, and every attribute the contract names, or a parent or
 /// relationship is read from, is one the type can carry. Both catch a name written wrongly in the profile.
-fn coverage_findings(profile: &Profile, ontology: &Ontology, records: &[Record]) -> Vec<Finding> {
+///
+/// `omitted` holds each attribute under `omit` that a record carries, with the
+/// record's type: the records themselves no longer show it.
+fn coverage_findings(
+    profile: &Profile,
+    ontology: &Ontology,
+    records: &[Record],
+    omitted: &BTreeSet<(String, String)>,
+) -> Vec<Finding> {
     let mut findings = Vec::new();
     for entity_type in &profile.selection.types {
         let of_type: Vec<&Record> = records
@@ -1020,6 +1063,20 @@ fn coverage_findings(profile: &Profile, ontology: &Ontology, records: &[Record])
                 .is_none()
                 && !carried(attribute)
         };
+        for (field, attribute) in named_elsewhere(profile, entity_type) {
+            let known = omitted.contains(&(entity_type.clone(), attribute.to_owned()));
+            if !known && unknown(attribute) {
+                findings.push(
+                    Finding::new(
+                        "invalid-profile",
+                        format!(
+                            "{field} of {entity_type} names {attribute}, which no selected record carries and the type's own schema in the ontology does not define, so it has no effect; correct the name, or, if a trait of the type defines it, add it once a record carries it"
+                        ),
+                    )
+                    .attribute(format!("types.{entity_type}.{field}")),
+                );
+            }
+        }
         for (place, attribute) in references(profile, entity_type) {
             if unknown(attribute) {
                 findings.push(

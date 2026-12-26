@@ -499,7 +499,7 @@ fn check_refuses_a_kind_of_change_that_does_not_fit_its_attribute() {
         ("      definition: output-added\n", 1),
         ("      definition: attribute-changed\n", 0),
         // Outside the contract, a correction is what it is.
-        ("      definition: redefined\n      source: correction\n", 0),
+        ("      definition: redefined\n      health: correction\n", 0),
     ]
     .into_iter()
     .enumerate()
@@ -1080,6 +1080,16 @@ fn check_refuses_what_a_profile_names_and_no_release_can_honor() {
             "    omit: []\n",
             "    omit: [entity_id]\n",
             "cannot be left out",
+        ),
+        (
+            "    omit: []\n",
+            "    omit: [outcmoe]\n",
+            "omit of business-capability names outcmoe",
+        ),
+        (
+            "      name: renamed\n",
+            "      nmae: renamed\n",
+            "changes of business-capability names nmae",
         ),
         (
             "    - records\n",
