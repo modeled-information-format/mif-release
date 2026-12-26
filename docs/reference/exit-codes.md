@@ -78,7 +78,7 @@ fault in the build itself.
 | 3 | A permanent key belongs to a record of another type, or to a retired record put back into use. | `key-reused` |
 | 3 | A record of the previous release is missing from the source. | `record-removed` |
 | 3 | The directory given to `--out` exists and is not empty. | `output-directory-not-empty` |
-| 3 | The source holds a changed or untracked file, or the build reads a file that git ignores, that has a change, or that lies outside the repository, follows a link that git ignores, or reads a submodule at another commit than the recorded one, so the release would not match the commit it names. | `source-not-committed` |
+| 3 | The source folder holds a changed or untracked file, or the source as it stands is not the one the commit holds, for example because the build would read a file that git ignores or that lies outside the repository. | `source-not-committed` |
 | 4 | `--version` is not three numbers separated by full stops. | `invalid-input` |
 | 4 | A file of the source or of `--previous` cannot be read, or the release cannot be written. | `unreadable` |
 | 4 | The profile or registry is not valid, the release in `--previous` has no readable and valid index, or the release tag compared with holds no profile or cannot be read whole. | `invalid-input` |

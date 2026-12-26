@@ -727,3 +727,100 @@ fn a_backslash_before_a_bar_does_not_break_the_table() {
     let text = markdown(&compare(&of("A"), &of("B\\|C")));
     assert!(text.contains(r"B\\\|C"), "{text}");
 }
+
+/// A release in which every field of the index holds something.
+fn full() -> Value {
+    let mut child = capability(json!({ "name": "A", "tier": "core" }));
+    child["earlierNotations"] = json!(["A.0"]);
+    child["parent"] = json!(PARENT);
+    let mut retired = record(RULE, "constraint", "C.1", "retired", json!({ "name": "R" }));
+    retired["successors"] = json!([OTHER]);
+    let parent = record(
+        PARENT,
+        "business-capability",
+        "P.1",
+        "accepted",
+        json!({ "name": "P" }),
+    );
+    let other = record(
+        OTHER,
+        "constraint",
+        "C.2",
+        "accepted",
+        json!({ "name": "O" }),
+    );
+    let release = index(
+        "0.3.0",
+        &["name", "tier"],
+        vec![child, retired, parent, other],
+    );
+    let mut release = serde_json::to_value(release).unwrap();
+    release["outputs"][0]["mappingSha256"] = json!("a");
+    release["relationships"] = json!([
+        { "type": "constrains", "from": OTHER, "to": CAPABILITY, "binding": true },
+        { "type": "supports", "from": CAPABILITY, "to": PARENT, "binding": false },
+    ]);
+    release
+}
+
+const PARENT: &str = "00000000-0000-5000-8000-000000000004";
+
+/// Every place in `value` that holds no other value, as a JSON pointer. An
+/// empty list and an empty object hold none.
+fn leaves(value: &Value, at: &str, into: &mut Vec<String>) {
+    match value {
+        Value::Object(members) => {
+            for (name, member) in members {
+                leaves(member, &format!("{at}/{name}"), into);
+            }
+        },
+        Value::Array(items) => {
+            for (place, item) in items.iter().enumerate() {
+                leaves(item, &format!("{at}/{place}"), into);
+            }
+        },
+        _ => into.push(at.to_owned()),
+    }
+}
+
+/// Alters each field of the index in turn. Whatever a release holds, a
+/// difference in it is reported, but for the fields named here, which
+/// `version-rules.md` lists under "What is not compared".
+#[test]
+fn a_difference_in_any_field_of_the_index_is_reported() {
+    let before = full();
+    let mut places = Vec::new();
+    leaves(&before, "", &mut places);
+    let mut silent = Vec::new();
+    for place in &places {
+        let mut after = before.clone();
+        let held = after.pointer_mut(place).unwrap();
+        *held = match (place.rsplit('/').next().unwrap(), &*held) {
+            ("status", Value::String(status)) if status == "accepted" => json!("retiring"),
+            ("status", _) => json!("accepted"),
+            ("version", _) => json!("0.9.0"),
+            (_, Value::Bool(flag)) => json!(!flag),
+            (_, Value::String(text)) => json!(format!("{text}x")),
+            (_, _) => json!("x"),
+        };
+        let (before, after) = (
+            serde_json::from_value(before.clone()).unwrap(),
+            serde_json::from_value(after).unwrap(),
+        );
+        let list = compare(&before, &after);
+        if list.changes.is_empty() && list.refusals.is_empty() {
+            silent.push(place.as_str());
+        }
+    }
+    assert!(places.len() > 40, "{places:?}");
+    assert_eq!(
+        silent,
+        [
+            "/formatVersion",
+            "/version",
+            "/types/business-capability/statusAttribute",
+            "/types/business-capability/parentAttribute",
+            "/types/constraint/statusAttribute",
+        ]
+    );
+}

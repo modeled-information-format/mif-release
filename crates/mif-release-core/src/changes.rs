@@ -799,9 +799,19 @@ fn loose(index: &Index) -> BTreeMap<&str, BTreeSet<(&str, &str)>> {
     loose
 }
 
-/// Reports a correction for each record whose projection differs, or whose
-/// relationships that do not bind differ, and that no other change accounts
-/// for. A merge accounts for the records it retired; the
+/// Everything the index holds of a record but its attributes, which are
+/// compared one by one. A profile that reads one of these from another place
+/// changes it without a change to the record.
+fn outside_the_contract(record: &IndexRecord) -> impl PartialEq + '_ {
+    (
+        (&record.sha256, &record.notation, &record.name),
+        (record.status, &record.parent),
+        (&record.earlier_notations, &record.successors),
+    )
+}
+
+/// Reports a correction for each record that differs, or whose relationships
+/// that do not bind differ, and that no other change accounts for. A merge accounts for the records it retired; the
 /// records that take the place of others may have a correction of their own.
 fn corrections(
     classifier: &mut Classifier<'_>,
@@ -825,7 +835,8 @@ fn corrections(
         let differs = before.get(record.key.as_str()).is_some_and(|old| {
             let key = record.key.as_str();
             old.entity_type == record.entity_type
-                && (old.sha256 != record.sha256 || old_loose.get(key) != new_loose.get(key))
+                && (outside_the_contract(old) != outside_the_contract(record)
+                    || old_loose.get(key) != new_loose.get(key))
         });
         if differs && !accounted.contains(&record.key) {
             classifier.push_for(record, ChangeKind::Correction, &Touch::Nothing, |change| {

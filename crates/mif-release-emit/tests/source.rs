@@ -602,20 +602,12 @@ fn a_change_outside_the_source_root_that_the_build_reads_stops_it() {
     std::fs::write(dir.join("notes.md"), "two").unwrap();
     build(&root, "0.1.0").unwrap();
 
-    let ontology = std::fs::read_dir(dir.join("ontologies"))
-        .unwrap()
-        .map(|entry| entry.unwrap().path())
-        .find(|path| {
-            path.extension()
-                .is_some_and(|extension| extension == "yaml")
-        })
-        .unwrap();
-    let name = ontology.file_name().unwrap().to_str().unwrap();
+    let ontology = dir.join("ontologies/mif-base.ontology.yaml");
     let text = std::fs::read_to_string(&ontology).unwrap();
-    std::fs::write(&ontology, format!("{text}\n# edited\n")).unwrap();
-    assert_not_committed(build(&root, "0.1.0"), name);
+    replace(&ontology, "description: \"", "description: \"Later. ");
+    assert_not_committed(build(&root, "0.1.0"), "../ontologies differs");
     git(&dir, &["add", "ontologies"]);
-    assert_not_committed(build(&root, "0.1.0"), name);
+    assert_not_committed(build(&root, "0.1.0"), "../ontologies differs");
     std::fs::write(&ontology, &text).unwrap();
     git(&dir, &["add", "ontologies"]);
     build(&root, "0.1.1").unwrap();
@@ -712,34 +704,12 @@ fn a_file_git_was_told_not_to_look_at_stops_the_build() {
         git(&dir, &["update-index", flag, PROFILE, REST]);
         build(&dir, "0.1.0").unwrap();
         let text = std::fs::read_to_string(dir.join(PROFILE)).unwrap();
-        std::fs::write(dir.join(PROFILE), format!("{text}# changed\n")).unwrap();
+        replace(&dir.join(PROFILE), "      - outcome\n", "");
         assert_not_committed(build(&dir, "0.1.1"), PROFILE);
         std::fs::write(dir.join(PROFILE), text).unwrap();
-        // A whole folder of records that is not there is a change as well.
-        let folder = dir.join("records/constraints");
-        let records: Vec<String> = std::fs::read_dir(&folder)
-            .unwrap()
-            .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
-            .collect();
-        for record in &records {
-            git(
-                &dir,
-                &[
-                    "update-index",
-                    flag,
-                    &format!("records/constraints/{record}"),
-                ],
-            );
-        }
-        let read = mif_release_core::git::Read {
-            files: vec![PathBuf::from(PROFILE)],
-            links: Vec::new(),
-            folders: vec![PathBuf::from("records")],
-        };
-        mif_release_core::git::refuse_uncommitted(&dir, &read).unwrap();
-        std::fs::remove_dir_all(&folder).unwrap();
-        let refused = mif_release_core::git::refuse_uncommitted(&dir, &read);
-        assert_not_committed(refused.map(|()| dir.clone()), "records/constraints/");
+        // A record that is not there is a change as well.
+        std::fs::remove_file(dir.join(REST)).unwrap();
+        assert_not_committed(build(&dir, "0.1.1"), REST);
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
@@ -764,7 +734,7 @@ fn a_link_git_ignores_stops_the_build() {
     git(&dir, &["add", "-f", "consumers.yaml"]);
     git(&dir, &["commit", "--quiet", "-m", "the registry"]);
     // The link to the record is the only one left that no commit holds.
-    assert_not_committed(build(&dir, "0.1.0"), REST);
+    assert_not_committed(build(&dir, "0.1.0"), "kept/crew-rest.md");
     git(&dir, &["add", "-f", REST]);
     // Staged is not committed.
     assert_not_committed(build(&dir, "0.1.0"), "");
@@ -777,16 +747,18 @@ fn a_link_git_ignores_stops_the_build() {
 fn a_submodule_at_another_commit_than_the_recorded_one_stops_the_build() {
     let (dir, corpus) = with_ontology_submodule("moved-submodule");
     let inside = dir.join("ontologies");
-    std::fs::write(inside.join("note.txt"), "later").unwrap();
+    // A definition the build reads. The outer repository is told not to say
+    // that the submodule moved.
+    git(&dir, &["config", "submodule.ontologies.ignore", "all"]);
+    replace(
+        &inside.join("mif-base.ontology.yaml"),
+        "description: \"",
+        "description: \"Later. ",
+    );
     commit(&inside);
-    let read = mif_release_core::git::Read {
-        files: vec![PathBuf::from("ontologies/mif-base.ontology.yaml")],
-        ..Default::default()
-    };
-    let refused = mif_release_core::git::refuse_uncommitted(&dir, &read);
-    assert_not_committed(refused.map(|()| dir.clone()), "ontologies");
+    assert_not_committed(build(&dir, "0.1.0"), "ontologies");
     commit(&dir);
-    mif_release_core::git::refuse_uncommitted(&dir, &read).unwrap();
+    build(&dir, "0.1.0").unwrap();
     let _ = std::fs::remove_dir_all(&dir);
     let _ = std::fs::remove_dir_all(&corpus);
 }
@@ -952,4 +924,28 @@ fn a_hierarchy_that_leaves_the_profile_is_reported() {
         assert!(change["to"].is_null());
     }
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_registry_outside_the_repository_stops_the_build() {
+    let dir = committed_vault("outside-registry");
+    let elsewhere = common::scratch("outside-registry-elsewhere");
+    let build_with = |registry: PathBuf| {
+        let mut source = Source::at(&dir);
+        source.consumers = registry;
+        let request = BuildRequest {
+            source,
+            version: "0.1.0".to_owned(),
+            out: common::scratch("outside-registry-out"),
+            previous: Previous::NewestTag,
+            identity: None,
+        };
+        mif_release_core::build(&request, &mif_release_emit::registry()).map(|_| dir.clone())
+    };
+    build_with(dir.join("consumers.yaml")).unwrap();
+    let outside = elsewhere.join("consumers.yaml");
+    std::fs::copy(dir.join("consumers.yaml"), &outside).unwrap();
+    assert_not_committed(build_with(outside), "outside the repository");
+    let _ = std::fs::remove_dir_all(&dir);
+    let _ = std::fs::remove_dir_all(&elsewhere);
 }

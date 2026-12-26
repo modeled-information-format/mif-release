@@ -210,75 +210,125 @@ fn blocking_in_tag(checked: &Checked, tag: &str) -> Option<CoreError> {
 /// The way past a release tag that cannot be read.
 const USE_PREVIOUS: &str = "compare with the published release instead, with --previous";
 
-/// The index of the release `tag`, made again from the tree of the tag.
+/// Why the source could not be read at a commit.
+enum Unread {
+    /// What is wrong with the source the commit holds.
+    Fault(String),
+    /// Anything else.
+    Failed(CoreError),
+}
+
+impl From<CoreError> for Unread {
+    fn from(error: CoreError) -> Self {
+        Self::Failed(error)
+    }
+}
+
+/// Reads the source as `commit` holds it, whatever stands in its folder: from
+/// the tree of the commit, written to a new folder that only this user can
+/// open. The folder is removed whether or not the read works.
+///
+/// `registry` says whether to read the consumer registry too.
+fn read_commit(
+    source: &Source,
+    outputs: &Outputs,
+    commit: &str,
+    registry: bool,
+) -> Result<Checked, Unread> {
+    let scratch = tempfile::Builder::new()
+        .prefix("mif-release-source-")
+        .tempdir()
+        .map_err(|error| CoreError::io(&std::env::temp_dir(), &error))?;
+    let exported = crate::git::export(&source.root, commit, scratch.path())?;
+    // The folder is gone when the error is read, so the error names none.
+    let within = format!("{}/", exported.top.display());
+    let fault = |error: CoreError| Unread::Fault(error.to_string().replace(&within, ""));
+
+    // A path is relative to the source root, and stays so. An absolute one is
+    // found again from the top folder of the repository.
+    let place = |file: &PathBuf| {
+        if !file.is_absolute() {
+            return Ok(file.clone());
+        }
+        crate::git::place(&source.root, file)?.map_or_else(
+            || {
+                let file = file.display();
+                Err(Unread::Fault(format!("{file} lies outside the repository")))
+            },
+            |place| Ok(exported.top.join(place)),
+        )
+    };
+    let held = Source {
+        root: exported.root.clone(),
+        profile: place(&source.profile)?,
+        consumers: if registry {
+            place(&source.consumers)?
+        } else {
+            source.consumers.clone()
+        },
+    };
+    let file = held.root.join(&held.profile);
+    if file.symlink_metadata().is_err() {
+        let file = source.profile.display();
+        return Err(Unread::Fault(format!("it holds no profile {file}")));
+    }
+    let profile = Profile::load(&file).map_err(fault)?;
+    if let Some(submodule) = missing_submodule(&exported, &held, &profile) {
+        return Err(Unread::Fault(format!(
+            "this copy of the repository does not hold the commit recorded for the submodule {}",
+            submodule.display()
+        )));
+    }
+    let consumers = if registry {
+        Consumers::load(&held.root.join(&held.consumers)).map_err(fault)?
+    } else {
+        Consumers::default()
+    };
+    read_with(&held, outputs, profile, consumers).map_err(fault)
+}
+
+/// A submodule whose files could not be exported and that the profile reads
+/// from. Records or definitions that are not there would look like ones the
+/// commit never had.
+fn missing_submodule<'a>(
+    exported: &'a crate::git::Exported,
+    held: &Source,
+    profile: &Profile,
+) -> Option<&'a Path> {
+    let folders: Vec<PathBuf> = std::iter::once(&profile.ontology.corpus)
+        .chain(&profile.selection.roots)
+        .filter_map(|folder| held.root.join(folder).canonicalize().ok())
+        .collect();
+    let submodule = exported.missing.iter().find(|submodule| {
+        submodule.canonicalize().is_ok_and(|submodule| {
+            folders
+                .iter()
+                .any(|folder| submodule.starts_with(folder) || folder.starts_with(&submodule))
+        })
+    })?;
+    Some(submodule.strip_prefix(&exported.top).unwrap_or(submodule))
+}
+
+/// The index of the release `tag`, made again from the tree of the tag. The
+/// comparison takes its consumers from the source, so the registry of the tag
+/// is not read.
 fn index_of_tag(
     source: &Source,
     outputs: &Outputs,
     tag: &str,
     version: &Version,
 ) -> Result<Index, CoreError> {
-    // A new folder that only this user can open. It is removed when `scratch`
-    // goes, whether or not the read worked.
-    let scratch = tempfile::Builder::new()
-        .prefix("mif-release-previous-")
-        .tempdir()
-        .map_err(|error| CoreError::io(&std::env::temp_dir(), &error))?;
-    let exported = crate::git::export(&source.root, tag, scratch.path())?;
-    let fault = |detail: String| CoreError::Input {
-        path: format!("the release tag {tag}"),
-        detail,
-    };
-    // The folder is gone when the error is read, so the error names none.
-    let within = format!("{}/", exported.top.display());
-    let unreadable = |error: CoreError| {
-        let detail = error.to_string().replace(&within, "");
-        fault(format!("{detail}; {USE_PREVIOUS}"))
-    };
-
-    let mut tagged = Source {
-        root: exported.root.clone(),
-        profile: source.profile.clone(),
-        consumers: source.consumers.clone(),
-    };
-    if source.profile.is_absolute() {
-        let place = crate::git::place(&source.root, &source.profile)?;
-        tagged.profile = exported.top.join(place.ok_or_else(|| {
-            fault(format!(
-                "the profile {} lies outside the repository, so the tag does not hold it; {USE_PREVIOUS}",
-                source.profile.display()
-            ))
-        })?);
-    }
-    let file = tagged.root.join(&tagged.profile);
-    if file.symlink_metadata().is_err() {
-        return Err(fault(format!(
-            "it holds no profile {}; {USE_PREVIOUS}, or, if the tag was made before this tool was used, set another release.tagPrefix in the profile",
-            source.profile.display()
-        )));
-    }
-    let profile = Profile::load(&file).map_err(unreadable)?;
-    // Records or definitions that are not there would look like ones the
-    // release never had.
-    let read_folders = std::iter::once(&profile.ontology.corpus).chain(&profile.selection.roots);
-    for folder in read_folders.filter_map(|f| tagged.root.join(f).canonicalize().ok()) {
-        let missing = exported.missing.iter().find(|submodule| {
-            submodule.canonicalize().is_ok_and(|submodule| {
-                submodule.starts_with(&folder) || folder.starts_with(&submodule)
-            })
-        });
-        if let Some(submodule) = missing {
-            return Err(fault(format!(
-                "this copy of the repository does not hold the commit of the submodule {} that the tag records; {USE_PREVIOUS}",
-                submodule
-                    .strip_prefix(&exported.top)
-                    .unwrap_or(submodule)
-                    .display()
-            )));
-        }
-    }
-    // The comparison takes its consumers from the source, so the registry of
-    // the tag is not read.
-    let checked = read_with(&tagged, outputs, profile, Consumers::default()).map_err(unreadable)?;
+    let checked = read_commit(source, outputs, &format!("refs/tags/{tag}"), false).map_err(
+        |unread| match unread {
+            Unread::Failed(error) => error,
+            Unread::Fault(detail) => CoreError::Input {
+                path: format!("the release tag {tag}"),
+                detail: format!(
+                    "{detail}; {USE_PREVIOUS}, or, if the tag was made before this tool was used, set another release.tagPrefix in the profile"
+                ),
+            },
+        },
+    )?;
     blocking_in_tag(&checked, tag).map_or(Ok(()), Err)?;
     Ok(Index::of(
         &checked.profile,
@@ -287,6 +337,62 @@ fn index_of_tag(
         &version.to_string(),
         outputs,
     ))
+}
+
+/// The source as `commit` holds it, for the release that names the commit.
+///
+/// The user has seen `check` and `diff` for the source as it stands, `seen`.
+/// Where the two differ, for whatever reason, the build stops: a file git
+/// ignores or was told not to look at, a link or a submodule that is not
+/// committed, or a file outside the repository.
+fn read_as_committed(
+    source: &Source,
+    outputs: &Outputs,
+    commit: &str,
+    seen: &Checked,
+) -> Result<Checked, CoreError> {
+    let differs = |what: &str| {
+        refused(
+            "source-not-committed",
+            format!(
+                "the source as it stands is not the one the commit {commit} holds: {what}; commit what the build reads, or leave it out of the source, then build"
+            ),
+        )
+    };
+    let held = read_commit(source, outputs, commit, true).map_err(|unread| match unread {
+        Unread::Failed(error) => error,
+        Unread::Fault(detail) => differs(&detail),
+    })?;
+    difference(seen, &held, source).map_or(Ok(held), |what| Err(differs(&what)))
+}
+
+/// The first part of the source that is not the same in both.
+fn difference(seen: &Checked, held: &Checked, source: &Source) -> Option<String> {
+    if seen.profile != held.profile {
+        return Some(format!("{} differs", source.profile.display()));
+    }
+    if seen.consumers != held.consumers {
+        return Some(format!("{} differs", source.consumers.display()));
+    }
+    if seen.ontology != held.ontology {
+        return Some(format!("{} differs", seen.profile.ontology.corpus));
+    }
+    let by_path = |checked: &Checked| -> BTreeMap<String, crate::model::Record> {
+        let records = checked.records.iter();
+        records.map(|r| (r.path.clone(), r.clone())).collect()
+    };
+    let (ours, theirs) = (by_path(seen), by_path(held));
+    let path = ours
+        .iter()
+        .find(|(path, record)| theirs.get(*path) != Some(record))
+        .or_else(|| theirs.iter().find(|(path, _)| !ours.contains_key(*path)));
+    if let Some((path, _)) = path {
+        return Some(format!("{path} differs"));
+    }
+    if seen.relationships != held.relationships {
+        return Some("the relationships differ".to_owned());
+    }
+    held.findings.first().map(|finding| finding.detail.clone())
 }
 
 /// The index of the release in the directory `dir`.
@@ -607,15 +713,16 @@ pub fn build(request: &BuildRequest, outputs: &Outputs) -> Result<Value, CoreErr
     )?;
     check_version(&version, &list)?;
     check_out(&request.out)?;
-    let source = if let Some(identity) = &request.identity {
-        identity.clone()
+    // A caller that states the commit answers for the files it gives.
+    let (checked, source) = if let Some(identity) = &request.identity {
+        (checked, identity.clone())
     } else {
         let root = &request.source.root;
         let identity = crate::git::identity(root)?;
-        crate::git::refuse_uncommitted(root, &what_was_read(&request.source, &checked)?)?;
         let prefix = &checked.profile.release.tag_prefix;
         crate::git::refuse_tagged_elsewhere(root, prefix, &version, &identity.commit)?;
-        identity
+        let held = read_as_committed(&request.source, outputs, &identity.commit, &checked)?;
+        (held, identity)
     };
     let model = checked.into_model(Identity {
         version: request.version.clone(),
@@ -637,42 +744,6 @@ pub fn build(request: &BuildRequest, outputs: &Outputs) -> Result<Value, CoreErr
         "manifestSha256": sha256(&manifest_bytes),
         "files": files.len(),
     }))
-}
-
-/// What a build of `source` reads, from its root: the profile, the registry,
-/// the ontology definitions, and every record.
-fn what_was_read(source: &Source, checked: &Checked) -> Result<crate::git::Read, CoreError> {
-    let mut files: Vec<PathBuf> = vec![source.profile.clone()];
-    if source.root.join(&source.consumers).exists() {
-        files.push(source.consumers.clone());
-    }
-    let corpus = Path::new(&checked.profile.ontology.corpus);
-    let dir = source.root.join(corpus);
-    for entry in std::fs::read_dir(&dir).map_err(|error| CoreError::io(&dir, &error))? {
-        let name = PathBuf::from(
-            entry
-                .map_err(|error| CoreError::io(&dir, &error))?
-                .file_name(),
-        );
-        if name
-            .extension()
-            .is_some_and(|extension| extension == "yaml" || extension == "yml")
-        {
-            files.push(corpus.join(name));
-        }
-    }
-    files.extend(checked.records.iter().map(|r| PathBuf::from(&r.path)));
-    Ok(crate::git::Read {
-        files,
-        links: checked.links.clone(),
-        folders: checked
-            .profile
-            .selection
-            .roots
-            .iter()
-            .map(PathBuf::from)
-            .collect(),
-    })
 }
 
 /// Writes every file of the release, the manifest last. When one cannot be

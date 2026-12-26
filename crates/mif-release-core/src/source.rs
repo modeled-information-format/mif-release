@@ -56,9 +56,6 @@ pub struct Checked {
     pub records: Vec<Record>,
     /// The relationships, ordered.
     pub relationships: Vec<Relationship>,
-    /// The selected folders and the files in them that may be reached through
-    /// a symbolic link, as the source names them.
-    pub links: Vec<PathBuf>,
     /// Everything the checks found.
     pub findings: Vec<Finding>,
 }
@@ -157,8 +154,7 @@ pub(crate) fn read_with(
     let accepted = VersionReq::parse(&profile.ontology.versions).ok();
     let record_schema = crate::schema::validator("source-record.schema.json")?;
     let mut drafts = Vec::new();
-    let (files, links) = selected_files(source, &profile, &mut findings)?;
-    for file in files {
+    for file in selected_files(source, &profile, &mut findings)? {
         let relative = relative_path(&source.root, &file);
         let text = std::fs::read_to_string(&file).map_err(|error| CoreError::io(&file, &error))?;
         let reader = Reader {
@@ -185,7 +181,6 @@ pub(crate) fn read_with(
         ontology,
         records,
         relationships,
-        links,
         findings,
     })
 }
@@ -199,13 +194,12 @@ fn relative_path(root: &Path, file: &Path) -> String {
         .join("/")
 }
 
-/// Every markdown file under the profile's roots, in a fixed order, and the
-/// paths that were looked up as links.
+/// Every markdown file under the profile's roots, in a fixed order.
 fn selected_files(
     source: &Source,
     profile: &Profile,
     findings: &mut Vec<Finding>,
-) -> Result<(Vec<PathBuf>, Vec<PathBuf>), CoreError> {
+) -> Result<Vec<PathBuf>, CoreError> {
     let root = source.root.as_path();
     let mut walk = Walk {
         root,
@@ -214,7 +208,6 @@ fn selected_files(
             .map_err(|error| CoreError::io(root, &error))?,
         files: BTreeSet::new(),
         seen: BTreeSet::new(),
-        links: Vec::new(),
         findings,
     };
     for folder in &profile.selection.roots {
@@ -223,7 +216,7 @@ fn selected_files(
             walk.folder(&folder)?;
         }
     }
-    Ok((walk.files.into_iter().collect(), walk.links))
+    Ok(walk.files.into_iter().collect())
 }
 
 /// The walk over the selected folders. It follows a symbolic link only to a
@@ -236,8 +229,6 @@ struct Walk<'a> {
     files: BTreeSet<PathBuf>,
     /// The folders read so far, each by its real path.
     seen: BTreeSet<PathBuf>,
-    /// Each path looked up as a link.
-    links: Vec<PathBuf>,
     findings: &'a mut Vec<Finding>,
 }
 
@@ -284,8 +275,6 @@ impl Walk<'_> {
             return Some(link);
         };
         if let Ok(within) = real.strip_prefix(&self.real_root) {
-            let named = link.strip_prefix(self.root).unwrap_or(&link);
-            self.links.push(named.to_owned());
             return Some(self.root.join(within));
         }
         self.findings.push(

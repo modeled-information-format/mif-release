@@ -108,10 +108,17 @@ Build a release directory for a given version. Refuses a version lower than
 
 `build` reads the source commit and its date from git, so the source must be
 a git repository with its changes committed. It refuses, as
-`source-not-committed` with exit code 3, a source that holds a changed or
-untracked file, or a build that reads a file or follows a symbolic link git
-ignores, a file outside the repository, a file git was told not to look at that
-has changed, or a submodule at another commit than the recorded one, since the release would not match the commit it names.
+`source-not-committed` with exit code 3, a source folder that holds a changed or
+untracked file.
+
+`build` makes the release from the commit, not from the files in the folder. It
+exports the commit from git, with its submodules, and reads the source there. It
+also reads the source as it stands, which is what `check` and `diff` read, and
+refuses, as `source-not-committed`, a source that is not the same in both. So
+these stop a build: a record or a link that git ignores, a changed file that git
+was told not to look at, a file outside the repository, and a changed submodule.
+A difference that no part of the release rests on, such as a comment in the
+profile, does not.
 
 Without `--previous`, `build` finds the previous release from the release
 tags of the source: the tags made of the profile's tag prefix and three

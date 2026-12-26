@@ -4,9 +4,8 @@
 //! can be rebuilt from the newest release tag. Nothing here writes to the
 //! repository.
 
-use std::io::{Seek as _, Write as _};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Command;
 
 use semver::Version;
 
@@ -61,9 +60,15 @@ impl<'a> OwnIndex<'a> {
         Ok(index)
     }
 
-    fn command(&self) -> Command {
-        let mut command = Command::new("git");
-        command
+    fn git(&self, arguments: &[&str]) -> Result<String, CoreError> {
+        self.run(arguments.iter().map(std::ffi::OsStr::new))
+    }
+
+    fn run<'b>(
+        &self,
+        arguments: impl Iterator<Item = &'b std::ffi::OsStr>,
+    ) -> Result<String, CoreError> {
+        let output = Command::new("git")
             .arg("-C")
             .arg(self.top)
             // None of these may write beside the repository's own index, or
@@ -75,20 +80,7 @@ impl<'a> OwnIndex<'a> {
                 "-c",
                 "core.sparseCheckout=false",
             ])
-            .env("GIT_INDEX_FILE", &self.file);
-        command
-    }
-
-    fn git(&self, arguments: &[&str]) -> Result<String, CoreError> {
-        self.run(arguments.iter().map(std::ffi::OsStr::new))
-    }
-
-    fn run<'b>(
-        &self,
-        arguments: impl Iterator<Item = &'b std::ffi::OsStr>,
-    ) -> Result<String, CoreError> {
-        let output = self
-            .command()
+            .env("GIT_INDEX_FILE", &self.file)
             .args(arguments)
             .output()
             .map_err(|error| failed(format!("git could not be run: {error}")))?;
@@ -118,15 +110,6 @@ impl<'a> OwnIndex<'a> {
     }
 }
 
-/// An empty folder that only this user can open. It is removed when the value
-/// goes.
-fn scratch() -> Result<tempfile::TempDir, CoreError> {
-    tempfile::Builder::new()
-        .prefix("mif-release-index-")
-        .tempdir()
-        .map_err(|error| CoreError::io(&std::env::temp_dir(), &error))
-}
-
 /// The commit checked out at `root` and its committer date.
 ///
 /// # Errors
@@ -136,9 +119,8 @@ fn scratch() -> Result<tempfile::TempDir, CoreError> {
 /// that are not committed.
 pub fn identity(root: &Path) -> Result<SourceIdentity, CoreError> {
     let commit = git(root, &["rev-parse", "HEAD"])?;
-    // A release states the commit it was built from, so the files read must
-    // be that commit's: nothing changed and nothing untracked, whatever the
-    // user's configuration hides.
+    // The build reads the commit, not these files. A change that is not
+    // committed would be left out of the release, so it stops the build.
     let changed = git(
         root,
         &[
@@ -171,207 +153,6 @@ pub fn identity(root: &Path) -> Result<SourceIdentity, CoreError> {
         date: crate::text::utc_timestamp(seconds),
         repository: None,
     })
-}
-
-fn not_committed(file: &str, why: &str) -> CoreError {
-    CoreError::Refused {
-        reason: "source-not-committed",
-        detail: format!(
-            "the build reads {file}, which {why}, so no commit of the source holds it as it is; commit it or leave it out of the source, then build"
-        ),
-    }
-}
-
-/// What a build read, as paths that start at the source root where they are
-/// relative.
-#[derive(Debug, Default)]
-pub struct Read {
-    /// The files.
-    pub files: Vec<PathBuf>,
-    /// The paths whose symbolic links were followed.
-    pub links: Vec<PathBuf>,
-    /// The folders whose records are all read.
-    pub folders: Vec<PathBuf>,
-}
-
-/// Refuses the build if the commit checked out at `root` does not hold what
-/// was read as it is.
-///
-/// That is so when git ignores a file or a link that leads to one, which
-/// `git status` does not say; when a file lies outside the repository; when
-/// it has a change, also one git was told not to look at; when a record the
-/// commit holds is not there; and when a submodule stands at another commit.
-///
-/// # Errors
-///
-/// Returns [`CoreError::Refused`] naming the first such file,
-/// [`CoreError::Io`] if a file is not there, and [`CoreError::Git`] if git
-/// cannot tell.
-pub fn refuse_uncommitted(root: &Path, what: &Read) -> Result<(), CoreError> {
-    let real = |path: &Path| {
-        path.canonicalize()
-            .map_err(|error| CoreError::io(path, &error))
-    };
-    let top = real(Path::new(&git(root, &["rev-parse", "--show-toplevel"])?))?;
-    // Each path is the real one: git does not look through a link.
-    let mut paths = Vec::new();
-    for file in &what.files {
-        let path = real(&root.join(file))?;
-        if !path.starts_with(&top) {
-            return Err(not_committed(
-                &file.display().to_string(),
-                "lies outside the repository",
-            ));
-        }
-        paths.push(path);
-    }
-    for path in what.files.iter().chain(&what.links) {
-        paths.extend(
-            links_of(root, path)?
-                .into_iter()
-                .filter(|link| link.starts_with(&top)),
-        );
-    }
-    paths.sort();
-    paths.dedup();
-    let folders = what
-        .folders
-        .iter()
-        .filter_map(|folder| root.join(folder).canonicalize().ok())
-        .collect::<Vec<_>>();
-    refuse_within(&top, paths, &folders)
-}
-
-/// Each symbolic link on the way from `root` to `path`, by the real path of
-/// the folder it is in.
-fn links_of(root: &Path, path: &Path) -> Result<Vec<PathBuf>, CoreError> {
-    let mut links = Vec::new();
-    let path = root.join(path);
-    for step in path.ancestors().take_while(|step| *step != root) {
-        let linked = step
-            .symlink_metadata()
-            .is_ok_and(|about| about.file_type().is_symlink());
-        if let (true, Some(folder), Some(name)) = (linked, step.parent(), step.file_name()) {
-            let folder = folder
-                .canonicalize()
-                .map_err(|error| CoreError::io(folder, &error))?;
-            links.push(folder.join(name));
-        }
-    }
-    Ok(links)
-}
-
-/// [`refuse_uncommitted`] for real paths within the repository whose top
-/// folder is `top`. The files of a submodule are asked of the submodule, once
-/// it stands at the commit the repository around it records.
-fn refuse_within(
-    top: &Path,
-    mut files: Vec<PathBuf>,
-    folders: &[PathBuf],
-) -> Result<(), CoreError> {
-    let scratch = scratch()?;
-    let index = OwnIndex::of(top, "HEAD", scratch.path().join("index"))?;
-    for (commit, path) in index.submodules()? {
-        let submodule = top.join(&path);
-        let (inside, outside) = files.into_iter().partition(|f| f.starts_with(&submodule));
-        files = outside;
-        let inside: Vec<PathBuf> = inside;
-        if inside.is_empty() {
-            continue;
-        }
-        if git(&submodule, &["rev-parse", "HEAD"])? != commit {
-            return Err(not_committed(
-                &path,
-                "is a submodule at another commit than the one recorded for it",
-            ));
-        }
-        refuse_within(&submodule, inside, folders)?;
-    }
-    refuse_changed(&index, &files, folders)?;
-    refuse_ignored(&index, &files)
-}
-
-/// Refuses a file that differs from the one the commit holds, a file deleted
-/// from a folder the build reads, and a record deleted from one of `folders`.
-fn refuse_changed(
-    index: &OwnIndex<'_>,
-    files: &[PathBuf],
-    folders: &[PathBuf],
-) -> Result<(), CoreError> {
-    let changed = index.git(&[
-        "status",
-        "--porcelain",
-        "--no-renames",
-        "--untracked-files=all",
-        "--ignore-submodules=all",
-        "-z",
-    ])?;
-    let record_of = |path: &Path| {
-        path.extension().is_some_and(|extension| extension == "md")
-            && folders.iter().any(|folder| {
-                path.strip_prefix(folder).is_ok_and(|within| {
-                    // The build passes over a name that starts with a full stop.
-                    !within
-                        .iter()
-                        .any(|part| part.as_encoded_bytes().starts_with(b"."))
-                })
-            })
-    };
-    for entry in changed.split('\0') {
-        // Two letters of state, a space, and the path from the top folder.
-        let (Some(state), Some(path)) = (entry.get(..2), entry.get(3..)) else {
-            continue;
-        };
-        let path = index.top.join(path);
-        let gone = state.contains('D');
-        let hit =
-            |file: &PathBuf| file.starts_with(&path) || (gone && file.parent() == path.parent());
-        if files.iter().any(hit) || (gone && record_of(&path)) {
-            let shown = path.strip_prefix(index.top).unwrap_or(&path).display();
-            return Err(not_committed(
-                &shown.to_string(),
-                "has a change that is not committed",
-            ));
-        }
-    }
-    Ok(())
-}
-
-/// Refuses a file that git ignores.
-fn refuse_ignored(index: &OwnIndex<'_>, files: &[PathBuf]) -> Result<(), CoreError> {
-    let unreadable = |error: std::io::Error| failed(format!("git check-ignore failed: {error}"));
-    // The list goes through a file, so that neither side waits on a full
-    // pipe.
-    let mut list = tempfile::tempfile().map_err(unreadable)?;
-    for path in files {
-        list.write_all(path.as_os_str().as_encoded_bytes())
-            .and_then(|()| list.write_all(b"\0"))
-            .map_err(unreadable)?;
-    }
-    list.rewind().map_err(unreadable)?;
-    let output = index
-        .command()
-        .args(["check-ignore", "-z", "--stdin"])
-        .stdin(Stdio::from(list))
-        .output()
-        .map_err(unreadable)?;
-    // 0: at least one is ignored. 1: none is.
-    if !matches!(output.status.code(), Some(0 | 1)) {
-        return Err(failed(format!(
-            "git check-ignore failed in {}: {}",
-            index.top.display(),
-            String::from_utf8_lossy(&output.stderr).trim()
-        )));
-    }
-    let ignored = String::from_utf8_lossy(&output.stdout).into_owned();
-    ignored
-        .split('\0')
-        .find(|file| !file.is_empty())
-        .map_or(Ok(()), |first| {
-            let shown = Path::new(first).strip_prefix(index.top);
-            let shown = shown.map_or_else(|_| first.to_owned(), |path| path.display().to_string());
-            Err(not_committed(&shown, "git ignores"))
-        })
 }
 
 /// The release tags, each with its version, lowest first: the tags made of
@@ -456,7 +237,7 @@ pub fn place(root: &Path, file: &Path) -> Result<Option<PathBuf>, CoreError> {
     Ok(path.strip_prefix(&top).ok().map(Path::to_owned))
 }
 
-/// The tree of a release tag, written to a folder.
+/// The tree of a commit, written to a folder.
 #[derive(Debug)]
 pub struct Exported {
     /// The top folder of the tree.
@@ -464,11 +245,11 @@ pub struct Exported {
     /// The folder within it that corresponds to the source root.
     pub root: PathBuf,
     /// The submodules whose files are not there, because this copy of the
-    /// repository does not hold the commit the tag records for them.
+    /// repository does not hold the commit recorded for them.
     pub missing: Vec<PathBuf>,
 }
 
-/// Writes the tree of `tag` under `into`, an empty directory, with the files
+/// Writes the tree of `commit`, a name git knows a commit by, under `into`, an empty directory, with the files
 /// of its submodules.
 ///
 /// The files are written through an index of their own, not with
@@ -479,12 +260,12 @@ pub struct Exported {
 ///
 /// Returns [`CoreError::Git`] if the tree cannot be exported, and
 /// [`CoreError::Io`] if `into` cannot be written.
-pub fn export(root: &Path, tag: &str, into: &Path) -> Result<Exported, CoreError> {
+pub fn export(root: &Path, commit: &str, into: &Path) -> Result<Exported, CoreError> {
     let top = PathBuf::from(git(root, &["rev-parse", "--show-toplevel"])?);
     let within = git(root, &["rev-parse", "--show-prefix"])?;
     let tree = into.join("tree");
     let mut missing = Vec::new();
-    write_tree(&top, &format!("refs/tags/{tag}"), into, &tree, &mut missing)?;
+    write_tree(&top, commit, into, &tree, &mut missing)?;
     Ok(Exported {
         root: tree.join(within),
         top: tree,

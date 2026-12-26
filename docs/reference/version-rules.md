@@ -30,7 +30,7 @@ default; the next two tables state what raises it.
 
 | Kind | Default level | Breaking by default | Reported when |
 |---|---|---|---|
-| `correction` | Patch | No | A record's checksum differs, or the relationships that start at it and do not bind differ, its type is the same, and no other change accounts for the record: none has it as its `key`, apart from a `merged`, and no `merged` holds it in its `related`. So a record that replaces others may have a correction of its own. An attribute of the contract is never the difference. |
+| `correction` | Patch | No | A record's checksum, name, earlier notations, or successors differ, or the relationships that start at it and do not bind do, its type is the same, and no other change accounts for the record: none has it as its `key`, apart from a `merged`, and no `merged` holds it in its `related`. So a record that replaces others may have a correction of its own. An attribute of the contract is never the difference. |
 | `record-added` | Minor | No | A record's permanent key is not in the previous release. |
 | `renamed` | Minor | No | An attribute the profile's `changes` gives this kind has another value. In the fixture: `name`. |
 | `redefined` | Minor | No | An attribute the profile's `changes` gives this kind has another value. In the fixture: `definition` and `statements`. |
@@ -58,6 +58,7 @@ default; the next two tables state what raises it.
 | Attributes compared | The contract attributes, and any other attribute the profile's `changes` names. An attribute is compared only when the record has it in both releases. |
 | A record of another type under the same key | No change is reported. It is the refusal `key-reused`. |
 | First release | No changes are listed. |
+| What is not compared | The name of the attribute that holds a type's status or parent. What the attribute says is compared, and so is its name where it is in the contract. A lower version of an output, and a higher patch number of one, are not reported. |
 | Order | Changes with a key first, by key; then by kind, in the order of the table above; then by attribute, a change without one first; then by type; then by summary. |
 
 ## What raises a level

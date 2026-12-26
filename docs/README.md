@@ -75,6 +75,7 @@ Each is a Structured MADR record in [adr/](adr/).
 | [ADR-013 A record's ontology pin may say latest](adr/ADR-013-ontology-pin-latest.md) | Accepted |
 | [ADR-014 Knowledge metadata may be derived to fit the list limit](adr/ADR-014-derived-knowledge-metadata.md) | Accepted |
 | [ADR-015 User defaults in the XDG configuration folder](adr/ADR-015-user-defaults-xdg.md) | Accepted |
+| [ADR-016 A build reads the commit](adr/ADR-016-build-reads-the-commit.md) | Accepted |
 
 ## Project
 
