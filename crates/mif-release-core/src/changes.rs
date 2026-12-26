@@ -327,6 +327,30 @@ struct Reported<'a> {
     /// Each record whose bindings differ, with the relationship type and the
     /// type of the record at the other end.
     rebound: BTreeSet<(&'a str, &'a str, &'a str)>,
+    /// The attribute that named the parent in the previous release, by type.
+    parents: BTreeMap<&'a str, &'a str>,
+}
+
+/// The attribute that names the parent of a type: the one of the profile, or,
+/// for a type that no longer forms a hierarchy, the one it had.
+fn parent_attribute<'a>(
+    shape: &'a TypeShape,
+    reported: &Reported<'a>,
+    entity_type: &str,
+) -> Option<&'a str> {
+    shape
+        .parent
+        .as_ref()
+        .map(|parent| parent.attribute.as_str())
+        .or_else(|| reported.parents.get(entity_type).copied())
+}
+
+/// True when the only new earlier notation is the one the record had, which
+/// the change of its notation states.
+fn keeps_old_notation(old: &IndexRecord, new: &IndexRecord) -> bool {
+    let mut expected: BTreeSet<&String> = old.earlier_notations.iter().collect();
+    expected.insert(&old.notation);
+    old.notation != new.notation && expected == new.earlier_notations.iter().collect()
 }
 
 impl Reported<'_> {
@@ -359,7 +383,7 @@ impl Reported<'_> {
         // always a change of status.
         attribute == shape.status.attribute
             || matches!(attribute, "entity_id" | "entity_type")
-            || (names(&shape.parent) && old.parent != new.parent)
+            || (shape.earlier_attribute() == Some(attribute) && keeps_old_notation(old, new))
             || (names(&shape.successors) && self.retired.contains(new.key.as_str()))
             || rebound
     }
@@ -452,6 +476,11 @@ pub fn classify(
                 )
             })
             .collect(),
+        parents: previous
+            .types
+            .iter()
+            .filter_map(|(name, held)| Some((name.as_str(), held.parent_attribute.as_deref()?)))
+            .collect(),
     };
     for record in &current.records {
         match before.get(record.key.as_str()) {
@@ -474,7 +503,7 @@ pub fn classify(
         &before,
         &after,
     );
-    corrections(&mut classifier, &before, current);
+    corrections(&mut classifier, &before, previous, current);
     contract_changes(&mut classifier, previous, current);
     output_changes(&mut classifier, previous, current);
 
@@ -638,19 +667,31 @@ fn record_changes(
         });
     }
 
-    let moved = old.parent != new.parent;
-    if let (true, Some(parent)) = (moved, &shape.parent) {
+    // What a new notation alters: the notation, and the list that keeps the
+    // old one.
+    let renumbered: Vec<&str> = if old.notation == new.notation {
+        Vec::new()
+    } else {
+        std::iter::once("entity_id")
+            .chain(
+                shape
+                    .earlier_attribute()
+                    .filter(|_| keeps_old_notation(old, new)),
+            )
+            .collect()
+    };
+    if old.parent != new.parent {
         // A notation that changed with the parent is part of the move.
-        let altered = [parent.attribute.as_str(), "entity_id"];
-        let count = if old.notation == new.notation { 1 } else { 2 };
+        let parent = parent_attribute(shape, reported, entity_type);
+        let altered: Vec<&str> = parent.into_iter().chain(renumbered).collect();
         let touch = Touch::Attributes {
             entity_type,
-            attributes: altered.get(..count).unwrap_or(&altered),
+            attributes: &altered,
             before: old.status,
             after: new.status,
         };
         classifier.push_for(new, ChangeKind::Moved, &touch, |change| {
-            change.attribute = Some(parent.attribute.clone());
+            change.attribute = parent.map(str::to_owned);
             change.from = Some(json!(old.parent));
             change.to = Some(json!(new.parent));
             change.summary = if old.notation == new.notation {
@@ -663,10 +704,10 @@ fn record_changes(
                 )
             };
         });
-    } else if old.notation != new.notation {
+    } else if !renumbered.is_empty() {
         let touch = Touch::Attributes {
             entity_type,
-            attributes: &["entity_id"],
+            attributes: &renumbered,
             before: old.status,
             after: new.status,
         };
@@ -702,7 +743,9 @@ fn attribute_changes(
         let Some(earlier) = old.attributes.get(attribute) else {
             continue;
         };
-        if earlier == value {
+        let moved = old.parent != new.parent
+            && parent_attribute(shape, reported, entity_type) == Some(attribute.as_str());
+        if earlier == value || moved {
             continue;
         }
         let kind = if structure.contains(attribute) {
@@ -739,14 +782,34 @@ fn attribute_changes(
     }
 }
 
-/// Reports a correction for each record whose projection differs and that no
-/// other change accounts for. A merge accounts for the records it retired; the
+/// The relationships of each record that do not bind: the type and the key at
+/// the other end.
+fn loose(index: &Index) -> BTreeMap<&str, BTreeSet<(&str, &str)>> {
+    let bound: BTreeSet<(&str, &str, &str)> = bindings(index)
+        .into_iter()
+        .map(|r| (r.from.as_str(), r.rel_type.as_str(), r.to.as_str()))
+        .collect();
+    let mut loose: BTreeMap<&str, BTreeSet<(&str, &str)>> = BTreeMap::new();
+    for r in &index.relationships {
+        let (from, rel_type, to) = (r.from.as_str(), r.rel_type.as_str(), r.to.as_str());
+        if !bound.contains(&(from, rel_type, to)) {
+            loose.entry(from).or_default().insert((rel_type, to));
+        }
+    }
+    loose
+}
+
+/// Reports a correction for each record whose projection differs, or whose
+/// relationships that do not bind differ, and that no other change accounts
+/// for. A merge accounts for the records it retired; the
 /// records that take the place of others may have a correction of their own.
 fn corrections(
     classifier: &mut Classifier<'_>,
     before: &BTreeMap<&str, &IndexRecord>,
+    previous: &Index,
     current: &Index,
 ) {
+    let (old_loose, new_loose) = (loose(previous), loose(current));
     let accounted: BTreeSet<String> = classifier
         .changes
         .iter()
@@ -760,7 +823,9 @@ fn corrections(
         .collect();
     for record in &current.records {
         let differs = before.get(record.key.as_str()).is_some_and(|old| {
-            old.sha256 != record.sha256 && old.entity_type == record.entity_type
+            let key = record.key.as_str();
+            old.entity_type == record.entity_type
+                && (old.sha256 != record.sha256 || old_loose.get(key) != new_loose.get(key))
         });
         if differs && !accounted.contains(&record.key) {
             classifier.push_for(record, ChangeKind::Correction, &Touch::Nothing, |change| {
@@ -1060,7 +1125,9 @@ pub fn markdown(list: &ChangeList) -> String {
             "| {} | {} | {} | {consumers} |",
             change.kind.as_str(),
             change.level.as_str(),
-            one_line(&change.summary).replace('|', "\\|"),
+            one_line(&change.summary)
+                .replace('\\', "\\\\")
+                .replace('|', "\\|"),
         );
     }
     text

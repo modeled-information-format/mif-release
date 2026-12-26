@@ -670,3 +670,60 @@ fn a_successor_keeps_the_correction_of_its_own() {
     found.sort();
     assert_eq!(found, ["correction", "retired"]);
 }
+
+#[test]
+fn a_new_notation_and_the_list_that_keeps_the_old_one_are_one_change() {
+    let contract = ["name", "former_ids"];
+    let at = |notation: &str, earlier: &[&str]| {
+        let mut record = capability(json!({ "name": "A", "former_ids": earlier }));
+        record["notation"] = json!(notation);
+        record["earlierNotations"] = json!(earlier);
+        index("0.3.0", &contract, vec![record])
+    };
+    let mut profile = profile();
+    let shape = profile.types.get_mut("business-capability").unwrap();
+    assert_eq!(shape.earlier_attribute(), Some("former_ids"));
+    shape.contract.push("former_ids".to_owned());
+    let compare =
+        |before: &Index, after: &Index| classify(Some(before), after, &profile, &consumers(), None);
+    let kept = compare(&at("A.1", &[]), &at("A.2", &["A.1"]));
+    assert_eq!(kinds(&kept), ["attribute-changed"]);
+    assert_eq!(kept.changes[0].attribute.as_deref(), Some("entity_id"));
+    // Another entry in the list is a change that nothing else states.
+    let more = compare(&at("A.1", &[]), &at("A.2", &["A.1", "A.0"]));
+    assert_eq!(kinds(&more), ["attribute-changed", "attribute-changed"]);
+}
+
+#[test]
+fn a_relationship_that_does_not_bind_and_leaves_the_release_is_a_correction() {
+    let release = |held: bool| {
+        let mut index = index("0.3.0", &["name"], vec![capability(json!({ "name": "A" }))]);
+        if held {
+            let one =
+                json!({ "type": "supports", "from": CAPABILITY, "to": RULE, "binding": false });
+            index.relationships = vec![serde_json::from_value(one).unwrap()];
+        }
+        index
+    };
+    assert_eq!(
+        kinds(&compare(&release(true), &release(false))),
+        ["correction"]
+    );
+    assert_eq!(
+        kinds(&compare(&release(true), &release(true))),
+        Vec::<String>::new()
+    );
+}
+
+#[test]
+fn a_backslash_before_a_bar_does_not_break_the_table() {
+    let of = |name: &str| {
+        index(
+            "0.3.0",
+            &["name"],
+            vec![capability(json!({ "name": name }))],
+        )
+    };
+    let text = markdown(&compare(&of("A"), &of("B\\|C")));
+    assert!(text.contains(r"B\\\|C"), "{text}");
+}

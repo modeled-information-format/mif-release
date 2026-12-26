@@ -109,8 +109,9 @@ Build a release directory for a given version. Refuses a version lower than
 `build` reads the source commit and its date from git, so the source must be
 a git repository with its changes committed. It refuses, as
 `source-not-committed` with exit code 3, a source that holds a changed or
-untracked file, or a build that reads a file git ignores or one outside the
-repository, since the release would not match the commit it names.
+untracked file, or a build that reads a file or follows a symbolic link git
+ignores, a file outside the repository, a file git was told not to look at that
+has changed, or a submodule at another commit than the recorded one, since the release would not match the commit it names.
 
 Without `--previous`, `build` finds the previous release from the release
 tags of the source: the tags made of the profile's tag prefix and three

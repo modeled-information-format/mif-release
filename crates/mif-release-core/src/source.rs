@@ -56,6 +56,9 @@ pub struct Checked {
     pub records: Vec<Record>,
     /// The relationships, ordered.
     pub relationships: Vec<Relationship>,
+    /// The selected folders and the files in them that may be reached through
+    /// a symbolic link, as the source names them.
+    pub links: Vec<PathBuf>,
     /// Everything the checks found.
     pub findings: Vec<Finding>,
 }
@@ -122,10 +125,18 @@ struct Draft {
 /// Returns [`CoreError::Io`] or [`CoreError::Input`] if the profile, the
 /// registry, the ontology corpus, or a selected folder cannot be read.
 pub fn read(source: &Source, outputs: &Outputs) -> Result<Checked, CoreError> {
-    let profile_path = source.root.join(&source.profile);
-    let consumers_path = source.root.join(&source.consumers);
-    let profile = Profile::load(&profile_path)?;
-    let consumers = Consumers::load(&consumers_path)?;
+    let profile = Profile::load(&source.root.join(&source.profile))?;
+    let consumers = Consumers::load(&source.root.join(&source.consumers))?;
+    read_with(source, outputs, profile, consumers)
+}
+
+/// [`read`] with the profile and the registry already read.
+pub(crate) fn read_with(
+    source: &Source,
+    outputs: &Outputs,
+    profile: Profile,
+    consumers: Consumers,
+) -> Result<Checked, CoreError> {
     let ontology = Ontology::load(
         &source.root.join(&profile.ontology.corpus),
         &profile.ontology.id,
@@ -146,7 +157,8 @@ pub fn read(source: &Source, outputs: &Outputs) -> Result<Checked, CoreError> {
     let accepted = VersionReq::parse(&profile.ontology.versions).ok();
     let record_schema = crate::schema::validator("source-record.schema.json")?;
     let mut drafts = Vec::new();
-    for file in selected_files(source, &profile, &mut findings)? {
+    let (files, links) = selected_files(source, &profile, &mut findings)?;
+    for file in files {
         let relative = relative_path(&source.root, &file);
         let text = std::fs::read_to_string(&file).map_err(|error| CoreError::io(&file, &error))?;
         let reader = Reader {
@@ -173,6 +185,7 @@ pub fn read(source: &Source, outputs: &Outputs) -> Result<Checked, CoreError> {
         ontology,
         records,
         relationships,
+        links,
         findings,
     })
 }
@@ -186,12 +199,13 @@ fn relative_path(root: &Path, file: &Path) -> String {
         .join("/")
 }
 
-/// Every markdown file under the profile's roots, in a fixed order.
+/// Every markdown file under the profile's roots, in a fixed order, and the
+/// paths that were looked up as links.
 fn selected_files(
     source: &Source,
     profile: &Profile,
     findings: &mut Vec<Finding>,
-) -> Result<Vec<PathBuf>, CoreError> {
+) -> Result<(Vec<PathBuf>, Vec<PathBuf>), CoreError> {
     let root = source.root.as_path();
     let mut walk = Walk {
         root,
@@ -200,6 +214,7 @@ fn selected_files(
             .map_err(|error| CoreError::io(root, &error))?,
         files: BTreeSet::new(),
         seen: BTreeSet::new(),
+        links: Vec::new(),
         findings,
     };
     for folder in &profile.selection.roots {
@@ -208,7 +223,7 @@ fn selected_files(
             walk.folder(&folder)?;
         }
     }
-    Ok(walk.files.into_iter().collect())
+    Ok((walk.files.into_iter().collect(), walk.links))
 }
 
 /// The walk over the selected folders. It follows a symbolic link only to a
@@ -221,6 +236,8 @@ struct Walk<'a> {
     files: BTreeSet<PathBuf>,
     /// The folders read so far, each by its real path.
     seen: BTreeSet<PathBuf>,
+    /// Each path looked up as a link.
+    links: Vec<PathBuf>,
     findings: &'a mut Vec<Finding>,
 }
 
@@ -267,6 +284,8 @@ impl Walk<'_> {
             return Some(link);
         };
         if let Ok(within) = real.strip_prefix(&self.real_root) {
+            let named = link.strip_prefix(self.root).unwrap_or(&link);
+            self.links.push(named.to_owned());
             return Some(self.root.join(within));
         }
         self.findings.push(
@@ -716,7 +735,9 @@ fn resolve(
     };
 
     let mut records = Vec::new();
-    let mut relationships = BTreeSet::new();
+    // Two rules may read one relationship from two places. It is one, and it
+    // binds when either rule says so.
+    let mut relationships: BTreeMap<(String, String, String), bool> = BTreeMap::new();
     for draft in by_key.values() {
         let mut record = draft.record.clone();
         let Some(shape) = profile.types.get(&record.entity_type) else {
@@ -743,7 +764,11 @@ fn resolve(
             findings.extend(missed.iter().map(|r| unresolved(&rule.attribute, r)));
         }
         let (found, missed) = lookup.related(profile, draft);
-        relationships.extend(found);
+        for one in found {
+            *relationships
+                .entry((one.rel_type, one.from, one.to))
+                .or_default() |= one.binding;
+        }
         findings.extend(
             missed
                 .iter()
@@ -752,7 +777,16 @@ fn resolve(
         records.push(record);
     }
     cycle_findings(&records, findings);
-    (records, relationships.into_iter().collect())
+    let relationships = relationships
+        .into_iter()
+        .map(|((rel_type, from, to), binding)| Relationship {
+            rel_type,
+            from,
+            to,
+            binding,
+        })
+        .collect();
+    (records, relationships)
 }
 
 /// Keeps the first draft under each permanent key and reports every later
@@ -977,6 +1011,13 @@ fn profile_findings(profile: &Profile, ontology: &Ontology, outputs: &Outputs) -
     let mut found = |slug: &str, attribute: &str, detail: String| {
         findings.push(Finding::new(slug, detail).attribute(attribute));
     };
+    if Path::new(&profile.ontology.corpus).is_absolute() {
+        found(
+            "invalid-profile",
+            "ontology.corpus",
+            "the corpus is an absolute path; name it from the source root, so that every copy of the source has its own".to_owned(),
+        );
+    }
     for entity_type in &profile.selection.types {
         if !profile.types.contains_key(entity_type) {
             found(

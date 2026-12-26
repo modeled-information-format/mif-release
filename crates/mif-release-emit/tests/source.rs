@@ -685,3 +685,271 @@ fn a_release_that_holds_a_link_is_not_read() {
     }
     let _ = std::fs::remove_dir_all(&out);
 }
+
+/// Moves the ontologies of the fixture into a repository of their own and
+/// adds it to `dir` as the submodule `ontologies`.
+fn with_ontology_submodule(name: &str) -> (PathBuf, PathBuf) {
+    let corpus = common::scratch(&format!("{name}-corpus"));
+    common::copy_tree(&common::vault().join("ontologies"), &corpus);
+    git(&corpus, &["init", "--quiet"]);
+    commit(&corpus);
+    let dir = vault(name);
+    std::fs::remove_dir_all(dir.join("ontologies")).unwrap();
+    git(&dir, &["init", "--quiet"]);
+    let add = ["submodule", "--quiet", "add"];
+    let mut all = vec!["-c", "protocol.file.allow=always"];
+    all.extend(add);
+    all.extend([corpus.to_str().unwrap(), "ontologies"]);
+    git(&dir, &all);
+    commit(&dir);
+    (dir, corpus)
+}
+
+#[test]
+fn a_file_git_was_told_not_to_look_at_stops_the_build() {
+    for flag in ["--skip-worktree", "--assume-unchanged"] {
+        let dir = committed_vault(&format!("hidden{flag}"));
+        git(&dir, &["update-index", flag, PROFILE, REST]);
+        build(&dir, "0.1.0").unwrap();
+        let text = std::fs::read_to_string(dir.join(PROFILE)).unwrap();
+        std::fs::write(dir.join(PROFILE), format!("{text}# changed\n")).unwrap();
+        assert_not_committed(build(&dir, "0.1.1"), PROFILE);
+        std::fs::write(dir.join(PROFILE), text).unwrap();
+        // A whole folder of records that is not there is a change as well.
+        let folder = dir.join("records/constraints");
+        let records: Vec<String> = std::fs::read_dir(&folder)
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+            .collect();
+        for record in &records {
+            git(
+                &dir,
+                &[
+                    "update-index",
+                    flag,
+                    &format!("records/constraints/{record}"),
+                ],
+            );
+        }
+        let read = mif_release_core::git::Read {
+            files: vec![PathBuf::from(PROFILE)],
+            links: Vec::new(),
+            folders: vec![PathBuf::from("records")],
+        };
+        mif_release_core::git::refuse_uncommitted(&dir, &read).unwrap();
+        std::fs::remove_dir_all(&folder).unwrap();
+        let refused = mif_release_core::git::refuse_uncommitted(&dir, &read);
+        assert_not_committed(refused.map(|()| dir.clone()), "records/constraints/");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn a_link_git_ignores_stops_the_build() {
+    let dir = vault("ignored-link");
+    std::fs::rename(dir.join("consumers.yaml"), dir.join("registry.yaml")).unwrap();
+    std::fs::create_dir(dir.join("kept")).unwrap();
+    std::fs::rename(dir.join(REST), dir.join("kept/crew-rest.md")).unwrap();
+    std::fs::write(
+        dir.join(".gitignore"),
+        format!("/consumers.yaml\n/{REST}\n"),
+    )
+    .unwrap();
+    git(&dir, &["init", "--quiet"]);
+    commit(&dir);
+    std::os::unix::fs::symlink("registry.yaml", dir.join("consumers.yaml")).unwrap();
+    std::os::unix::fs::symlink("../../kept/crew-rest.md", dir.join(REST)).unwrap();
+    assert_not_committed(build(&dir, "0.1.0"), "consumers.yaml");
+    git(&dir, &["add", "-f", "consumers.yaml"]);
+    git(&dir, &["commit", "--quiet", "-m", "the registry"]);
+    // The link to the record is the only one left that no commit holds.
+    assert_not_committed(build(&dir, "0.1.0"), REST);
+    git(&dir, &["add", "-f", REST]);
+    // Staged is not committed.
+    assert_not_committed(build(&dir, "0.1.0"), "");
+    git(&dir, &["commit", "--quiet", "-m", "the record"]);
+    build(&dir, "0.1.0").unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_submodule_at_another_commit_than_the_recorded_one_stops_the_build() {
+    let (dir, corpus) = with_ontology_submodule("moved-submodule");
+    let inside = dir.join("ontologies");
+    std::fs::write(inside.join("note.txt"), "later").unwrap();
+    commit(&inside);
+    let read = mif_release_core::git::Read {
+        files: vec![PathBuf::from("ontologies/mif-base.ontology.yaml")],
+        ..Default::default()
+    };
+    let refused = mif_release_core::git::refuse_uncommitted(&dir, &read);
+    assert_not_committed(refused.map(|()| dir.clone()), "ontologies");
+    commit(&dir);
+    mif_release_core::git::refuse_uncommitted(&dir, &read).unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+    let _ = std::fs::remove_dir_all(&corpus);
+}
+
+#[test]
+fn a_tag_is_read_with_its_submodules_at_the_commits_it_records() {
+    let (dir, corpus) = with_ontology_submodule("tagged-submodule");
+    git(&dir, &["tag", "v0.1.0"]);
+    assert_eq!(diff(&dir)["level"], "none");
+
+    // Where the recorded commit is not to be had, the error says so.
+    git(&dir, &["rm", "--quiet", "-f", "ontologies"]);
+    common::copy_tree(&common::vault().join("ontologies"), &dir.join("ontologies"));
+    commit(&dir);
+    let error = compare(&dir, PROFILE).unwrap_err().to_string();
+    assert!(error.contains("submodule ontologies"), "{error}");
+    assert!(
+        error.contains("v0.1.0") && error.contains("--previous"),
+        "{error}"
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+    let _ = std::fs::remove_dir_all(&corpus);
+}
+
+fn compare(dir: &Path, profile: impl Into<PathBuf>) -> Result<Value, CoreError> {
+    let mut source = Source::at(dir);
+    source.profile = profile.into();
+    mif_release_core::diff(&source, &Previous::NewestTag, &mif_release_emit::registry())
+}
+
+#[test]
+fn an_absolute_profile_path_reads_the_profile_of_the_tag() {
+    let dir = committed_vault("absolute-profile");
+    git(&dir, &["tag", "v0.1.0"]);
+    replace(&dir.join(PROFILE), "      - outcome\n", "");
+    let relative = compare(&dir, PROFILE).unwrap();
+    assert_eq!(relative["level"], "major");
+    assert_eq!(compare(&dir, dir.join(PROFILE)).unwrap(), relative);
+
+    let elsewhere = common::scratch("absolute-profile-elsewhere");
+    std::fs::copy(dir.join(PROFILE), elsewhere.join(PROFILE)).unwrap();
+    let error = compare(&dir, elsewhere.join(PROFILE))
+        .unwrap_err()
+        .to_string();
+    assert!(error.contains("outside the repository"), "{error}");
+    let _ = std::fs::remove_dir_all(&dir);
+    let _ = std::fs::remove_dir_all(&elsewhere);
+}
+
+#[test]
+fn an_absolute_corpus_is_refused() {
+    let dir = vault("absolute-corpus");
+    let to = format!("  corpus: {}\n", dir.join("ontologies").display());
+    replace(&dir.join(PROFILE), "  corpus: ontologies\n", &to);
+    let found = findings(&dir);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(found[0].1.contains("absolute"), "{found:?}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_tag_is_followed_whatever_its_registry_and_named_when_it_has_no_profile() {
+    let dir = vault("tag-registry");
+    let registry = std::fs::read_to_string(dir.join("consumers.yaml")).unwrap();
+    let profile = std::fs::read_to_string(dir.join(PROFILE)).unwrap();
+    std::fs::write(dir.join("consumers.yaml"), "no: registry\n").unwrap();
+    git(&dir, &["init", "--quiet"]);
+    commit(&dir);
+    git(&dir, &["tag", "v0.1.0"]);
+    std::fs::write(dir.join("consumers.yaml"), registry).unwrap();
+    assert_eq!(diff(&dir)["level"], "none");
+
+    std::fs::remove_file(dir.join(PROFILE)).unwrap();
+    commit(&dir);
+    git(&dir, &["tag", "v1.0.0"]);
+    std::fs::write(dir.join(PROFILE), profile).unwrap();
+    let error = compare(&dir, PROFILE).unwrap_err().to_string();
+    for part in ["v1.0.0", PROFILE, "--previous", "release.tagPrefix"] {
+        assert!(error.contains(part), "{part}: {error}");
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_previous_release_with_an_invalid_index_is_refused() {
+    let dir = committed_vault("bad-index");
+    let out = build(&dir, "0.1.0").unwrap();
+    let file = out.join("index.json");
+    let good = json_file(&file);
+    let compare = |index: &Value| {
+        std::fs::write(&file, serde_json::to_vec(index).unwrap()).unwrap();
+        mif_release_core::diff(
+            &Source::at(&dir),
+            &Previous::Directory(out.clone()),
+            &mif_release_emit::registry(),
+        )
+    };
+    assert_eq!(compare(&good).unwrap()["level"], "none");
+    for (field, value) in [("version", "v0.1.0"), ("formatVersion", "9.0.0")] {
+        let mut bad = good.clone();
+        bad[field] = json!(value);
+        let error = compare(&bad).unwrap_err();
+        assert!(matches!(error, CoreError::Input { .. }), "{field}: {error}");
+        assert!(error.to_string().contains("index.json"), "{error}");
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+    let _ = std::fs::remove_dir_all(&out);
+}
+
+#[test]
+fn a_source_folder_whose_name_ends_with_a_space_is_read() {
+    let outer = common::scratch("spaced");
+    let dir = outer.join("vault ");
+    common::copy_tree(&common::vault(), &dir);
+    git(&outer, &["init", "--quiet"]);
+    commit(&outer);
+    git(&outer, &["tag", "v0.1.0"]);
+    assert_eq!(diff(&dir)["level"], "none");
+    let _ = std::fs::remove_dir_all(&outer);
+}
+
+#[test]
+fn a_relationship_two_rules_read_is_one_and_binds_when_either_does() {
+    let dir = vault("two-rules");
+    let profile = std::fs::read_to_string(dir.join(PROFILE)).unwrap();
+    let start = profile.find("\nrelationships:\n").unwrap() + "\nrelationships:\n".len();
+    let first = profile[start..].find("  - type:").unwrap() + start;
+    let rest = &profile[first + 4..];
+    let end = rest
+        .find("\n  - ")
+        .unwrap_or_else(|| rest.find("\n\n").unwrap_or(rest.len()));
+    let rule = &profile[first..first + 4 + end];
+    assert!(rule.contains("binding: true"), "{rule}");
+    let twin = rule.replace("binding: true", "binding: false");
+    let text = format!(
+        "{}{rule}\n{twin}{}",
+        &profile[..first],
+        &profile[first + 4 + end..]
+    );
+    std::fs::write(dir.join(PROFILE), text).unwrap();
+    let registry = mif_release_emit::registry();
+    let twice = mif_release_core::source::read(&Source::at(&dir), &registry).unwrap();
+    let once = mif_release_core::source::read(&Source::at(common::vault()), &registry).unwrap();
+    assert_eq!(twice.relationships, once.relationships);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_hierarchy_that_leaves_the_profile_is_reported() {
+    let dir = committed_vault("no-parent");
+    git(&dir, &["tag", "v0.1.0"]);
+    replace(
+        &dir.join(PROFILE),
+        "    parent:\n      attribute: parent_id\n      refersTo: notation\n",
+        "",
+    );
+    let list = diff(&dir);
+    let changes = list["changes"].as_array().unwrap();
+    assert!(!changes.is_empty());
+    for change in changes {
+        assert_eq!(change["kind"], "moved", "{change}");
+        assert_eq!(change["attribute"], "parent_id");
+        assert!(change["to"].is_null());
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}

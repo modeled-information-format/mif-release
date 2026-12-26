@@ -7,10 +7,12 @@ use semver::Version;
 use serde_json::{Map, Value, json};
 
 use crate::changes::{ChangeList, classify, markdown};
+use crate::consumers::Consumers;
 use crate::index::Index;
 use crate::model::{Identity, Model, SourceIdentity};
 use crate::output::{Outputs, name_of, version_of};
-use crate::source::{Checked, Source, read};
+use crate::profile::Profile;
+use crate::source::{Checked, Source, read, read_with};
 use crate::text::{json_bytes, sha256};
 use crate::{CoreError, Finding};
 
@@ -181,11 +183,10 @@ fn blocking(checked: &Checked) -> Option<CoreError> {
 
 /// Findings that stop a comparison with the source of the release tag `tag`.
 ///
-/// The rules for the form of a profile and the registry are for the source
-/// that can still be changed. The tagged one was released as it is, and the
-/// comparison takes its rules and its consumers from the source.
-fn blocking_in_tag(checked: &Checked, source: &Source, tag: &str) -> Option<CoreError> {
-    let registry = source.consumers.display().to_string();
+/// The rules for the form of a profile are for the source that can still be
+/// changed. The tagged one was released as it is, and the comparison takes its
+/// rules from the source.
+fn blocking_in_tag(checked: &Checked, tag: &str) -> Option<CoreError> {
     let findings: Vec<&Finding> = checked
         .findings
         .iter()
@@ -193,17 +194,146 @@ fn blocking_in_tag(checked: &Checked, source: &Source, tag: &str) -> Option<Core
             !matches!(
                 finding.slug(),
                 "invalid-profile" | "unknown-contract-attribute"
-            ) && finding.path.as_ref() != Some(&registry)
+            )
         })
         .collect();
     findings.first().map(|first| CoreError::Findings {
         command: "check",
         count: findings.len(),
         first: format!(
-            "the source of the release tag {tag}, not the source as it stands: {}; compare with the published release instead, with --previous",
+            "the source of the release tag {tag}, not the source as it stands: {}; {USE_PREVIOUS}",
             first.detail
         ),
     })
+}
+
+/// The way past a release tag that cannot be read.
+const USE_PREVIOUS: &str = "compare with the published release instead, with --previous";
+
+/// The index of the release `tag`, made again from the tree of the tag.
+fn index_of_tag(
+    source: &Source,
+    outputs: &Outputs,
+    tag: &str,
+    version: &Version,
+) -> Result<Index, CoreError> {
+    // A new folder that only this user can open. It is removed when `scratch`
+    // goes, whether or not the read worked.
+    let scratch = tempfile::Builder::new()
+        .prefix("mif-release-previous-")
+        .tempdir()
+        .map_err(|error| CoreError::io(&std::env::temp_dir(), &error))?;
+    let exported = crate::git::export(&source.root, tag, scratch.path())?;
+    let fault = |detail: String| CoreError::Input {
+        path: format!("the release tag {tag}"),
+        detail,
+    };
+    // The folder is gone when the error is read, so the error names none.
+    let within = format!("{}/", exported.top.display());
+    let unreadable = |error: CoreError| {
+        let detail = error.to_string().replace(&within, "");
+        fault(format!("{detail}; {USE_PREVIOUS}"))
+    };
+
+    let mut tagged = Source {
+        root: exported.root.clone(),
+        profile: source.profile.clone(),
+        consumers: source.consumers.clone(),
+    };
+    if source.profile.is_absolute() {
+        let place = crate::git::place(&source.root, &source.profile)?;
+        tagged.profile = exported.top.join(place.ok_or_else(|| {
+            fault(format!(
+                "the profile {} lies outside the repository, so the tag does not hold it; {USE_PREVIOUS}",
+                source.profile.display()
+            ))
+        })?);
+    }
+    let file = tagged.root.join(&tagged.profile);
+    if file.symlink_metadata().is_err() {
+        return Err(fault(format!(
+            "it holds no profile {}; {USE_PREVIOUS}, or, if the tag was made before this tool was used, set another release.tagPrefix in the profile",
+            source.profile.display()
+        )));
+    }
+    let profile = Profile::load(&file).map_err(unreadable)?;
+    // Records or definitions that are not there would look like ones the
+    // release never had.
+    let read_folders = std::iter::once(&profile.ontology.corpus).chain(&profile.selection.roots);
+    for folder in read_folders.filter_map(|f| tagged.root.join(f).canonicalize().ok()) {
+        let missing = exported.missing.iter().find(|submodule| {
+            submodule.canonicalize().is_ok_and(|submodule| {
+                submodule.starts_with(&folder) || folder.starts_with(&submodule)
+            })
+        });
+        if let Some(submodule) = missing {
+            return Err(fault(format!(
+                "this copy of the repository does not hold the commit of the submodule {} that the tag records; {USE_PREVIOUS}",
+                submodule
+                    .strip_prefix(&exported.top)
+                    .unwrap_or(submodule)
+                    .display()
+            )));
+        }
+    }
+    // The comparison takes its consumers from the source, so the registry of
+    // the tag is not read.
+    let checked = read_with(&tagged, outputs, profile, Consumers::default()).map_err(unreadable)?;
+    blocking_in_tag(&checked, tag).map_or(Ok(()), Err)?;
+    Ok(Index::of(
+        &checked.profile,
+        &checked.records,
+        &checked.relationships,
+        &version.to_string(),
+        outputs,
+    ))
+}
+
+/// The index of the release in the directory `dir`.
+fn index_in(dir: &Path) -> Result<Index, CoreError> {
+    let release = Release::open(dir)?;
+    let path = dir.join("index.json");
+    let value = release.json("index.json").map_err(|_| CoreError::Input {
+        path: path.display().to_string(),
+        detail: "the previous release has no readable index".to_owned(),
+    })?;
+    let format = value
+        .get("formatVersion")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let supported = crate::interfaces::version_of("release-format").unwrap_or_default();
+    validator_for(format, &supported)("index.schema.json", &value)
+        .map_err(|error| CoreError::input(&path, &error))?;
+    if major(format) != major(&supported) {
+        return Err(CoreError::input(
+            &path,
+            &format!("the release follows format {format}; this build reads {supported}"),
+        ));
+    }
+    serde_json::from_value(value).map_err(|error| CoreError::input(&path, &error))
+}
+
+fn major(version: &str) -> Option<u64> {
+    Version::parse(version).ok().map(|version| version.major)
+}
+
+type Validate = fn(&str, &Value) -> Result<(), CoreError>;
+
+/// How a file of a release of this format version is held to its schema. A
+/// reader takes any release whose major number it knows, and ignores what a
+/// later minor version added.
+fn validator_for(format: &str, supported: &str) -> Validate {
+    let later = Version::parse(format)
+        .ok()
+        .zip(Version::parse(supported).ok())
+        .is_some_and(|(format, supported)| {
+            format.major == supported.major && format.minor > supported.minor
+        });
+    if later {
+        crate::schema::validate_later
+    } else {
+        crate::schema::validate
+    }
 }
 
 /// The release tag a build or a comparison follows. Without a version it is
@@ -237,42 +367,12 @@ fn prior(
 ) -> Result<Option<Index>, CoreError> {
     match previous {
         Previous::Initial => Ok(None),
-        Previous::Directory(dir) => {
-            let release = Release::open(dir)?;
-            release.index().map(Some).ok_or_else(|| CoreError::Input {
-                path: dir.join("index.json").display().to_string(),
-                detail: "the previous release has no readable index".to_owned(),
-            })
-        },
+        Previous::Directory(dir) => index_in(dir).map(Some),
         Previous::NewestTag => {
-            let profile = crate::profile::Profile::load(&source.root.join(&source.profile))?;
-            let Some((tag, version)) = tag_before(source, &profile.release.tag_prefix, version)?
-            else {
-                return Ok(None);
-            };
-            // A new folder that only this user can open. It is removed when
-            // `scratch` goes, whether or not the read worked.
-            let scratch = tempfile::Builder::new()
-                .prefix("mif-release-previous-")
-                .tempdir()
-                .map_err(|error| CoreError::io(&std::env::temp_dir(), &error))?;
-            let root = crate::git::export(&source.root, &tag, scratch.path())?;
-            let checked = read(
-                &Source {
-                    root,
-                    profile: source.profile.clone(),
-                    consumers: source.consumers.clone(),
-                },
-                outputs,
-            )?;
-            blocking_in_tag(&checked, source, &tag).map_or(Ok(()), Err)?;
-            Ok(Some(Index::of(
-                &checked.profile,
-                &checked.records,
-                &checked.relationships,
-                &version.to_string(),
-                outputs,
-            )))
+            let profile = Profile::load(&source.root.join(&source.profile))?;
+            tag_before(source, &profile.release.tag_prefix, version)?
+                .map(|(tag, version)| index_of_tag(source, outputs, &tag, &version))
+                .transpose()
         },
     }
 }
@@ -512,7 +612,7 @@ pub fn build(request: &BuildRequest, outputs: &Outputs) -> Result<Value, CoreErr
     } else {
         let root = &request.source.root;
         let identity = crate::git::identity(root)?;
-        crate::git::refuse_uncommitted(root, &files_read(&request.source, &checked)?)?;
+        crate::git::refuse_uncommitted(root, &what_was_read(&request.source, &checked)?)?;
         let prefix = &checked.profile.release.tag_prefix;
         crate::git::refuse_tagged_elsewhere(root, prefix, &version, &identity.commit)?;
         identity
@@ -539,9 +639,9 @@ pub fn build(request: &BuildRequest, outputs: &Outputs) -> Result<Value, CoreErr
     }))
 }
 
-/// The files a build of `source` reads, from its root: the profile,
-/// the registry, the ontology definitions, and every record.
-fn files_read(source: &Source, checked: &Checked) -> Result<Vec<PathBuf>, CoreError> {
+/// What a build of `source` reads, from its root: the profile, the registry,
+/// the ontology definitions, and every record.
+fn what_was_read(source: &Source, checked: &Checked) -> Result<crate::git::Read, CoreError> {
     let mut files: Vec<PathBuf> = vec![source.profile.clone()];
     if source.root.join(&source.consumers).exists() {
         files.push(source.consumers.clone());
@@ -562,7 +662,17 @@ fn files_read(source: &Source, checked: &Checked) -> Result<Vec<PathBuf>, CoreEr
         }
     }
     files.extend(checked.records.iter().map(|r| PathBuf::from(&r.path)));
-    Ok(files)
+    Ok(crate::git::Read {
+        files,
+        links: checked.links.clone(),
+        folders: checked
+            .profile
+            .selection
+            .roots
+            .iter()
+            .map(PathBuf::from)
+            .collect(),
+    })
 }
 
 /// Writes every file of the release, the manifest last. When one cannot be
@@ -621,19 +731,7 @@ fn layout(release: &Release) -> Vec<Finding> {
         .get("formatVersion")
         .and_then(Value::as_str)
         .unwrap_or_default();
-    // A reader takes any release whose major number it knows, and ignores
-    // what a later minor version added.
-    let later = Version::parse(format)
-        .ok()
-        .zip(Version::parse(&supported).ok())
-        .is_some_and(|(format, supported)| {
-            format.major == supported.major && format.minor > supported.minor
-        });
-    let validate = if later {
-        crate::schema::validate_later
-    } else {
-        crate::schema::validate
-    };
+    let validate = validator_for(format, &supported);
     let invalid = |path: &str, schema: &str, value: &Value| {
         validate(schema, value)
             .err()
@@ -667,7 +765,6 @@ fn layout(release: &Release) -> Vec<Finding> {
             Err(finding) => findings.push(*finding),
         }
     }
-    let major = |version: &str| Version::parse(version).ok().map(|version| version.major);
     if major(format) != major(&supported) {
         findings.push(
             Finding::new(

@@ -40,7 +40,7 @@ ontology or an adopter.
 |---|---|---|
 | `id` | Yes | The ontology whose entity types the profile selects. |
 | `versions` | Yes | The versions accepted, as a version requirement such as `">=0.4.0, <0.5.0"`. |
-| `corpus` | No | The directory of ontology definitions, relative to the source root. Default `ontologies`. |
+| `corpus` | No | The directory of ontology definitions, relative to the source root. An absolute path is the finding `invalid-profile`. Default `ontologies`. |
 
 ### `release`
 
