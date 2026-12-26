@@ -243,6 +243,43 @@ pub fn release_tags(root: &Path, prefix: &str) -> Result<Vec<(String, Version)>,
     Ok(found)
 }
 
+/// Refuses to build `version` from `commit` when the release tag of that
+/// version names another commit: the version is taken, and one version never
+/// stands for two sources.
+///
+/// # Errors
+///
+/// Returns [`CoreError::Refused`] if the tag names another commit, and
+/// [`CoreError::Git`] if the tags cannot be read.
+pub fn refuse_tagged_elsewhere(
+    root: &Path,
+    prefix: &str,
+    version: &Version,
+    commit: &str,
+) -> Result<(), CoreError> {
+    let tags = release_tags(root, prefix)?;
+    let Some((tag, _)) = tags.iter().find(|(_, tagged)| tagged == version) else {
+        return Ok(());
+    };
+    let named = git(
+        root,
+        &[
+            "rev-parse",
+            "--verify",
+            &format!("refs/tags/{tag}^{{commit}}"),
+        ],
+    )?;
+    if named == commit {
+        return Ok(());
+    }
+    Err(CoreError::Refused {
+        reason: "version-too-low",
+        detail: format!(
+            "the release tag {tag} names the commit {named}, and the source is at {commit}; build at the commit of the tag, or build a higher version"
+        ),
+    })
+}
+
 /// Writes the tree of `tag` under `into`, an empty directory, and returns the
 /// directory within it that corresponds to `root`.
 ///

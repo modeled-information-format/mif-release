@@ -73,7 +73,7 @@ fault in the build itself.
 |---|---|---|
 | 0 | The release directory was written. | None |
 | 1 | The MIF bundle does not pass `check`. | `findings` |
-| 3 | The version is not above the previous release's, is below the lowest version the changes allow, or is below a release tag. | `version-too-low` |
+| 3 | The version is not above the previous release's, is below the lowest version the changes allow, is below a release tag, or has a release tag that names another commit. | `version-too-low` |
 | 3 | A record kept its notation and has another permanent key. | `key-changed` |
 | 3 | A permanent key belongs to a record of another type, or to a retired record put back into use. | `key-reused` |
 | 3 | A record of the previous release is missing from the source. | `record-removed` |

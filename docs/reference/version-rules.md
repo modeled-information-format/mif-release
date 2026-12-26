@@ -110,6 +110,7 @@ The checks run in this order. The first that fails stops the build.
 | No refusal stands. | The first refusal | The refusal's kind | 3 |
 | The version is above the previous release's. | Both versions | `version-too-low` | 3 |
 | The version is not below `minimumVersion`. | Both versions and the level | `version-too-low` | 3 |
+| With or without `--previous`: a release tag of the version, if there is one, names the commit being built. | The tag and both commits | `version-too-low` | 3 |
 
 | Case | Result |
 |---|---|
@@ -154,7 +155,7 @@ can be named under `changes` or `changeRules.levels`.
 |---|---|
 | `--previous DIR` | The release in `DIR`. Its `index.json` is compared. A directory without a readable index is refused with `invalid-input`, exit code 4. |
 | `diff` without `--previous` | The newest release tag. Every file of its tree is exported from git, whatever `.gitattributes` says about archives, and its index is made again from that tree: the records, the profile, and the registry are those of the tag. |
-| `build --version V` without `--previous` | The newest release tag below `V`. A tag equal to `V` is passed over, so a release can be built at the commit its own tag names. |
+| `build --version V` without `--previous` | The newest release tag below `V`. A tag equal to `V` is passed over, so a release can be built at the commit its own tag names, and at no other. |
 | No `--previous` and no release tag that qualifies | None. The release is the first. |
 
 A release tag is the profile's `tagPrefix` followed by a version, for example

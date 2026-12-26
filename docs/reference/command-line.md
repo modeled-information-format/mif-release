@@ -121,6 +121,10 @@ own tag names. With no tag below, the release is the first. A release tag
 above the version being built is refused as `version-too-low`. `diff`
 without `--previous` follows the newest release tag.
 
+With or without `--previous`, `build` refuses, as `version-too-low`, a
+version whose release tag names another commit than the one being built: a
+version that is taken never stands for a second source.
+
 ### `verify`
 
 Check a release directory: layout, checksums, schemas, and that the graph

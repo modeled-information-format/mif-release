@@ -164,6 +164,37 @@ fn a_signed_commit_builds_when_git_is_set_to_show_signatures() {
 }
 
 #[test]
+fn a_version_whose_tag_names_another_commit_is_refused() {
+    let dir = committed_vault("taken");
+    // An annotated tag is an object of its own, and names the commit.
+    git(&dir, &["tag", "-a", "-m", "the first release", "v0.1.0"]);
+    let first = build(&dir, "0.1.0").unwrap();
+    git(&dir, &["tag", "v0.2.0"]);
+    replace(&dir.join(REST), "\n---\n", "\n---\n\nA new line.\n");
+    commit(&dir);
+
+    let refusal = |previous: Previous, version: &str| {
+        let request = BuildRequest {
+            source: Source::at(&dir),
+            version: version.to_owned(),
+            out: common::scratch(&format!("taken-again-{version}")),
+            previous,
+            identity: None,
+        };
+        let error = mif_release_core::build(&request, &mif_release_emit::registry()).unwrap_err();
+        assert!(!request.out.join("manifest.json").exists());
+        error.to_string()
+    };
+    let given = refusal(Previous::Directory(first), "0.2.0");
+    assert!(given.contains("v0.2.0 names the commit"), "{given}");
+    git(&dir, &["tag", "-d", "v0.2.0"]);
+    let found = refusal(Previous::NewestTag, "0.1.0");
+    assert!(found.contains("v0.1.0 names the commit"), "{found}");
+    // The version above it is free.
+    build(&dir, "0.2.0").unwrap();
+}
+
+#[test]
 fn a_pre_release_tag_is_not_a_release() {
     let dir = committed_vault("pre-release");
     git(&dir, &["tag", "v1.0.0-rc.1"]);

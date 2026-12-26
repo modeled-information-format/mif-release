@@ -513,6 +513,8 @@ pub fn build(request: &BuildRequest, outputs: &Outputs) -> Result<Value, CoreErr
         let root = &request.source.root;
         let identity = crate::git::identity(root)?;
         crate::git::refuse_uncommitted(root, &files_read(&request.source, &checked)?)?;
+        let prefix = &checked.profile.release.tag_prefix;
+        crate::git::refuse_tagged_elsewhere(root, prefix, &version, &identity.commit)?;
         identity
     };
     let model = checked.into_model(Identity {
