@@ -53,7 +53,7 @@ ontology or an adopter.
 | Field | Required | Meaning |
 |---|---|---|
 | `types` | Yes | The entity types to release. Each has an entry under the top-level `types`. |
-| `roots` | No | Folders to read, relative to the source root. Default the whole repository. |
+| `roots` | No | Folders to read, relative to the source root. An absolute path is the finding `invalid-profile`. Default the whole repository. |
 | `namespaces` | No | If present, only documents whose namespace starts with one of these are read. |
 
 ### `types`
@@ -70,7 +70,7 @@ One entry for each selected entity type.
 | `parent` | No | Present when the type forms a hierarchy: the `attribute` that names the parent, and `refersTo`. |
 | `successors` | No | The `attribute` on a retired record that lists the records replacing it, and `refersTo`. |
 | `contract` | Yes | The attributes that form the public contract. |
-| `omit` | No | Attributes left out of every output and of the index. None may be in the `contract`. A change to one is not seen by `diff`, not even as a correction. |
+| `omit` | No | Attributes left out of every output and of the index. None may be in the `contract`, and none may be `name`, `entity_id`, or `entity_type`, by which every output names a record. A change to one is not seen by `diff`, not even as a correction. |
 | `changes` | No | The kind of change a difference in an attribute is: `renamed`, `redefined`, `attribute-changed`, `moved`, `status-changed`, `strength-changed`, or, for an attribute outside the contract, `correction`. |
 
 `refersTo` is `notation` or `key`. It says whether a reference in the source

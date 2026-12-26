@@ -486,7 +486,11 @@ impl Reader<'_> {
                     "unmapped-status",
                     format!(
                         "{attribute} is {}; the profile maps {}",
-                        value.map_or_else(|| "absent".to_owned(), |value| format!("'{value}'")),
+                        match (value, entity.get(attribute)) {
+                            (Some(value), _) => format!("'{value}'"),
+                            (None, None) => "absent".to_owned(),
+                            (None, Some(other)) => format!("{other}, which is not text"),
+                        },
                         mapped.join(", ")
                     ),
                 )
@@ -1062,6 +1066,15 @@ fn profile_findings(profile: &Profile, ontology: &Ontology, outputs: &Outputs) -
             "the corpus is an absolute path; name it from the source root, so that every copy of the source has its own".to_owned(),
         );
     }
+    for root in &profile.selection.roots {
+        if Path::new(root).is_absolute() {
+            found(
+                "invalid-profile",
+                "selection.roots",
+                format!("the folder {root} is an absolute path; name it from the source root"),
+            );
+        }
+    }
     for entity_type in &profile.selection.types {
         if !profile.types.contains_key(entity_type) {
             found(
@@ -1139,6 +1152,9 @@ fn profile_findings(profile: &Profile, ontology: &Ontology, outputs: &Outputs) -
     findings
 }
 
+/// The attributes by which every output and the index name a record.
+const IDENTITY: [&str; 3] = ["name", "entity_id", "entity_type"];
+
 /// The rules for the contract of one type and the kinds of change it gives.
 fn shape_findings(profile: &Profile, entity_type: &str, shape: &TypeShape) -> Vec<Finding> {
     let mut findings = Vec::new();
@@ -1164,6 +1180,16 @@ fn shape_findings(profile: &Profile, entity_type: &str, shape: &TypeShape) -> Ve
                 "omit",
                 format!(
                     "{attribute} of {entity_type} is in the contract and under omit; an attribute left out of the release has no value to give a consumer"
+                ),
+            );
+        }
+    }
+    for attribute in IDENTITY {
+        if shape.omit.iter().any(|omitted| omitted == attribute) {
+            found(
+                "omit",
+                format!(
+                    "{attribute} of {entity_type} is under omit; every output and the index name a record by it, so it cannot be left out"
                 ),
             );
         }

@@ -18,8 +18,30 @@ fn failed(detail: impl Into<String>) -> CoreError {
     }
 }
 
+/// The `git` command, held to the folder it is given. Git sets these variables
+/// for a hook and for `git rebase --exec`, and each of them comes before the
+/// folder: the command would answer for another repository or another index.
+fn git_command() -> Command {
+    let mut command = Command::new("git");
+    for name in [
+        "GIT_DIR",
+        "GIT_WORK_TREE",
+        "GIT_COMMON_DIR",
+        "GIT_IMPLICIT_WORK_TREE",
+        "GIT_PREFIX",
+        "GIT_INDEX_FILE",
+        "GIT_OBJECT_DIRECTORY",
+        "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+        "GIT_SHALLOW_FILE",
+        "GIT_NAMESPACE",
+    ] {
+        command.env_remove(name);
+    }
+    command
+}
+
 fn git(root: &Path, arguments: &[&str]) -> Result<String, CoreError> {
-    let output = Command::new("git")
+    let output = git_command()
         .arg("-C")
         .arg(root)
         .args(arguments)
@@ -68,7 +90,7 @@ impl<'a> OwnIndex<'a> {
         &self,
         arguments: impl Iterator<Item = &'b std::ffi::OsStr>,
     ) -> Result<String, CoreError> {
-        let output = Command::new("git")
+        let output = git_command()
             .arg("-C")
             .arg(self.top)
             // None of these may write beside the repository's own index, or

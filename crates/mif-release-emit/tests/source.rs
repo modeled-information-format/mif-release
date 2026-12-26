@@ -1072,3 +1072,63 @@ fn a_reference_that_is_a_number_is_a_finding() {
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
+
+#[test]
+fn check_refuses_what_a_profile_names_and_no_release_can_honor() {
+    for (index, (from, to, says)) in [
+        (
+            "    omit: []\n",
+            "    omit: [entity_id]\n",
+            "cannot be left out",
+        ),
+        (
+            "    - records\n",
+            "    - /records\n",
+            "/records is an absolute path",
+        ),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let dir = vault(&format!("unhonored-{index}"));
+        std::fs::create_dir_all(dir.join("records")).unwrap();
+        let to = to.replace("/records", &format!("{}/records", dir.display()));
+        replace(&dir.join(PROFILE), from, &to);
+        let found = findings(&dir);
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert_eq!(found[0].0, "invalid profile");
+        assert!(found[0].1.contains(says), "{found:?}");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    // An attribute that only a record carries, and that the profile leaves out.
+    let dir = vault("honored");
+    replace(
+        &dir.join(REST),
+        "  hardness: hard\n",
+        "  hardness: hard\n  draft_note: internal\n",
+    );
+    let profile = std::fs::read_to_string(dir.join(PROFILE)).unwrap();
+    let last = profile.rfind("    omit: []").unwrap();
+    let text = format!(
+        "{}    omit: [draft_note]{}",
+        &profile[..last],
+        &profile[last + 12..]
+    );
+    std::fs::write(dir.join(PROFILE), text).unwrap();
+    assert_eq!(findings(&dir), Vec::<(String, String)>::new());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_status_that_is_not_text_is_not_called_absent() {
+    let dir = vault("status-number");
+    replace(&dir.join(REST), "  status: active\n", "  status: true\n");
+    let found = findings(&dir);
+    let status = found
+        .iter()
+        .find(|(title, _)| title == "unmapped status")
+        .unwrap();
+    assert!(status.1.contains("true, which is not text"), "{found:?}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
