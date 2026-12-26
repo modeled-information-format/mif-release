@@ -189,7 +189,10 @@ fn index_record(profile: &Profile, record: &Record) -> IndexRecord {
     let mut attributes = Map::new();
     if let Some(shape) = profile.types.get(&record.entity_type) {
         for attribute in shape.contract.iter().chain(shape.changes.keys()) {
-            if attributes.contains_key(attribute) {
+            // An attribute left out of the release has no place here. Held as
+            // null, it would be compared with the previous release, and the
+            // change list would publish the value it had.
+            if attributes.contains_key(attribute) || shape.omit.contains(attribute) {
                 continue;
             }
             let value = if *attribute == shape.status.attribute {

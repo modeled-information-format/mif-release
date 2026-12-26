@@ -1142,3 +1142,64 @@ fn a_status_that_is_not_text_is_not_called_absent() {
     assert!(status.1.contains("true, which is not text"), "{found:?}");
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn the_values_of_an_attribute_that_is_left_out_are_not_in_the_change_list() {
+    let dir = committed_vault("left-out");
+    git(&dir, &["tag", "v0.1.0"]);
+    let profile = dir.join(PROFILE);
+    replace(&profile, "      - outcome\n", "");
+    replace(&profile, "    omit: []\n", "    omit: [outcome]\n");
+    replace(
+        &profile,
+        "      definition: redefined\n",
+        "      definition: redefined\n      outcome: redefined\n",
+    );
+    let list = diff(&dir);
+    let changes = list["changes"].as_array().unwrap();
+    assert!(
+        changes
+            .iter()
+            .any(|change| change["kind"] == "contract-attribute-removed")
+    );
+    assert!(
+        !list
+            .to_string()
+            .contains("Every berth passes its inspection")
+    );
+    let registry = mif_release_emit::registry();
+    let read = mif_release_core::source::read(&Source::at(&dir), &registry).unwrap();
+    let index = mif_release_core::index::Index::of(
+        &read.profile,
+        &read.records,
+        &read.relationships,
+        "0.2.0",
+        &registry,
+    );
+    assert!(!index.records.is_empty());
+    assert!(
+        index
+            .records
+            .iter()
+            .all(|r| !r.attributes.contains_key("outcome"))
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_local_replacement_of_a_commit_is_not_the_commit() {
+    let dir = committed_vault("replaced");
+    let record = dir.join("records/capabilities/berth-upkeep.md");
+    replace(&record, "Berth Upkeep", "Berth Care");
+    commit(&dir);
+    git(&dir, &["replace", "HEAD~1", "HEAD"]);
+    // The folder now holds the files of the second commit, under the first.
+    git(&dir, &["checkout", "--quiet", "HEAD~1"]);
+    assert!(
+        std::fs::read_to_string(&record)
+            .unwrap()
+            .contains("Berth Care")
+    );
+    assert_not_committed(build(&dir, "0.1.0"), "berth-upkeep.md");
+    let _ = std::fs::remove_dir_all(&dir);
+}

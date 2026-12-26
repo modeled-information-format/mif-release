@@ -37,6 +37,9 @@ fn git_command() -> Command {
     ] {
         command.env_remove(name);
     }
+    // A local `git replace` shows another object under a commit's name. No
+    // clone has it, so the release would not be what the commit holds.
+    command.env("GIT_NO_REPLACE_OBJECTS", "1");
     command
 }
 
