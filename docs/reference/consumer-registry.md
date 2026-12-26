@@ -62,7 +62,7 @@ its `relationships` name a relationship type that starts or ends at it.
 | `correction` | None | Never |
 | `record-added` | None | Never |
 | `renamed`, `redefined`, `attribute-changed`, `moved`, `status-changed`, `strength-changed` | Those whose `attributes` or `values` list the attribute | The attribute is under their `values` |
-| `binding-added`, `binding-removed` | Those whose `relationships` list the type | Always, for those consumers |
+| `binding-added`, `binding-removed` | Those whose `relationships` list the type, and those whose `attributes` or `values` list the attribute that holds it | The type is under their `relationships`, or the attribute is under their `values` |
 | `split`, `merged`, `retired` | Every consumer that took the record | Already major |
 | `contract-attribute-removed`, `contract-attribute-renamed` | Those whose `attributes` or `values` list it, whatever their `statuses` | Already major |
 | `output-removed`, `output-reshaped` | Those whose `reads` list the output | Already major |
@@ -73,6 +73,10 @@ names the consumer.
 
 A binding change is matched on the record the binding starts at: its status
 after the change for a binding added, and before it for a binding removed.
+
+A move that also changes the notation alters two attributes, the parent's and
+`entity_id`, and is matched on both. For a `merged` change each record retired
+is matched with its own type and its own status before.
 
 ## Example
 

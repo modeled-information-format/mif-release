@@ -72,7 +72,7 @@
       }
     },
     "carriesVersion": {
-      "description": "Where in its files the output writes the release version, or null when the form has no place for one.",
+      "description": "Where in its files the output writes the release version, or null when the form has no place for one. Absent means the same as null.",
       "oneOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }]
     },
     "referencePage": {

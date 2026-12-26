@@ -121,7 +121,7 @@ version of its own, and tests that fail when the code and the schema disagree.
 | Output contract | 0.1.0 | [docs/reference/output-contract.md](docs/reference/output-contract.md) |
 | Loader contract | 0.1.0 | [docs/reference/loader-contract.md](docs/reference/loader-contract.md) |
 | Consumer registry | 0.1.0 | [docs/reference/consumer-registry.md](docs/reference/consumer-registry.md) |
-| Command line | 0.2.0 | [docs/reference/command-line.md](docs/reference/command-line.md) |
+| Command line | 0.3.0 | [docs/reference/command-line.md](docs/reference/command-line.md) |
 
 The schemas are in `crates/mif-release-core/schemas/`, indexed by
 `interfaces.json`.

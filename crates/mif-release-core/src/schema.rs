@@ -4,7 +4,8 @@
 //! references between them resolve through a registry keyed by each schema's
 //! own `$id`.
 
-use jsonschema::{Registry, Validator};
+use jsonschema::error::ValidationErrorKind;
+use jsonschema::{Registry, ValidationError, Validator};
 use serde_json::Value;
 
 use crate::CoreError;
@@ -95,7 +96,8 @@ fn registry() -> Result<Registry<'static>, CoreError> {
 }
 
 /// Compiles the named schema, with every other embedded schema available to
-/// its references.
+/// its references. A `format` a schema states, such as `date-time`, is
+/// checked: the draft leaves that to the caller.
 ///
 /// # Errors
 ///
@@ -106,6 +108,7 @@ pub fn validator(name: &str) -> Result<Validator, CoreError> {
     let registry = registry()?;
     jsonschema::options()
         .with_registry(&registry)
+        .should_validate_formats(true)
         .build(&schema)
         .map_err(|error| unusable(name, &error))
 }
@@ -116,8 +119,35 @@ pub fn validator(name: &str) -> Result<Validator, CoreError> {
 ///
 /// Returns [`CoreError::Invalid`] with one message for each violation.
 pub fn validate(name: &str, instance: &Value) -> Result<(), CoreError> {
+    validate_except(name, instance, |_| false)
+}
+
+/// Validates a release file of a later minor version of the release format
+/// than this build writes. Such a file may hold fields and kinds of change
+/// this build does not know, and a reader ignores them.
+///
+/// # Errors
+///
+/// Returns [`CoreError::Invalid`] with one message for each other violation.
+pub fn validate_later(name: &str, instance: &Value) -> Result<(), CoreError> {
+    validate_except(name, instance, |error| match error.kind() {
+        ValidationErrorKind::AdditionalProperties { .. } => true,
+        ValidationErrorKind::Enum { .. } => {
+            let place = error.instance_path().to_string();
+            place.starts_with("/changes/") && place.ends_with("/kind")
+        },
+        _ => false,
+    })
+}
+
+fn validate_except(
+    name: &str,
+    instance: &Value,
+    ignored: impl Fn(&ValidationError<'_>) -> bool,
+) -> Result<(), CoreError> {
     let violations: Vec<String> = validator(name)?
         .iter_errors(instance)
+        .filter(|error| !ignored(error))
         .map(|error| format!("{} at {}", error, error.instance_path()))
         .collect();
     if violations.is_empty() {

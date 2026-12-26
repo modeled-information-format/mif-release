@@ -20,7 +20,7 @@ fn interface_command_line_describe_prints_the_seven_interfaces() {
         .unwrap();
     assert!(
         output.status.success(),
-        "interface command-line 0.2.0: describe must exit 0; it exited {:?} with {}",
+        "interface command-line 0.3.0: describe must exit 0; it exited {:?} with {}",
         output.status.code(),
         String::from_utf8_lossy(&output.stderr).trim()
     );

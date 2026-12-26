@@ -209,35 +209,29 @@ fn prior(
             else {
                 return Ok(None);
             };
-            let scratch = std::env::temp_dir().join(format!(
-                "mif-release-previous-{}-{}",
-                std::process::id(),
-                sha256(format!("{}{tag}", source.root.display()).as_bytes())
-                    .chars()
-                    .take(12)
-                    .collect::<String>()
-            ));
-            let result = crate::git::export(&source.root, &tag, &scratch).and_then(|root| {
-                let checked = read(
-                    &Source {
-                        root,
-                        profile: source.profile.clone(),
-                        consumers: source.consumers.clone(),
-                    },
-                    outputs,
-                )?;
-                blocking(&checked).map_or(Ok(()), Err)?;
-                Ok(Index::of(
-                    &checked.profile,
-                    &checked.records,
-                    &checked.relationships,
-                    &version.to_string(),
-                    outputs,
-                ))
-            });
-            // The scratch copy is removed whether or not the read worked.
-            let _ = std::fs::remove_dir_all(&scratch);
-            result.map(Some)
+            // A new folder that only this user can open. It is removed when
+            // `scratch` goes, whether or not the read worked.
+            let scratch = tempfile::Builder::new()
+                .prefix("mif-release-previous-")
+                .tempdir()
+                .map_err(|error| CoreError::io(&std::env::temp_dir(), &error))?;
+            let root = crate::git::export(&source.root, &tag, scratch.path())?;
+            let checked = read(
+                &Source {
+                    root,
+                    profile: source.profile.clone(),
+                    consumers: source.consumers.clone(),
+                },
+                outputs,
+            )?;
+            blocking(&checked).map_or(Ok(()), Err)?;
+            Ok(Some(Index::of(
+                &checked.profile,
+                &checked.records,
+                &checked.relationships,
+                &version.to_string(),
+                outputs,
+            )))
         },
     }
 }
@@ -472,9 +466,13 @@ pub fn build(request: &BuildRequest, outputs: &Outputs) -> Result<Value, CoreErr
     )?;
     check_version(&version, &list)?;
     check_out(&request.out)?;
-    let source = match &request.identity {
-        Some(identity) => identity.clone(),
-        None => crate::git::identity(&request.source.root)?,
+    let source = if let Some(identity) = &request.identity {
+        identity.clone()
+    } else {
+        let root = &request.source.root;
+        let identity = crate::git::identity(root)?;
+        crate::git::refuse_uncommitted(root, &files_read(&request.source, &checked)?)?;
+        identity
     };
     let model = checked.into_model(Identity {
         version: request.version.clone(),
@@ -489,16 +487,76 @@ pub fn build(request: &BuildRequest, outputs: &Outputs) -> Result<Value, CoreErr
         "manifest.schema.json",
         &serde_json::from_slice(&manifest_bytes).unwrap_or(Value::Null),
     )?;
-    for file in &files {
-        write(&request.out.join(&file.path), &file.bytes)?;
-    }
-    write(&request.out.join("manifest.json"), &manifest_bytes)?;
+    write_release(&request.out, &files, &manifest_bytes)?;
     Ok(json!({
         "version": request.version,
         "directory": request.out.display().to_string(),
         "manifestSha256": sha256(&manifest_bytes),
         "files": files.len(),
     }))
+}
+
+/// The files a build of `source` reads, from its root: the profile,
+/// the registry, the ontology definitions, and every record.
+fn files_read(source: &Source, checked: &Checked) -> Result<Vec<PathBuf>, CoreError> {
+    let mut files: Vec<PathBuf> = vec![source.profile.clone()];
+    if source.root.join(&source.consumers).exists() {
+        files.push(source.consumers.clone());
+    }
+    let corpus = Path::new(&checked.profile.ontology.corpus);
+    let dir = source.root.join(corpus);
+    for entry in std::fs::read_dir(&dir).map_err(|error| CoreError::io(&dir, &error))? {
+        let name = PathBuf::from(
+            entry
+                .map_err(|error| CoreError::io(&dir, &error))?
+                .file_name(),
+        );
+        if name
+            .extension()
+            .is_some_and(|extension| extension == "yaml" || extension == "yml")
+        {
+            files.push(corpus.join(name));
+        }
+    }
+    files.extend(checked.records.iter().map(|r| PathBuf::from(&r.path)));
+    Ok(files)
+}
+
+/// Writes every file of the release, the manifest last. When one cannot be
+/// written, those already written are removed, so that the next build finds
+/// the directory as this one did.
+fn write_release(out: &Path, files: &[Pending], manifest: &[u8]) -> Result<(), CoreError> {
+    let existed = out.is_dir();
+    let all = files
+        .iter()
+        .map(|file| (file.path.as_str(), file.bytes.as_slice()))
+        .chain([("manifest.json", manifest)]);
+    let mut attempted = Vec::new();
+    for (path, bytes) in all {
+        attempted.push(path);
+        if let Err(error) = write(&out.join(path), bytes) {
+            clear(out, &attempted, existed);
+            return Err(error);
+        }
+    }
+    Ok(())
+}
+
+/// Removes the files at `paths` and the folders that then hold nothing. What
+/// cannot be removed stays: the error that led here is the one to report.
+fn clear(out: &Path, paths: &[&str], keep_out: bool) {
+    for path in paths {
+        let _ = std::fs::remove_file(out.join(path));
+    }
+    let folders: BTreeSet<&Path> = paths
+        .iter()
+        .flat_map(|path| Path::new(path).ancestors().skip(1))
+        .filter(|folder| !(keep_out && folder.as_os_str().is_empty()))
+        .collect();
+    // The deepest first; `remove_dir` leaves a folder that is not empty.
+    for folder in folders.iter().rev() {
+        let _ = std::fs::remove_dir(out.join(folder));
+    }
 }
 
 fn write(path: &Path, bytes: &[u8]) -> Result<(), CoreError> {
@@ -514,8 +572,27 @@ fn check(name: &str, findings: &[Finding]) -> Value {
 
 fn layout(release: &Release) -> Vec<Finding> {
     let mut findings = Vec::new();
+    let supported = crate::interfaces::version_of("release-format").unwrap_or_default();
+    let format = release
+        .manifest
+        .get("formatVersion")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    // A reader takes any release whose major number it knows, and ignores
+    // what a later minor version added.
+    let later = Version::parse(format)
+        .ok()
+        .zip(Version::parse(&supported).ok())
+        .is_some_and(|(format, supported)| {
+            format.major == supported.major && format.minor > supported.minor
+        });
+    let validate = if later {
+        crate::schema::validate_later
+    } else {
+        crate::schema::validate
+    };
     let invalid = |path: &str, schema: &str, value: &Value| {
-        crate::schema::validate(schema, value)
+        validate(schema, value)
             .err()
             .map(|error| Finding::new("invalid-release-file", error.to_string()).at(path))
     };
@@ -547,13 +624,7 @@ fn layout(release: &Release) -> Vec<Finding> {
             Err(finding) => findings.push(*finding),
         }
     }
-    let supported = crate::interfaces::version_of("release-format").unwrap_or_default();
     let major = |version: &str| Version::parse(version).ok().map(|version| version.major);
-    let format = release
-        .manifest
-        .get("formatVersion")
-        .and_then(Value::as_str)
-        .unwrap_or_default();
     if major(format) != major(&supported) {
         findings.push(
             Finding::new(
@@ -679,10 +750,47 @@ pub fn verify(dir: &Path, outputs: &Outputs) -> Result<Value, CoreError> {
         }
     }
     let ok = checks.iter().all(|check| check["ok"] == true);
+    // A damaged manifest may hold no version, or text that is not one.
+    let version = Version::parse(release.version())
+        .ok()
+        .filter(|version| version.pre.is_empty() && version.build.is_empty())
+        .map(|version| version.to_string());
     Ok(json!({
         "ok": ok,
-        "version": release.version(),
+        "version": version,
         "manifestSha256": sha256(&manifest_bytes),
         "checks": checks,
     }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn pending_file(path: &str) -> Pending {
+        Pending {
+            path: path.to_owned(),
+            media_type: "text/plain".to_owned(),
+            output: None,
+            bytes: b"x".to_vec(),
+        }
+    }
+
+    /// The second file cannot be written, because the first has the name of
+    /// its folder. Nothing of the release is left, and what was there before
+    /// is.
+    #[test]
+    fn a_release_that_cannot_be_written_whole_leaves_nothing() {
+        let dir = tempfile::tempdir().unwrap();
+        let files = ["deep/er/one", "deep/er/one/two"].map(pending_file);
+        let absent = dir.path().join("absent");
+        assert!(write_release(&absent, &files, b"{}").is_err());
+        assert!(!absent.exists());
+        let empty = dir.path().join("empty");
+        std::fs::create_dir(&empty).unwrap();
+        assert!(write_release(&empty, &files, b"{}").is_err());
+        assert!(check_out(&empty).is_ok() && empty.is_dir());
+        assert!(write_release(&empty, &files[..1], b"{}").is_ok());
+        assert!(empty.join("manifest.json").is_file());
+    }
 }

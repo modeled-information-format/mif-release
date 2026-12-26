@@ -338,3 +338,54 @@ fn the_fixture_history_covers_every_change_kind() {
         assert!(seen.contains(kind), "the history has no step for {kind}");
     }
 }
+
+/// The manifest example with one value changed no longer validates.
+#[test]
+fn a_manifest_date_and_path_are_checked() {
+    let example = json(&repo().join("docs/reference/examples/manifest.json"));
+    let valid = |place: &str, value: &str| {
+        let mut manifest = example.clone();
+        *manifest.pointer_mut(place).unwrap() = Value::String(value.to_owned());
+        validate("manifest.schema.json", &manifest).is_ok()
+    };
+    assert!(valid("/release/date", "2026-03-16T09:00:00Z"));
+    assert!(!valid("/release/date", "yesterday"));
+    assert!(!valid("/release/date", "2026-13-40T09:00:00Z"));
+    for path in [
+        "index.json",
+        "tables/a.b/..c.json",
+        "x/.hidden",
+        "...",
+        "a b/c",
+    ] {
+        assert!(valid("/files/0/path", path), "{path}");
+    }
+    for path in [
+        "", "/x", "../x", "a/../x", "./x", "a//b", "a/", "a/..", "..", "a\\b",
+    ] {
+        assert!(!valid("/files/0/path", path), "{path}");
+    }
+}
+
+#[test]
+fn a_load_document_is_the_one_its_verb_returns() {
+    let examples = repo().join("docs/reference/examples");
+    let verbs = [
+        ("describe", "loader-description.json"),
+        ("plan", "loader-plan.json"),
+        ("apply", "loader-result.json"),
+        ("drift", "loader-drift.json"),
+    ];
+    for (verb, _) in verbs {
+        for (other, example) in verbs {
+            let output = serde_json::json!({
+                "command": "load", "verb": verb, "document": json(&examples.join(example)),
+            });
+            assert_eq!(
+                validate("cli-output.schema.json", &output).is_ok(),
+                verb == other,
+                "{verb} with {example}"
+            );
+        }
+    }
+}

@@ -1,0 +1,421 @@
+//! What a build reads and what it makes of it: git state and settings, links,
+//! references, and the names a contract may use. Each test runs on a copy of
+//! the fixture vault with one thing changed.
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+
+mod common;
+
+use std::path::{Path, PathBuf};
+
+use mif_problem::ToProblem;
+use mif_release_core::{BuildRequest, CoreError, Previous, Source};
+use serde_json::{Value, json};
+
+const REST: &str = "records/constraints/crew-rest.md";
+const PROFILE: &str = "release-profile.yaml";
+
+fn git(dir: &Path, arguments: &[&str]) {
+    let mut all = vec![
+        "-c",
+        "user.name=fixture",
+        "-c",
+        "user.email=fixture@example.invalid",
+        "-c",
+        "init.defaultBranch=main",
+    ];
+    if !arguments.contains(&"-S") {
+        all.extend(["-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false"]);
+    }
+    all.extend(arguments);
+    common::run("git", &all, dir).unwrap();
+}
+
+fn vault(name: &str) -> PathBuf {
+    let dir = common::scratch(name);
+    common::copy_tree(&common::vault(), &dir);
+    dir
+}
+
+fn commit(dir: &Path) {
+    git(dir, &["add", "-A"]);
+    git(dir, &["commit", "--quiet", "-m", "a change"]);
+}
+
+fn committed_vault(name: &str) -> PathBuf {
+    let dir = vault(name);
+    git(&dir, &["init", "--quiet"]);
+    commit(&dir);
+    dir
+}
+
+fn replace(file: &Path, from: &str, to: &str) {
+    let text = std::fs::read_to_string(file).unwrap();
+    assert!(text.contains(from), "{} lacks {from:?}", file.display());
+    std::fs::write(file, text.replacen(from, to, 1)).unwrap();
+}
+
+fn build(dir: &Path, version: &str) -> Result<PathBuf, CoreError> {
+    let out = common::scratch(&format!(
+        "{}-out-{version}",
+        dir.file_name().unwrap().to_string_lossy()
+    ));
+    let request = BuildRequest {
+        source: Source::at(dir),
+        version: version.to_owned(),
+        out: out.clone(),
+        previous: Previous::NewestTag,
+        identity: None,
+    };
+    mif_release_core::build(&request, &mif_release_emit::registry()).map(|_| out)
+}
+
+fn json_file(path: &Path) -> Value {
+    serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap()
+}
+
+/// The title of each finding of `check`, with its detail.
+fn findings(dir: &Path) -> Vec<(String, String)> {
+    let report = mif_release_core::check(&Source::at(dir), &mif_release_emit::registry()).unwrap();
+    report["findings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|finding| {
+            let text = |field: &str| finding[field].as_str().unwrap().to_owned();
+            (text("title"), text("detail"))
+        })
+        .collect()
+}
+
+fn diff(dir: &Path) -> Value {
+    mif_release_core::diff(
+        &Source::at(dir),
+        &Previous::NewestTag,
+        &mif_release_emit::registry(),
+    )
+    .unwrap()
+}
+
+fn assert_not_committed(result: Result<PathBuf, CoreError>, names: &str) {
+    let problem = result.unwrap_err().to_problem();
+    assert!(
+        problem.problem_type.contains("source-not-committed"),
+        "{problem:?}"
+    );
+    assert!(problem.detail.contains(names), "{}", problem.detail);
+}
+
+#[test]
+fn a_file_git_ignores_or_is_told_not_to_show_stops_the_build() {
+    let dir = committed_vault("ignored");
+    // An ignored file the build does not read is no matter.
+    std::fs::write(dir.join(".gitignore"), "hidden-*\n").unwrap();
+    commit(&dir);
+    std::fs::write(dir.join("hidden-notes.md"), "not a record").unwrap();
+    build(&dir, "0.1.0").unwrap();
+
+    let record = std::fs::read_to_string(dir.join(REST))
+        .unwrap()
+        .replace("64a5548b", "64a5548c")
+        .replace("C-001", "C-901");
+    let ignored = "records/constraints/hidden-rule.md";
+    std::fs::write(dir.join(ignored), &record).unwrap();
+    assert_not_committed(build(&dir, "0.1.0"), ignored);
+    std::fs::remove_file(dir.join(ignored)).unwrap();
+
+    git(&dir, &["config", "status.showUntrackedFiles", "no"]);
+    std::fs::write(dir.join("records/constraints/new-rule.md"), record).unwrap();
+    assert_not_committed(build(&dir, "0.1.0"), "new-rule.md");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_signed_commit_builds_when_git_is_set_to_show_signatures() {
+    if !common::has_on_path("ssh-keygen") {
+        common::may_skip("ssh-keygen");
+        return;
+    }
+    let dir = vault("signed");
+    let keys = common::scratch("signed-keys");
+    common::run(
+        "ssh-keygen",
+        &["-q", "-t", "ed25519", "-N", "", "-f", "key"],
+        &keys,
+    )
+    .unwrap();
+    git(&dir, &["init", "--quiet"]);
+    let key = keys.join("key.pub");
+    let public = std::fs::read_to_string(&key).unwrap();
+    let signers = keys.join("signers");
+    std::fs::write(&signers, format!("fixture@example.invalid {public}")).unwrap();
+    for (name, value) in [
+        ("gpg.format", "ssh"),
+        ("user.signingkey", key.to_str().unwrap()),
+        ("gpg.ssh.allowedSignersFile", signers.to_str().unwrap()),
+        ("log.showSignature", "true"),
+    ] {
+        git(&dir, &["config", name, value]);
+    }
+    git(&dir, &["add", "-A"]);
+    git(&dir, &["commit", "--quiet", "-S", "-m", "signed"]);
+    build(&dir, "0.1.0").unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+    let _ = std::fs::remove_dir_all(&keys);
+}
+
+#[test]
+fn a_pre_release_tag_is_not_a_release() {
+    let dir = committed_vault("pre-release");
+    git(&dir, &["tag", "v1.0.0-rc.1"]);
+    assert_eq!(diff(&dir)["level"], "initial");
+    build(&dir, "0.9.1").unwrap();
+    build(&dir, "1.0.0").unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn the_tagged_tree_is_read_whole_and_by_two_comparisons_at_once() {
+    let dir = committed_vault("attributes");
+    std::fs::write(
+        dir.join(".gitattributes"),
+        format!("{REST} export-ignore\n*.md export-subst\n"),
+    )
+    .unwrap();
+    commit(&dir);
+    git(&dir, &["tag", "v0.1.0"]);
+    let before = std::fs::read(dir.join(".git/index")).unwrap();
+    std::thread::scope(|scope| {
+        let runs: Vec<_> = (0..4).map(|_| scope.spawn(|| diff(&dir))).collect();
+        for run in runs {
+            let list = run.join().unwrap();
+            assert_eq!(list["changes"], json!([]), "{list:#}");
+        }
+    });
+    assert_eq!(before, std::fs::read(dir.join(".git/index")).unwrap());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_link_is_followed_within_the_source_and_refused_out_of_it() {
+    use std::os::unix::fs::symlink;
+    let dir = vault("links");
+    let outside = common::scratch("links-outside");
+    std::fs::copy(dir.join(REST), outside.join("rule.md")).unwrap();
+    // Within: a folder, a file, and a folder that holds the link itself.
+    symlink("constraints", dir.join("records/again")).unwrap();
+    symlink("constraints/crew-rest.md", dir.join("records/rest.md")).unwrap();
+    symlink(".", dir.join("records/loop")).unwrap();
+    assert_eq!(findings(&dir), []);
+    symlink(&outside, dir.join("records/elsewhere")).unwrap();
+    symlink(outside.join("rule.md"), dir.join("records/rule.md")).unwrap();
+    let titles: Vec<String> = findings(&dir).into_iter().map(|(title, _)| title).collect();
+    assert_eq!(titles, ["outside source", "outside source"]);
+    let _ = std::fs::remove_dir_all(&dir);
+    let _ = std::fs::remove_dir_all(&outside);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_registry_that_is_a_broken_link_is_an_error_and_an_absent_one_is_empty() {
+    let dir = vault("registry");
+    let registry = dir.join("consumers.yaml");
+    std::fs::remove_file(&registry).unwrap();
+    assert_eq!(findings(&dir), []);
+    std::os::unix::fs::symlink("nowhere.yaml", &registry).unwrap();
+    let error = mif_release_core::check(&Source::at(&dir), &mif_release_emit::registry());
+    assert!(matches!(error, Err(CoreError::Io { .. })), "{error:?}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_relationship_of_the_document_may_name_its_target_by_path_or_by_key() {
+    let dir = vault("paths");
+    replace(
+        &dir.join(PROFILE),
+        "      attribute: scope\n      refersTo: notation\n",
+        "      frontmatter: true\n",
+    );
+    for target in [
+        "/records/capabilities/vessel-crewing.md",
+        "/records/capabilities/no-such.md",
+    ] {
+        let rest = common::vault().join(REST);
+        let text = std::fs::read_to_string(rest).unwrap().replacen(
+            "entity:\n",
+            &format!("relationships:\n  - type: constrains\n    target: {target}\nentity:\n"),
+            1,
+        );
+        std::fs::write(dir.join(REST), text).unwrap();
+        let unresolved = findings(&dir)
+            .iter()
+            .filter(|(title, _)| title == "unresolved reference")
+            .count();
+        assert_eq!(
+            unresolved,
+            usize::from(target.contains("no-such")),
+            "{target}"
+        );
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn two_rules_that_read_one_source_may_end_at_different_types() {
+    let dir = vault("two-ends");
+    replace(
+        &dir.join(PROFILE),
+        "relationships:\n",
+        "relationships:\n  - type: constrains\n    from: constraint\n    to: constraint\n    source:\n      attribute: scope\n      refersTo: notation\n    binding: true\n",
+    );
+    replace(&dir.join(REST), "    - VO.2\n", "    - VO.2\n    - C-002\n");
+    // The fixture's knowledge output cannot roll up over the added rule; that
+    // is another finding.
+    let unresolved = || -> Vec<(String, String)> {
+        let mut found = findings(&dir);
+        found.retain(|(title, _)| title == "unresolved reference");
+        found
+    };
+    assert_eq!(unresolved(), []);
+    replace(&dir.join(REST), "    - C-002\n", "    - C-902\n");
+    let found = unresolved();
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(found[0].1.contains("C-902"), "{found:?}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_successor_named_twice_is_one_successor() {
+    let dir = committed_vault("successors");
+    git(&dir, &["tag", "v0.1.0"]);
+    replace(
+        &dir.join(REST),
+        "  status: active\n",
+        "  status: retired\n  successors:\n    - C-002\n    - C-002\n",
+    );
+    let list = diff(&dir);
+    assert_eq!(list["changes"][0]["kind"], "retired", "{list:#}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_contract_may_hold_the_notation_and_the_type_and_gets_their_values() {
+    let dir = committed_vault("entity-id");
+    replace(
+        &dir.join(PROFILE),
+        "      - statements\n",
+        "      - statements\n      - entity_id\n      - entity_type\n",
+    );
+    commit(&dir);
+    let out = build(&dir, "0.1.0").unwrap();
+    let index = json_file(&out.join("index.json"));
+    let rest = index["records"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|record| record["notation"] == "C-001")
+        .unwrap();
+    assert_eq!(rest["attributes"]["entity_id"], "C-001");
+    assert_eq!(rest["attributes"]["entity_type"], "constraint");
+    git(&dir, &["tag", "v0.1.0"]);
+
+    // A new notation is one change, not one for the field and one for the
+    // attribute.
+    replace(&dir.join(REST), "C-001", "C-801");
+    let list = diff(&dir);
+    assert_eq!(list["changes"].as_array().unwrap().len(), 1, "{list:#}");
+    let _ = std::fs::remove_dir_all(&dir);
+    let _ = std::fs::remove_dir_all(&out);
+}
+
+#[test]
+fn a_contract_attribute_with_the_name_of_another_field_is_refused() {
+    let dir = vault("names");
+    replace(
+        &dir.join(PROFILE),
+        "      - statements\n",
+        "      - statements\n      - successors\n",
+    );
+    // The field is made from the attribute of that name.
+    assert_eq!(findings(&dir), []);
+    replace(
+        &dir.join(PROFILE),
+        "      - statements\n",
+        "      - statements\n      - type\n      - bound\n",
+    );
+    let found = findings(&dir);
+    for name in ["type", "bound"] {
+        let text = format!("names {name}, which is the name of a field");
+        assert!(
+            found
+                .iter()
+                .any(|(title, detail)| title == "invalid profile" && detail.contains(&text)),
+            "{found:?}"
+        );
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Changes one file of a release and brings its entry in the manifest up to
+/// date, as the tool that wrote it would have.
+fn rewrite(out: &Path, path: &str, change: impl Fn(&mut Value)) {
+    let mut value = json_file(&out.join(path));
+    change(&mut value);
+    let bytes = mif_release_core::text::json_bytes(&value);
+    std::fs::write(out.join(path), &bytes).unwrap();
+    let mut manifest = json_file(&out.join("manifest.json"));
+    let files = manifest["files"].as_array_mut().unwrap();
+    if let Some(entry) = files.iter_mut().find(|file| file["path"] == path) {
+        entry["size"] = json!(bytes.len());
+        entry["sha256"] = json!(mif_release_core::text::sha256(&bytes));
+        let bytes = mif_release_core::text::json_bytes(&manifest);
+        std::fs::write(out.join("manifest.json"), bytes).unwrap();
+    }
+}
+
+#[test]
+fn verify_reads_a_later_minor_format_and_ignores_what_it_does_not_know() {
+    let out = common::scratch("later");
+    common::build_fixture(&out);
+    let verify = || mif_release_core::verify(&out, &mif_release_emit::registry()).unwrap();
+    let add = |value: &mut Value| value["added"] = json!("by a later version");
+    let change = json!({
+        "kind": "reworded", "level": "minor", "breaking": false,
+        "summary": "A kind of change this build does not know.", "consumers": [],
+    });
+    rewrite(&out, "manifest.json", add);
+    rewrite(&out, "index.json", add);
+    rewrite(&out, "changes.json", |value| {
+        value["changes"] = json!([change]);
+    });
+    // In this build's own version the fields and the kind are faults.
+    assert_eq!(verify()["ok"], false);
+    let later = |value: &mut Value| value["formatVersion"] = json!("0.9.0");
+    rewrite(&out, "manifest.json", later);
+    let report = verify();
+    assert_eq!(report["checks"][0]["findings"], json!([]), "{report:#}");
+    assert_eq!(report["ok"], true, "{report:#}");
+    // What is wrong in any version is still found.
+    rewrite(&out, "manifest.json", |value| {
+        value["release"]["date"] = json!("yesterday");
+    });
+    assert_eq!(verify()["ok"], false);
+    let _ = std::fs::remove_dir_all(&out);
+}
+
+#[test]
+fn verify_of_a_manifest_without_a_version_prints_a_valid_document() {
+    let out = common::scratch("no-version");
+    common::build_fixture(&out);
+    for version in [json!(null), json!("one"), json!("1.0.0-rc.1")] {
+        rewrite(&out, "manifest.json", |value| {
+            value["release"]["version"] = version.clone();
+        });
+        let mut document = mif_release_core::verify(&out, &mif_release_emit::registry()).unwrap();
+        assert_eq!(document["ok"], false);
+        assert_eq!(document["version"], json!(null));
+        document["command"] = json!("verify");
+        mif_release_core::schema::validate("cli-output.schema.json", &document).unwrap();
+    }
+    let _ = std::fs::remove_dir_all(&out);
+}

@@ -26,10 +26,8 @@ serde.workspace = true
 serde_json.workspace = true
 serde_norway.workspace = true
 sha2.workspace = true
+tempfile.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
 proptest.workspace = true
-# The outputs live above this crate. The conformance tests build a whole
-# release, so they take the registry of outputs from there. A path-only
-# development dependency is left out of the published crate.

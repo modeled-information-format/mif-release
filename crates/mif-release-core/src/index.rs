@@ -165,16 +165,10 @@ fn index_record(profile: &Profile, record: &Record) -> IndexRecord {
             if attributes.contains_key(attribute) {
                 continue;
             }
-            let value = if attribute == "name" {
-                Value::String(record.name.clone())
-            } else if *attribute == shape.status.attribute {
+            let value = if *attribute == shape.status.attribute {
                 Value::String(record.status.as_str().to_owned())
             } else {
-                record
-                    .attributes
-                    .get(attribute)
-                    .cloned()
-                    .unwrap_or(Value::Null)
+                record.attribute(attribute)
             };
             attributes.insert(attribute.clone(), value);
         }

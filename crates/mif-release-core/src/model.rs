@@ -9,6 +9,20 @@ use crate::consumers::Consumers;
 use crate::ontology::Ontology;
 use crate::profile::{Profile, Status};
 
+/// The names [`Model::field`] gives a meaning of its own, whatever the
+/// contract of a type holds.
+pub(crate) const FIXED_FIELDS: [&str; 9] = [
+    "key",
+    "notation",
+    "type",
+    "name",
+    "status",
+    "parent",
+    "earlier",
+    "successors",
+    "bound",
+];
+
 /// The identity of a release.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Identity {
@@ -64,6 +78,19 @@ pub struct Record {
     pub document: Value,
     /// The file the record was read from, relative to the source root.
     pub path: String,
+}
+
+impl Record {
+    /// The value the entity block holds under `name`, with the three
+    /// attributes kept as fields of their own. Null when it holds none.
+    pub fn attribute(&self, name: &str) -> Value {
+        match name {
+            "name" => json!(self.name),
+            "entity_id" => json!(self.notation),
+            "entity_type" => json!(self.entity_type),
+            other => self.attributes.get(other).cloned().unwrap_or(Value::Null),
+        }
+    }
 }
 
 /// One relationship carried into the release, with a permanent key at each
@@ -179,11 +206,7 @@ impl Model {
                 {
                     return None;
                 }
-                record
-                    .attributes
-                    .get(attribute)
-                    .cloned()
-                    .unwrap_or(Value::Null)
+                record.attribute(attribute)
             },
         };
         Some(value)

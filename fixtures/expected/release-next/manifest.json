@@ -378,8 +378,8 @@
     },
     {
       "path": "schema/manifest.schema.json",
-      "size": 6090,
-      "sha256": "bb3888745bde237cb83d253dfcae5a9b35dc655b883ebbec2e930e25d21a1769",
+      "size": 6232,
+      "sha256": "d5b1c6a510ca7b9bb983182eccaac8cff3b5e4be83b44507ddd9cfdbd9e67e8e",
       "mediaType": "application/schema+json",
       "output": "schema"
     },

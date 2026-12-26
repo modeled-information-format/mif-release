@@ -112,9 +112,9 @@
         "required": ["path", "size", "sha256", "mediaType"],
         "properties": {
           "path": {
-            "description": "Path relative to the release root, with forward slashes.",
+            "description": "Path relative to the release root, with forward slashes. No part of it is empty, '.', or '..'.",
             "type": "string",
-            "pattern": "^[^/\\\\][^\\\\]*$"
+            "pattern": "^([^/\\\\.][^/\\\\]*|\\.[^/\\\\.][^/\\\\]*|\\.\\.[^/\\\\]+)(/([^/\\\\.][^/\\\\]*|\\.[^/\\\\.][^/\\\\]*|\\.\\.[^/\\\\]+))*$"
           },
           "size": { "type": "integer", "minimum": 0 },
           "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },

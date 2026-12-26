@@ -65,6 +65,18 @@ impl Consumer {
     pub fn depends_on_value(&self, entity_type: &str, attribute: &str) -> bool {
         lists(&self.depends_on.values, entity_type, attribute)
     }
+
+    /// True when `attributes` list any of these attributes of the type.
+    pub(crate) fn depends_on_any_attribute(&self, entity_type: &str, any: &[&str]) -> bool {
+        any.iter()
+            .any(|attribute| self.depends_on_attribute(entity_type, attribute))
+    }
+
+    /// True when `values` list any of these attributes of the type.
+    pub(crate) fn depends_on_any_value(&self, entity_type: &str, any: &[&str]) -> bool {
+        any.iter()
+            .any(|attribute| self.depends_on_value(entity_type, attribute))
+    }
 }
 
 fn lists(map: &BTreeMap<String, Vec<String>>, entity_type: &str, attribute: &str) -> bool {
@@ -93,8 +105,15 @@ impl Consumers {
     /// Returns [`CoreError::Io`] if the file exists and cannot be read, and
     /// [`CoreError::Input`] if it is not a valid registry.
     pub fn load(path: &Path) -> Result<Self, CoreError> {
-        if !path.exists() {
-            return Ok(Self::default());
+        // Only a file that is not there is an empty registry. A link that
+        // leads nowhere, or a folder that cannot be searched, is an error:
+        // taken as empty, it would hide every consumer.
+        if let Err(error) = path.symlink_metadata() {
+            return if error.kind() == std::io::ErrorKind::NotFound {
+                Ok(Self::default())
+            } else {
+                Err(CoreError::io(path, &error))
+            };
         }
         let text = std::fs::read_to_string(path).map_err(|error| CoreError::io(path, &error))?;
         let value: Value =

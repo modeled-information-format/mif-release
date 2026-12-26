@@ -6,7 +6,7 @@ description: The mif-release commands, their options, their output, and their ex
 
 # Command line
 
-Interface version: 0.2.0
+Interface version: 0.3.0
 
 Every command prints a document in JSON when asked, exits with a documented
 code, and reports errors as problem details.
@@ -109,10 +109,12 @@ Build a release directory for a given version. Refuses a version lower than
 `build` reads the source commit and its date from git, so the source must be
 a git repository with its changes committed. It refuses, as
 `source-not-committed` with exit code 3, a source that holds a changed or
-untracked file, since the release would not match the commit it names.
+untracked file, or a build that reads a file git ignores or one outside the
+repository, since the release would not match the commit it names.
 
 Without `--previous`, `build` finds the previous release from the release
-tags of the source: the tags made of the profile's tag prefix and a version.
+tags of the source: the tags made of the profile's tag prefix and three
+numbers.
 It follows the newest tag below the version being built and rebuilds that
 release's records from the tag, so a release can be built at the commit its
 own tag names. With no tag below, the release is the first. A release tag
@@ -175,7 +177,8 @@ output. Each has a `command` field that names the command. Those of `check`,
 
 Each entry of `checks` has a `name`, whether it is `ok`, and its `findings`.
 `verify` runs one check for the layout, one for the checksums, and one for
-each output's declared check.
+each output's declared check. Its `version` is null when the manifest states
+none that is three numbers.
 
 A finding is a problem details document: `type`, `title`, `status`, `detail`,
 and `instance`, with the `path` of the file, the permanent `key`, and the

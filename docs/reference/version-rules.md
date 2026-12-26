@@ -30,11 +30,11 @@ default; the next two tables state what raises it.
 
 | Kind | Default level | Breaking by default | Reported when |
 |---|---|---|---|
-| `correction` | Patch | No | A record's checksum differs, its type is the same, and no other change in the list names the record, as its `key` or in its `related`. |
+| `correction` | Patch | No | A record's checksum differs, its type is the same, and no other change in the list names the record, as its `key` or in its `related`. An attribute of the contract is never the difference. |
 | `record-added` | Minor | No | A record's permanent key is not in the previous release. |
 | `renamed` | Minor | No | An attribute the profile's `changes` gives this kind has another value. In the fixture: `name`. |
 | `redefined` | Minor | No | An attribute the profile's `changes` gives this kind has another value. In the fixture: `definition` and `statements`. |
-| `attribute-changed` | Minor | No | An attribute held in the index for the record, with no entry in `changes`, has another value. Also a notation that changed while the parent did not; the attribute is then `entity_id`. |
+| `attribute-changed` | Minor | No | An attribute held in the index for the record, with no entry in `changes`, has another value. Also a contract attribute compared as structure whose difference no other change states; see the row "Structure" below. Also a notation that changed while the parent did not; the attribute is then `entity_id`. |
 | `moved` | Minor | No | The record's parent differs, for a type with a hierarchy. A notation that changed in the same release is stated in the summary and is not a second change. |
 | `status-changed` | Minor | No | The release status differs, and the record was not retired in this release. |
 | `binding-added` | Minor | No | A relationship the profile marks `binding: true` is in the source and not in the previous release, and the record it starts at is in both. |
@@ -50,7 +50,9 @@ default; the next two tables state what raises it.
 
 | Detail | Rule |
 |---|---|
-| Structure | The status, the parent, the earlier notations, the successors, and each attribute that holds a relationship are compared as structure. A difference in one of them is never `attribute-changed` or a kind from `changes`. |
+| Structure | The status, the parent, the earlier notations, the successors, and each attribute that holds a relationship are compared as structure. A difference in one of them never takes a kind from `changes`. |
+| Structure in the contract | Where the contract holds such an attribute and no other change to the record states the difference, the difference is `attribute-changed`. Another change states it when the status changed, the record moved, the record was retired (for its successors), or its bindings changed (for the attribute that holds them). |
+| The notation and the type in the contract | A contract that lists `entity_id` or `entity_type` adds no change of its own. A new notation is reported once, and another type is the refusal `key-reused`. |
 | Attributes compared | The contract attributes, and any other attribute the profile's `changes` names. An attribute is compared only when the record has it in both releases. |
 | A record of another type under the same key | No change is reported. It is the refusal `key-reused`. |
 | First release | No changes are listed. |
@@ -61,7 +63,7 @@ default; the next two tables state what raises it.
 | Cause | Applies to | Effect |
 |---|---|---|
 | The profile's `changeRules.levels` | Any kind the profile schema lists | The level is the higher of the default and the level given. |
-| A registered consumer lists the attribute under `dependsOn.values`, and takes the record's status before or after the change | `renamed`, `redefined`, `strength-changed`, `attribute-changed`, `moved`, `status-changed` | Major |
+| A registered consumer lists the attribute under `dependsOn.values`, and takes the record's status before or after the change | `renamed`, `redefined`, `strength-changed`, `attribute-changed`, `moved`, `status-changed`, and `binding-added` and `binding-removed` for the attribute that holds the binding | Major |
 | A status change takes the record out of the `statuses` of a registered consumer that depends on the record's type | `status-changed` | Major |
 | A registered consumer lists the relationship type under `dependsOn.relationships`, and takes the status of the record the binding starts at: after the change for an addition, before it for a removal | `binding-added`, `binding-removed` | Major |
 
@@ -149,12 +151,12 @@ can be named under `changes` or `changeRules.levels`.
 | Command line | Previous release |
 |---|---|
 | `--previous DIR` | The release in `DIR`. Its `index.json` is compared. A directory without a readable index is refused with `invalid-input`, exit code 4. |
-| `diff` without `--previous` | The newest release tag. Its tree is exported from git and its index is made again from that tree: the records, the profile, and the registry are those of the tag. |
+| `diff` without `--previous` | The newest release tag. Every file of its tree is exported from git, whatever `.gitattributes` says about archives, and its index is made again from that tree: the records, the profile, and the registry are those of the tag. |
 | `build --version V` without `--previous` | The newest release tag below `V`. A tag equal to `V` is passed over, so a release can be built at the commit its own tag names. |
 | No `--previous` and no release tag that qualifies | None. The release is the first. |
 
 A release tag is the profile's `tagPrefix` followed by a version, for example
-`v0.2.0`. A tag with the prefix that does not end in a version is ignored.
+`v0.2.0`. A tag with the prefix that does not end in three numbers is ignored, so a pre-release tag such as `v1.0.0-rc.1` is not a release.
 The newest tag is the one with the highest version, not the latest date.
 
 An index made again from a tag takes its output versions from the running

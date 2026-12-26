@@ -41,7 +41,7 @@ name. A release holds only the outputs its profile asks for. The
 ## Reading a release
 
 1. Read `manifest.json` and check `formatVersion`. Accept any release whose major number you know.
-2. Ignore directories and manifest fields you do not know. A new output is an additive change.
+2. Ignore directories, fields, and kinds of change you do not know. A new output is an additive change. `mif-release verify` does the same for a release of a later minor version.
 3. Check each file you use against its `size` and `sha256` in the manifest, or run `mif-release verify`.
 4. Match records on the permanent key. Treat the notation as a label.
 
@@ -186,8 +186,10 @@ These are the defaults. A profile may raise a level and may not lower one.
 
 A record has at most one change of each kind for each attribute. A change to
 the notation alone is `attribute-changed` on `entity_id`; a move reports the
-new notation within it. A record whose only differences lie outside the
-contract has one `correction`. The bindings of a new record are part of its
+new notation within it. A contract attribute that holds
+earlier notations, successors, or a relationship is `attribute-changed` where
+no other change states the difference. A record whose only differences lie
+outside the contract has one `correction`. The bindings of a new record are part of its
 `record-added`. A first release lists no changes, and its `minimumVersion` is
 `0.0.0`.
 

@@ -140,6 +140,11 @@ pub fn has(tool: &str) -> bool {
     })
 }
 
+/// True when a program can be started, for one that has no version option.
+pub fn has_on_path(tool: &str) -> bool {
+    Command::new(tool).arg("-?").output().is_ok()
+}
+
 /// Lays one step of the fixture history over a vault.
 pub fn apply_step(step: &serde_json::Value, vault: &Path) {
     let name = step["step"].as_str().unwrap();

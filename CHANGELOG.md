@@ -26,6 +26,14 @@ of the tool. An entry names an interface version when a release changes one.
 
 ### Fixed
 
+- **Change classification**: a contract attribute that holds earlier notations, successors, or a relationship is reported as `attribute-changed` when no other change states the difference. Before, such an edit was a patch-level correction that said no contract attribute changed, so some releases now need a higher version. A move that changes the notation, a binding, and a merge of records of two types each name every consumer they affect, and one new attribute is no longer reported as the new name of two old ones.
+- **`check`**: refuses a contract attribute that has the name of a field every record has, such as `type` or `key`, unless both mean the same; the outputs wrote the field in its place. Refuses a symbolic link that leads out of the source. Accepts a document's own relationship that names its target by path, and two relationship rules that read one source and end at different types.
+- **`build`**: refuses to read a file that git ignores or that lies outside the repository, whatever the user's git configuration shows. Works when git is set to show signatures. Leaves no partial release behind when a file cannot be written. A contract that lists `entity_id` or `entity_type` gets its value, not null.
+- **Previous release**: a pre-release tag is no longer taken for a release; the tagged tree is exported whole, whatever `.gitattributes` leaves out of archives, and into a folder only the user can open. `tar` is no longer needed.
+- **Consumer registry**: a `consumers.yaml` that is a broken link or cannot be reached is an error, not an empty registry.
+- **`verify`**: accepts a release of a later minor version of the format that holds fields or kinds of change this build does not know. Reports a date that is not one.
+- **Command line 0.3.0**: the `version` that `verify` prints is null when the manifest states none that is valid; the schema ties each `load` document to its verb.
+- **Release format**: a repeated successor is one successor, a line break in a value no longer breaks the table in `CHANGES.md`, and the manifest schema refuses a path with an empty, `.`, or `..` part.
 - **Documentation**: decision record 015 is a valid Structured MADR record. It lacked the primary and secondary decision drivers, the advantages, disadvantages, and risks of each option, and the audit summary. The decision is unchanged.
 - **Project**: the workflow `decisions.yml` validates every decision record with the organization's `structured-madr` action on each pull request, so a record that is not valid is found before the merge.
 

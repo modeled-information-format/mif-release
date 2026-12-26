@@ -202,9 +202,9 @@
         ],
         "properties": {
           "path": {
-            "description": "Path relative to the release root, with forward slashes.",
+            "description": "Path relative to the release root, with forward slashes. No part of it is empty, '.', or '..'.",
             "type": "string",
-            "pattern": "^[^/\\\\][^\\\\]*$"
+            "pattern": "^([^/\\\\.][^/\\\\]*|\\.[^/\\\\.][^/\\\\]*|\\.\\.[^/\\\\]+)(/([^/\\\\.][^/\\\\]*|\\.[^/\\\\.][^/\\\\]*|\\.\\.[^/\\\\]+))*$"
           },
           "size": {
             "type": "integer",

@@ -88,7 +88,7 @@ attribute except those under `omit`.
 | `type` | Yes | The relationship type, as the ontology names it. |
 | `from` | Yes | The entity type it starts at. |
 | `to` | Yes | The entity type it ends at. |
-| `source` | Yes | Where the source holds it. Exactly one of `attribute`, a list on the `from` record, with `refersTo`; or `frontmatter: true`, the document's own relationships of this type. |
+| `source` | Yes | Where the source holds it. Exactly one of `attribute`, a list on the `from` record, with `refersTo`; or `frontmatter: true`, the document's own relationships of this type, each naming a permanent key or the path of a record from the source root, such as `/records/hull.md`. Two rules may read one source and end at different types. |
 | `binding` | No | True when the relationship binds a rule to what it governs. Adding or removing one is then a binding change. Default false. |
 
 ### `outputs`
@@ -117,7 +117,8 @@ These steps do not apply to an attribute compared as structure: the status
 attribute, the parent attribute, the successors attribute, the attribute
 that holds earlier notations, and each attribute that holds a relationship.
 Such an attribute is not looked up in `changes`, so an entry for it there
-has no effect. A difference in the status is `status-changed` or a
+has no effect. Where the contract holds it, a difference that no other change
+states is `attribute-changed`. A difference in the status is `status-changed` or a
 retirement, and a difference in the parent is `moved`, whatever `changes`
 says. The fixture's entries `parent_id: moved` and `status: status-changed`
 state what the classifier does without them.
@@ -185,6 +186,7 @@ The file in `fixtures/vault/` is the full text, with each output's mapping.
 | `interfaceVersion` has the major number this build supports. |
 | Every type under `selection.types` has an entry under `types`, and the ontology defines it. |
 | Every contract attribute is defined in the ontology's schema for the type or carried by at least one selected record of the type. Otherwise the finding is `unknown-contract-attribute`. |
+| No contract attribute has the name of a field every record has, unless the field is made from that attribute: `key`, `notation`, `type`, `name`, `status`, `parent`, `earlier`, `successors`, `bound`. The outputs would write the field in its place. Otherwise the finding is `invalid-profile`. |
 | Every selected type has at least one selected record. Otherwise the finding is `no-records-selected`. |
 | Every output the profile selects can be written from the MIF bundle: `check` tries each one. |
 | Every relationship's `from` and `to` are selected types. |
