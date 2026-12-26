@@ -9,14 +9,14 @@
     },
     {
       "name": "profile",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "title": "Profile",
       "schemas": ["profile.schema.json"],
       "page": "docs/reference/profile.md"
     },
     {
       "name": "release-format",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "title": "Release format",
       "schemas": ["manifest.schema.json", "changes.schema.json", "index.schema.json"],
       "page": "docs/reference/release-format.md"

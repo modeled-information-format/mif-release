@@ -419,3 +419,238 @@ fn verify_of_a_manifest_without_a_version_prints_a_valid_document() {
     }
     let _ = std::fs::remove_dir_all(&out);
 }
+
+#[test]
+fn a_status_attribute_of_another_name_carries_the_release_status() {
+    let root = common::vault().with_file_name("vault-tool-lending");
+    let model = mif_release_core::model(
+        &Source::at(root),
+        common::fixture_model().identity,
+        &mif_release_emit::registry(),
+    )
+    .unwrap();
+    for record in &model.records {
+        assert_eq!(
+            model.field(record, "state"),
+            Some(json!(record.status.as_str()))
+        );
+    }
+}
+
+#[test]
+fn release_tags_are_found_when_git_is_set_to_print_columns() {
+    let dir = committed_vault("columns");
+    for tag in ["v0.1.0", "v0.2.0", "v0.3.0"] {
+        git(&dir, &["tag", tag]);
+    }
+    git(&dir, &["config", "column.ui", "always"]);
+    assert_eq!(diff(&dir)["previousVersion"], "0.3.0");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// The details of the `invalid profile` findings after one change to the
+/// fixture's profile.
+fn profile_faults(name: &str, from: &str, to: &str) -> Vec<String> {
+    let dir = vault(name);
+    replace(&dir.join(PROFILE), from, to);
+    let mut found = findings(&dir);
+    found.retain(|(title, _)| title == "invalid profile");
+    let _ = std::fs::remove_dir_all(&dir);
+    found.into_iter().map(|(_, detail)| detail).collect()
+}
+
+#[test]
+fn check_refuses_a_kind_of_change_that_does_not_fit_its_attribute() {
+    let from = "      definition: redefined\n";
+    for (index, (line, faults)) in [
+        ("      definition: correction\n", 1),
+        ("      definition: retired\n", 1),
+        ("      definition: output-added\n", 1),
+        ("      definition: attribute-changed\n", 0),
+        // Outside the contract, a correction is what it is.
+        ("      definition: redefined\n      source: correction\n", 0),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let found = profile_faults(&format!("kinds-{index}"), from, line);
+        assert_eq!(found.len(), faults, "{line}: {found:?}");
+    }
+}
+
+#[test]
+fn check_refuses_an_attribute_in_the_contract_and_under_omit() {
+    let found = profile_faults("omit", "    omit: []\n", "    omit: [outcome]\n");
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(found[0].contains("outcome"), "{found:?}");
+}
+
+#[test]
+fn check_refuses_a_reference_attribute_no_record_can_carry() {
+    for (index, (from, to)) in [
+        ("      attribute: scope\n", "      attribute: scpoe\n"),
+        ("      attribute: parent_id\n", "      attribute: parnet\n"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let found = profile_faults(&format!("misspelled-{index}"), from, to);
+        let name = to.trim().trim_start_matches("attribute: ");
+        assert!(
+            found.iter().any(|detail| detail.contains(name)),
+            "{name}: {found:?}"
+        );
+    }
+}
+
+#[test]
+fn a_registry_for_another_major_version_is_refused() {
+    let dir = vault("registry-version");
+    let text = std::fs::read_to_string(dir.join("consumers.yaml")).unwrap();
+    let line = text
+        .lines()
+        .find(|line| line.starts_with("interfaceVersion:"))
+        .unwrap();
+    replace(&dir.join("consumers.yaml"), line, "interfaceVersion: 7.0.0");
+    let titles: Vec<String> = findings(&dir).into_iter().map(|(title, _)| title).collect();
+    assert_eq!(titles, ["unsupported interface version"]);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_tag_that_todays_rules_refuse_can_still_be_followed() {
+    let dir = vault("old-tag");
+    let good = std::fs::read_to_string(dir.join(PROFILE)).unwrap();
+    replace(
+        &dir.join(PROFILE),
+        "      - statements\n",
+        "      - statements\n      - type\n",
+    );
+    git(&dir, &["init", "--quiet"]);
+    commit(&dir);
+    git(&dir, &["tag", "v0.1.0"]);
+    std::fs::write(dir.join(PROFILE), good).unwrap();
+    commit(&dir);
+    assert_eq!(diff(&dir)["previousVersion"], "0.1.0");
+
+    // Records that cannot be read as they were stop it, and the tag is named.
+    replace(&dir.join(REST), "    - VO.2\n", "    - VO.902\n");
+    commit(&dir);
+    git(&dir, &["tag", "v0.2.0"]);
+    replace(&dir.join(REST), "    - VO.902\n", "    - VO.2\n");
+    commit(&dir);
+    let error = mif_release_core::diff(
+        &Source::at(&dir),
+        &Previous::NewestTag,
+        &mif_release_emit::registry(),
+    )
+    .unwrap_err()
+    .to_string();
+    assert!(
+        error.contains("v0.2.0") && error.contains("--previous"),
+        "{error}"
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_change_outside_the_source_root_that_the_build_reads_stops_it() {
+    let dir = common::scratch("monorepo");
+    let root = dir.join("vault");
+    common::copy_tree(&common::vault(), &root);
+    std::fs::rename(root.join("ontologies"), dir.join("ontologies")).unwrap();
+    replace(
+        &root.join(PROFILE),
+        "corpus: ontologies",
+        "corpus: ../ontologies",
+    );
+    std::fs::write(dir.join("notes.md"), "one").unwrap();
+    git(&dir, &["init", "--quiet"]);
+    commit(&dir);
+    // A change the build does not read is no matter.
+    std::fs::write(dir.join("notes.md"), "two").unwrap();
+    build(&root, "0.1.0").unwrap();
+
+    let ontology = std::fs::read_dir(dir.join("ontologies"))
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .find(|path| {
+            path.extension()
+                .is_some_and(|extension| extension == "yaml")
+        })
+        .unwrap();
+    let name = ontology.file_name().unwrap().to_str().unwrap();
+    let text = std::fs::read_to_string(&ontology).unwrap();
+    std::fs::write(&ontology, format!("{text}\n# edited\n")).unwrap();
+    assert_not_committed(build(&root, "0.1.0"), name);
+    git(&dir, &["add", "ontologies"]);
+    assert_not_committed(build(&root, "0.1.0"), name);
+    std::fs::write(&ontology, &text).unwrap();
+    git(&dir, &["add", "ontologies"]);
+    build(&root, "0.1.1").unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_corpus_in_a_submodule_is_held_to_the_commit_of_the_submodule() {
+    let corpus = common::scratch("submodule-corpus");
+    common::copy_tree(&common::vault().join("ontologies"), &corpus);
+    git(&corpus, &["init", "--quiet"]);
+    commit(&corpus);
+    let dir = vault("submodule");
+    std::fs::remove_dir_all(dir.join("ontologies")).unwrap();
+    git(&dir, &["init", "--quiet"]);
+    git(
+        &dir,
+        &[
+            "-c",
+            "protocol.file.allow=always",
+            "submodule",
+            "--quiet",
+            "add",
+            corpus.to_str().unwrap(),
+            "ontologies",
+        ],
+    );
+    commit(&dir);
+    build(&dir, "0.1.0").unwrap();
+    std::fs::write(dir.join("ontologies/new.ontology.yaml"), "{}").unwrap();
+    git(&dir, &["config", "submodule.ontologies.ignore", "all"]);
+    assert!(build(&dir, "0.1.1").is_err());
+    let _ = std::fs::remove_dir_all(&dir);
+    let _ = std::fs::remove_dir_all(&corpus);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_root_that_passes_through_a_link_out_of_the_source_is_refused() {
+    let dir = vault("root-link");
+    let outside = common::scratch("root-link-outside");
+    common::copy_tree(&dir.join("records"), &outside.join("sub"));
+    std::os::unix::fs::symlink(&outside, dir.join("link")).unwrap();
+    replace(
+        &dir.join(PROFILE),
+        "    - records\n",
+        "    - records\n    - link/sub\n",
+    );
+    let titles: Vec<String> = findings(&dir).into_iter().map(|(title, _)| title).collect();
+    assert_eq!(titles, ["outside source"]);
+    let _ = std::fs::remove_dir_all(&dir);
+    let _ = std::fs::remove_dir_all(&outside);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_release_that_holds_a_link_is_not_read() {
+    use std::os::unix::fs::symlink;
+    let out = common::scratch("release-link");
+    common::build_fixture(&out);
+    for target in [".", "/etc/hosts"] {
+        let link = out.join("graph/link");
+        symlink(target, &link).unwrap();
+        let error = mif_release_core::verify(&out, &mif_release_emit::registry()).unwrap_err();
+        assert!(matches!(error, CoreError::Input { .. }), "{error:?}");
+        std::fs::remove_file(&link).unwrap();
+    }
+    let _ = std::fs::remove_dir_all(&out);
+}

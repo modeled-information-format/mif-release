@@ -78,7 +78,7 @@ fault in the build itself.
 | 3 | A permanent key belongs to a record of another type, or to a retired record put back into use. | `key-reused` |
 | 3 | A record of the previous release is missing from the source. | `record-removed` |
 | 3 | The directory given to `--out` exists and is not empty. | `output-directory-not-empty` |
-| 3 | The source holds a changed or untracked file, or the build reads a file that git ignores or that lies outside the repository, so the release would not match the commit it names. | `source-not-committed` |
+| 3 | The source holds a changed or untracked file, or the build reads a file that git ignores, that has a change, or that lies outside the repository, so the release would not match the commit it names. | `source-not-committed` |
 | 4 | `--version` is not three numbers separated by full stops. | `invalid-input` |
 | 4 | A file of the source or of `--previous` cannot be read, or the release cannot be written. | `unreadable` |
 | 4 | The profile or registry is not valid, or the release in `--previous` has no readable index. | `invalid-input` |
@@ -93,7 +93,7 @@ fault in the build itself.
 | 0 | The document's `ok` is true. | None |
 | 1 | The document's `ok` is false. The findings are in the document, by check. | None; each finding has a type of its own |
 | 4 | The directory or its `manifest.json` cannot be read. | `unreadable` |
-| 4 | `manifest.json` is not JSON. | `invalid-input` |
+| 4 | `manifest.json` is not JSON, or the directory holds a symbolic link or a special file. | `invalid-input` |
 
 ## `load`
 

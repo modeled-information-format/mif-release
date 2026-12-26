@@ -39,7 +39,7 @@ fn record(key: &str, entity_type: &str, notation: &str, status: &str, attributes
 
 fn index(version: &str, capability_contract: &[&str], records: Vec<Value>) -> Index {
     let mut index = json!({
-        "formatVersion": "0.2.0",
+        "formatVersion": "0.3.0",
         "version": version,
         "types": {
             "business-capability": { "contract": capability_contract, "statusAttribute": "status", "parentAttribute": "parent_id" },
@@ -161,7 +161,7 @@ fn a_contract_attribute_replaced_by_one_with_other_values_is_removed_not_renamed
     );
     assert_eq!(
         kinds(&compare(&before, &after)),
-        ["contract-attribute-removed"]
+        ["contract-attribute-removed", "contract-attribute-added"]
     );
 }
 
@@ -357,7 +357,17 @@ fn a_change_another_change_states_is_reported_once() {
         let mut release = index(
             "1.0.0",
             &["name"],
-            vec![rule("accepted", json!({ "name": "R", "scope": [scope] }))],
+            vec![
+                rule("accepted", json!({ "name": "R", "scope": [scope] })),
+                capability(json!({ "name": "A" })),
+                record(
+                    OTHER,
+                    "business-capability",
+                    "A.2",
+                    "accepted",
+                    json!({ "name": "B" }),
+                ),
+            ],
         );
         release.relationships = serde_json::from_value(json!([
             { "type": "constrains", "from": RULE, "to": to, "binding": true }
@@ -524,4 +534,139 @@ fn a_value_of_several_lines_stays_in_its_table_row() {
         .unwrap();
     assert!(row.contains("two \\| three"), "{row}");
     assert!(row.ends_with('|'), "{row}");
+}
+
+#[test]
+fn what_enters_the_contract_or_the_release_is_reported() {
+    let record = |attributes: Value| vec![capability(attributes)];
+    let mut before = index("1.0.0", &["name"], record(json!({ "name": "A" })));
+    let mut after = index(
+        "0.0.0",
+        &["name", "tier"],
+        record(json!({ "name": "A", "tier": "1" })),
+    );
+    before.outputs.retain(|output| output.name != "tables");
+    after.outputs.retain(|output| output.name == "tables");
+    before.outputs.clear();
+    let list = compare(&before, &after);
+    assert_eq!(kinds(&list), ["contract-attribute-added", "output-added"]);
+    assert_eq!(list.level, "minor");
+    assert_eq!(list.changes[0].attribute.as_deref(), Some("tier"));
+    assert_eq!(
+        list.changes[0].entity_type.as_deref(),
+        Some("business-capability")
+    );
+    // The new name of an old attribute has not entered beside it.
+    before.types = index("1.0.0", &["name", "band"], Vec::new()).types;
+    before.records[0]
+        .attributes
+        .insert("band".to_owned(), json!("1"));
+    before.outputs = after.outputs.clone();
+    assert_eq!(
+        kinds(&compare(&before, &after)),
+        ["contract-attribute-renamed"]
+    );
+}
+
+#[test]
+fn a_mapping_that_changed_reshapes_its_output() {
+    let release = |mapping: Option<&str>| {
+        let mut release = index("1.0.0", &["name"], Vec::new());
+        release.outputs.retain(|output| output.name == "tables");
+        release.outputs[0].mapping_sha256 = mapping.map(str::to_owned);
+        release
+    };
+    let list = compare(&release(Some("a")), &release(Some("b")));
+    assert_eq!(kinds(&list), ["output-reshaped"]);
+    assert_eq!(list.level, "major");
+    assert!(!list.changes[0].consumers.is_empty());
+    let same = compare(&release(Some("a")), &release(Some("a")));
+    assert_eq!(kinds(&same), Vec::<String>::new());
+    // A release of an earlier format does not hold the checksum.
+    let earlier = compare(&release(None), &release(Some("b")));
+    assert_eq!(kinds(&earlier), Vec::<String>::new());
+}
+
+#[test]
+fn a_binding_belongs_to_the_rule_that_ends_at_its_type() {
+    let mut profile = profile_with(&["scope", "apps"], true);
+    let mut other = profile.relationships[0].clone();
+    "constraint".clone_into(&mut other.to);
+    other.source.attribute = Some("apps".to_owned());
+    profile.relationships.push(other);
+    let registry = with_reader(&json!({ "values": { "constraint": ["apps"] } }));
+    let release = |to: &str, scope: &str| {
+        let mut release = index(
+            "1.0.0",
+            &["name"],
+            vec![
+                rule(
+                    "accepted",
+                    json!({ "name": "R", "scope": scope, "apps": to }),
+                ),
+                record(
+                    OTHER,
+                    "constraint",
+                    "C-2",
+                    "accepted",
+                    json!({ "name": "S" }),
+                ),
+                record(
+                    "00000000-0000-5000-8000-000000000004",
+                    "constraint",
+                    "C-3",
+                    "accepted",
+                    json!({ "name": "T" }),
+                ),
+            ],
+        );
+        release.relationships = serde_json::from_value(json!([
+            { "type": "constrains", "from": RULE, "to": to, "binding": true }
+        ]))
+        .unwrap();
+        release
+    };
+    let list = classify(
+        Some(&release(OTHER, "A.1")),
+        &release("00000000-0000-5000-8000-000000000004", "A.2"),
+        &profile,
+        &registry,
+        None,
+    );
+    // `apps` is stated by the bindings; `scope`, whose rule ends at another
+    // type, is not.
+    assert_eq!(
+        kinds(&list),
+        ["attribute-changed", "binding-added", "binding-removed"]
+    );
+    assert_eq!(list.changes[0].attribute.as_deref(), Some("scope"));
+    for change in &list.changes[1..] {
+        assert!(change.consumers.iter().any(|name| name == "reader"));
+        assert!(change.breaking);
+    }
+}
+
+#[test]
+fn a_successor_keeps_the_correction_of_its_own() {
+    let release = |status: &str, sha: &str| {
+        let mut old = rule(status, json!({ "name": "R" }));
+        if status == "retired" {
+            old["successors"] = json!([OTHER]);
+        }
+        let mut new = record(
+            OTHER,
+            "constraint",
+            "C-2",
+            "accepted",
+            json!({ "name": "S" }),
+        );
+        new["sha256"] = json!(sha.repeat(64));
+        index("1.0.0", &["name"], vec![old, new])
+    };
+    let mut found = kinds(&compare(
+        &release("accepted", "a"),
+        &release("retired", "b"),
+    ));
+    found.sort();
+    assert_eq!(found, ["correction", "retired"]);
 }

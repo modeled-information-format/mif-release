@@ -51,7 +51,14 @@ pub fn identity(root: &Path) -> Result<SourceIdentity, CoreError> {
     // user's configuration hides.
     let changed = git(
         root,
-        &["status", "--porcelain", "--untracked-files=all", "--", "."],
+        &[
+            "status",
+            "--porcelain",
+            "--untracked-files=all",
+            "--ignore-submodules=none",
+            "--",
+            ".",
+        ],
     )?;
     if let Some(first) = changed.lines().next() {
         return Err(CoreError::Refused {
@@ -76,9 +83,20 @@ pub fn identity(root: &Path) -> Result<SourceIdentity, CoreError> {
     })
 }
 
-/// Refuses the build if one of `files` cannot be in a commit of the
-/// repository at `root`: git ignores it, which `git status` does not say, or
-/// it lies outside the repository. A relative path starts at `root`.
+fn not_committed(file: &str, why: &str) -> CoreError {
+    CoreError::Refused {
+        reason: "source-not-committed",
+        detail: format!(
+            "the build reads {file}, which {why}, so no commit of the source holds it as it is; commit it or leave it out of the source, then build"
+        ),
+    }
+}
+
+/// Refuses the build if a commit does not hold one of `files` as it is.
+///
+/// That is so when git ignores the file, which `git status` does not say,
+/// when it lies outside the repository at `root`, and when it has a change. A
+/// relative path starts at `root`.
 ///
 /// # Errors
 ///
@@ -86,29 +104,89 @@ pub fn identity(root: &Path) -> Result<SourceIdentity, CoreError> {
 /// [`CoreError::Io`] if a file is not there, and [`CoreError::Git`] if git
 /// cannot tell.
 pub fn refuse_uncommitted(root: &Path, files: &[PathBuf]) -> Result<(), CoreError> {
-    let refused = |file: &str, why: &str| CoreError::Refused {
-        reason: "source-not-committed",
-        detail: format!(
-            "the build reads {file}, which {why}, so no commit of the source holds it; commit it or leave it out of the source, then build"
-        ),
-    };
     let real = |path: &Path| {
         path.canonicalize()
             .map_err(|error| CoreError::io(path, &error))
     };
-    let unreadable = |error: std::io::Error| failed(format!("git check-ignore failed: {error}"));
     let top = real(Path::new(&git(root, &["rev-parse", "--show-toplevel"])?))?;
-    // The list goes through a file, so that neither side waits on a full
-    // pipe. Each path is the real one: git does not look through a link.
-    let mut list = tempfile::tempfile().map_err(unreadable)?;
+    // Each path is the real one: git does not look through a link.
+    let mut paths = Vec::new();
     for file in files {
         let path = real(&root.join(file))?;
         if !path.starts_with(&top) {
-            return Err(refused(
+            return Err(not_committed(
                 &file.display().to_string(),
                 "lies outside the repository",
             ));
         }
+        paths.push(path);
+    }
+    refuse_within(&top, paths)
+}
+
+/// [`refuse_uncommitted`] for real paths within the repository whose top
+/// folder is `top`. The files of a submodule are asked of the submodule: the
+/// repository around it knows only the commit it stands at.
+fn refuse_within(top: &Path, mut files: Vec<PathBuf>) -> Result<(), CoreError> {
+    let listed = git(top, &["ls-files", "--stage", "-z"])?;
+    for entry in listed.split('\0').filter(|e| e.starts_with("160000 ")) {
+        let Some((_, path)) = entry.split_once('\t') else {
+            continue;
+        };
+        let submodule = top.join(path);
+        let (inside, outside) = files.into_iter().partition(|f| f.starts_with(&submodule));
+        files = outside;
+        let inside: Vec<PathBuf> = inside;
+        if !inside.is_empty() {
+            refuse_within(&submodule, inside)?;
+        }
+    }
+    refuse_changed(top, &files)?;
+    refuse_ignored(top, &files)
+}
+
+/// Refuses a file that differs from the one the commit holds, and a file
+/// deleted from a folder the build reads.
+fn refuse_changed(top: &Path, files: &[PathBuf]) -> Result<(), CoreError> {
+    let changed = git(
+        top,
+        &[
+            "status",
+            "--porcelain",
+            "--no-renames",
+            "--untracked-files=all",
+            "--ignore-submodules=none",
+            "-z",
+        ],
+    )?;
+    for entry in changed.split('\0') {
+        // Two letters of state, a space, and the path from the top folder.
+        // The output is trimmed, so the first entry may lack its first letter.
+        let Some((state, path)) = entry.trim_start().split_once(' ') else {
+            continue;
+        };
+        let path = top.join(path.trim_start());
+        let hit = |file: &PathBuf| {
+            file.starts_with(&path) || (state.contains('D') && file.parent() == path.parent())
+        };
+        if files.iter().any(hit) {
+            let shown = path.strip_prefix(top).unwrap_or(&path).display();
+            return Err(not_committed(
+                &shown.to_string(),
+                "has a change that is not committed",
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// Refuses a file that git ignores.
+fn refuse_ignored(top: &Path, files: &[PathBuf]) -> Result<(), CoreError> {
+    let unreadable = |error: std::io::Error| failed(format!("git check-ignore failed: {error}"));
+    // The list goes through a file, so that neither side waits on a full
+    // pipe.
+    let mut list = tempfile::tempfile().map_err(unreadable)?;
+    for path in files {
         list.write_all(path.as_os_str().as_encoded_bytes())
             .and_then(|()| list.write_all(b"\0"))
             .map_err(unreadable)?;
@@ -116,7 +194,7 @@ pub fn refuse_uncommitted(root: &Path, files: &[PathBuf]) -> Result<(), CoreErro
     list.rewind().map_err(unreadable)?;
     let output = Command::new("git")
         .arg("-C")
-        .arg(&top)
+        .arg(top)
         .args(["check-ignore", "-z", "--stdin"])
         .stdin(Stdio::from(list))
         .output()
@@ -125,7 +203,7 @@ pub fn refuse_uncommitted(root: &Path, files: &[PathBuf]) -> Result<(), CoreErro
     if !matches!(output.status.code(), Some(0 | 1)) {
         return Err(failed(format!(
             "git check-ignore failed in {}: {}",
-            root.display(),
+            top.display(),
             String::from_utf8_lossy(&output.stderr).trim()
         )));
     }
@@ -134,9 +212,9 @@ pub fn refuse_uncommitted(root: &Path, files: &[PathBuf]) -> Result<(), CoreErro
         .split('\0')
         .find(|file| !file.is_empty())
         .map_or(Ok(()), |first| {
-            let shown = Path::new(first).strip_prefix(&top);
+            let shown = Path::new(first).strip_prefix(top);
             let shown = shown.map_or_else(|_| first.to_owned(), |path| path.display().to_string());
-            Err(refused(&shown, "git ignores"))
+            Err(not_committed(&shown, "git ignores"))
         })
 }
 
@@ -148,7 +226,12 @@ pub fn refuse_uncommitted(root: &Path, files: &[PathBuf]) -> Result<(), CoreErro
 ///
 /// Returns [`CoreError::Git`] if the tags cannot be listed.
 pub fn release_tags(root: &Path, prefix: &str) -> Result<Vec<(String, Version)>, CoreError> {
-    let tags = git(root, &["tag", "--list", &format!("{prefix}*")])?;
+    // Not `git tag`, which puts several tags on a line where the user's
+    // configuration asks for columns.
+    let tags = git(
+        root,
+        &["for-each-ref", "--format=%(refname:strip=2)", "refs/tags"],
+    )?;
     let mut found: Vec<(String, Version)> = tags
         .lines()
         .filter_map(|tag| {

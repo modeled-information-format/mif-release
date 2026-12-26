@@ -4,7 +4,7 @@
   "title": "Release index",
   "description": "index.json at the root of a release directory. The release model in brief: the contract of each type, the outputs, and every record and relationship. The next release is compared with this file, and a loader reads it to find every record.",
   "x-interface": "release-format",
-  "x-interface-version": "0.2.0",
+  "x-interface-version": "0.3.0",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -68,6 +68,11 @@
           },
           "version": {
             "$ref": "#/$defs/semver"
+          },
+          "mappingSha256": {
+            "description": "The SHA-256 checksum of the output's mapping in the profile, written as JSON with the members of each object in the order of their names. A mapping that changed is a change of the kind output-reshaped. Absent from a release of a format version below 0.3.0.",
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
           }
         }
       }

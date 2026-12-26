@@ -4,7 +4,7 @@
   "title": "Release manifest",
   "description": "manifest.json at the root of a release directory. It lists every other file in the release with its size and checksum. It is the only file that carries a date, and the date is the source commit's.",
   "x-interface": "release-format",
-  "x-interface-version": "0.2.0",
+  "x-interface-version": "0.3.0",
   "type": "object",
   "additionalProperties": false,
   "required": [

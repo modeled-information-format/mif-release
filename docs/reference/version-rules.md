@@ -17,7 +17,7 @@ The examples use the invented fixture in `fixtures/vault/`.
 
 | Side | What it is |
 |---|---|
-| Before | The index of the previous release: each type's contract, every record, every relationship, and the outputs with their versions. |
+| Before | The index of the previous release: each type's contract, every record, every relationship, and the outputs with their versions and the checksums of their mappings. |
 | After | The same index, made from the source as it stands. |
 
 Records are matched on the permanent key. Nothing else in a release is
@@ -30,7 +30,7 @@ default; the next two tables state what raises it.
 
 | Kind | Default level | Breaking by default | Reported when |
 |---|---|---|---|
-| `correction` | Patch | No | A record's checksum differs, its type is the same, and no other change in the list names the record, as its `key` or in its `related`. An attribute of the contract is never the difference. |
+| `correction` | Patch | No | A record's checksum differs, its type is the same, and no other change accounts for the record: none has it as its `key`, apart from a `merged`, and no `merged` holds it in its `related`. So a record that replaces others may have a correction of its own. An attribute of the contract is never the difference. |
 | `record-added` | Minor | No | A record's permanent key is not in the previous release. |
 | `renamed` | Minor | No | An attribute the profile's `changes` gives this kind has another value. In the fixture: `name`. |
 | `redefined` | Minor | No | An attribute the profile's `changes` gives this kind has another value. In the fixture: `definition` and `statements`. |
@@ -45,8 +45,10 @@ default; the next two tables state what raises it.
 | `retired` | Major | Yes | A record went to retired in this release and names no successor, or names one successor that no other record retired in this release names. In the second case `related` holds the successor. |
 | `contract-attribute-removed` | Major | Yes | An attribute is in a type's contract in the previous release and not in the source, and no attribute took its place. |
 | `contract-attribute-renamed` | Major | Yes | An attribute left a type's contract, and an attribute that entered it holds, on every record of the type in the previous release, the value the first one held. At least one of those values is not null. |
+| `contract-attribute-added` | Minor | No | An attribute is in a type's contract in the source and not in the previous release, the type is in both, and the attribute took the place of no other. |
+| `output-added` | Minor | No | An output of the source's profile is not in the previous release. |
 | `output-removed` | Major | Yes | An output of the previous release is not in the source's profile. |
-| `output-reshaped` | Major | Yes | An output's version rose by a major number, or by a minor number while its new version is below 1.0. |
+| `output-reshaped` | Major | Yes | An output's version rose by a major number, or by a minor number while its new version is below 1.0, or its mapping in the source's profile is not the one of the previous release. The order of the members of an object in the mapping does not count. The tool cannot tell a mapping change that breaks a reader from one that does not, so each is major. |
 
 | Detail | Rule |
 |---|---|
@@ -134,11 +136,11 @@ with code 3. A problem type is the address
 | Profile field | Effect on these rules |
 |---|---|
 | `changeRules.levels` | Raises the level of a kind. A level below the default fails `check` with the finding `invalid-profile`, and is ignored by the classifier. |
-| `types.<type>.changes` | Gives a difference in an attribute its kind. |
-| `types.<type>.contract` | Sets which attributes are compared, and which removals are contract changes. |
+| `types.<type>.changes` | Gives a difference in an attribute its kind: `correction`, `renamed`, `redefined`, `attribute-changed`, `moved`, `status-changed`, or `strength-changed`. Any other kind fails `check`, and so does `correction` for an attribute in the contract. |
+| `types.<type>.contract` | Sets which attributes are compared, and which additions and removals are contract changes. |
 | `types.<type>.status.map` | Sets the release status of each source value, so which edits are retirements. |
 | `relationships[].binding` | Sets which relationships give binding changes. |
-| `outputs` | Sets which outputs a release holds, so which removals are `output-removed`. |
+| `outputs` | Sets which outputs a release holds, so which are `output-added` and `output-removed`. A change to a mapping is `output-reshaped`. |
 | `release.tagPrefix` | Sets which git tags mark releases. Default `v`. |
 
 A profile cannot lower a level, cannot turn a refusal into a change, and
@@ -163,7 +165,15 @@ An index made again from a tag takes its output versions from the running
 build, not from the build that made the tagged release. Both sides of the
 comparison then carry the same output versions, so an `output-reshaped`
 change between two versions of the tool is seen only when the previous
-release is given with `--previous DIR`.
+release is given with `--previous DIR`. A change to a mapping is seen either
+way, unless the release in `DIR` has a format version below 0.3.0, which does
+not hold the checksum of a mapping.
+
+The source of a tag was released as it is. The rules for the form of a profile
+and of a registry are not applied to it again, so a rule added to `check`
+since does not stop the comparison. Another finding in it, such as a reference
+that leads to no record, does; the error names the tag, and `--previous DIR`
+is the way past it.
 
 ## Related
 

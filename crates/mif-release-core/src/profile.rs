@@ -104,10 +104,15 @@ pub enum ChangeKind {
     /// An attribute left a type's contract and another entered it with the
     /// same value on every record of the type.
     ContractAttributeRenamed,
+    /// An attribute entered a type's contract and takes the place of none.
+    ContractAttributeAdded,
+    /// An output entered the release.
+    OutputAdded,
     /// An output left the release.
     OutputRemoved,
     /// An output's version rose by a major number, or by a minor number
-    /// while its new version is below 1.0.
+    /// while its new version is below 1.0, or its mapping in the profile
+    /// changed.
     OutputReshaped,
 }
 
@@ -124,7 +129,9 @@ impl ChangeKind {
             | Self::StatusChanged
             | Self::BindingAdded
             | Self::BindingRemoved
-            | Self::StrengthChanged => Level::Minor,
+            | Self::StrengthChanged
+            | Self::ContractAttributeAdded
+            | Self::OutputAdded => Level::Minor,
             Self::Split
             | Self::Merged
             | Self::Retired
@@ -133,6 +140,21 @@ impl ChangeKind {
             | Self::OutputRemoved
             | Self::OutputReshaped => Level::Major,
         }
+    }
+
+    /// True for a kind that says what happened to one attribute, and that a
+    /// profile's `changes` may therefore give to an attribute.
+    pub const fn describes_an_attribute(self) -> bool {
+        matches!(
+            self,
+            Self::Correction
+                | Self::Renamed
+                | Self::Redefined
+                | Self::AttributeChanged
+                | Self::Moved
+                | Self::StatusChanged
+                | Self::StrengthChanged
+        )
     }
 
     /// The kind as a change list writes it.

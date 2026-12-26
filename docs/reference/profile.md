@@ -6,7 +6,7 @@ description: The release-profile.yaml file, which declares what a MIF bundle rel
 
 # Profile
 
-Interface version: 0.1.0
+Interface version: 0.2.0
 
 A profile is a file in the source repository, `release-profile.yaml`. It
 declares which records to release and how to shape each output. Everything
@@ -70,15 +70,16 @@ One entry for each selected entity type.
 | `parent` | No | Present when the type forms a hierarchy: the `attribute` that names the parent, and `refersTo`. |
 | `successors` | No | The `attribute` on a retired record that lists the records replacing it, and `refersTo`. |
 | `contract` | Yes | The attributes that form the public contract. |
-| `omit` | No | Attributes left out of every output and of the index. A change to one is not seen by `diff`, not even as a correction. |
-| `changes` | No | The kind of change a difference in an attribute is. |
+| `omit` | No | Attributes left out of every output and of the index. None may be in the `contract`. A change to one is not seen by `diff`, not even as a correction. |
+| `changes` | No | The kind of change a difference in an attribute is: `renamed`, `redefined`, `attribute-changed`, `moved`, `status-changed`, `strength-changed`, or, for an attribute outside the contract, `correction`. |
 
 `refersTo` is `notation` or `key`. It says whether a reference in the source
 holds the target's notation or its permanent key. The default is `notation`.
 
 The contract decides what consumers may rely on. The tables, the policy data,
 and the knowledge metadata carry only the permanent key, the notation, the
-type, the status, and the contract attributes. The graph carries every
+type, the status, and the contract attributes. A contract attribute that holds
+the status has the release status there, whatever its name. The graph carries every
 attribute except those under `omit`.
 
 ### `relationships`
@@ -102,7 +103,7 @@ validated by the schema its output declares; see the
 
 | Field | Required | Meaning |
 |---|---|---|
-| `levels` | No | A level for a kind of change, raised above its default. A level lower than the default fails `check`. The kinds `output-removed` and `output-reshaped` cannot be named: the schema lists the other 15 kinds. |
+| `levels` | No | A level for a kind of change, raised above its default. A level lower than the default fails `check`. The kinds `output-removed` and `output-reshaped` cannot be named: the schema lists the other 17 kinds. |
 
 The kinds of change and their default levels are in the
 [Release format](release-format.md#change-kinds-and-levels).
@@ -187,6 +188,9 @@ The file in `fixtures/vault/` is the full text, with each output's mapping.
 | Every type under `selection.types` has an entry under `types`, and the ontology defines it. |
 | Every contract attribute is defined in the ontology's schema for the type or carried by at least one selected record of the type. Otherwise the finding is `unknown-contract-attribute`. |
 | No contract attribute has the name of a field every record has, unless the field is made from that attribute: `key`, `notation`, `type`, `name`, `status`, `parent`, `earlier`, `successors`, `bound`. The outputs would write the field in its place. Otherwise the finding is `invalid-profile`. |
+| No contract attribute is also under `omit`. Otherwise the finding is `invalid-profile`. |
+| Every kind under `changes` describes an attribute, and is not `correction` for an attribute in the contract. Otherwise the finding is `invalid-profile`. |
+| Every attribute that `parent` or a relationship's `source` names is defined in the ontology's schema for the type or carried by at least one selected record of the type, unless it is under `omit`. Otherwise the finding is `invalid-profile`. The attributes for successors and earlier notations are not held to this: no record carries one until the first is retired or takes a new notation. |
 | Every selected type has at least one selected record. Otherwise the finding is `no-records-selected`. |
 | Every output the profile selects can be written from the MIF bundle: `check` tries each one. |
 | Every relationship's `from` and `to` are selected types. |

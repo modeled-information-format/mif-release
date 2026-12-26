@@ -28,11 +28,16 @@ pub struct IndexType {
 
 /// One output of the release.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct IndexOutput {
     /// The output's name.
     pub name: String,
     /// The output's version.
     pub version: String,
+    /// The checksum of the output's mapping in the profile. Absent from a
+    /// release of a format version below 0.3.0.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mapping_sha256: Option<String>,
 }
 
 /// What the index holds for one record.
@@ -122,11 +127,14 @@ impl Index {
             .collect();
         let mut listed: Vec<IndexOutput> = profile
             .outputs
-            .keys()
-            .filter_map(|name| {
+            .iter()
+            .filter_map(|(name, mapping)| {
                 Some(IndexOutput {
                     name: name.clone(),
                     version: version_of(outputs.get(name)?),
+                    mapping_sha256: Some(crate::text::sha256(&crate::text::json_bytes(&sorted(
+                        mapping,
+                    )))),
                 })
             })
             .collect();
@@ -155,6 +163,25 @@ impl Index {
     /// The record with this permanent key.
     pub fn record(&self, key: &str) -> Option<&IndexRecord> {
         self.records.iter().find(|record| record.key == key)
+    }
+}
+
+/// The value with the members of every object in the order of their names, so
+/// that a mapping written in another order has the same checksum.
+fn sorted(value: &Value) -> Value {
+    match value {
+        Value::Object(members) => {
+            let members: BTreeMap<&String, Value> = members
+                .iter()
+                .map(|(name, member)| (name, sorted(member)))
+                .collect();
+            members
+                .into_iter()
+                .map(|(name, member)| (name.clone(), member))
+                .collect()
+        },
+        Value::Array(items) => items.iter().map(sorted).collect(),
+        other => other.clone(),
     }
 }
 

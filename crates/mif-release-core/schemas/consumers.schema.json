@@ -68,7 +68,7 @@
               }
             },
             "relationships": {
-              "description": "Relationship types whose bindings a check of this consumer rests on. A binding added or removed, or a change of strength on a bound rule, is major for this consumer.",
+              "description": "Relationship types whose bindings a check of this consumer rests on. A binding added or removed is major for this consumer. A change of strength is major where the attribute that holds it is listed under values.",
               "type": "array",
               "uniqueItems": true,
               "items": { "$ref": "#/$defs/slug" }

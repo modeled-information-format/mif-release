@@ -1,5 +1,5 @@
 {
-  "formatVersion": "0.2.0",
+  "formatVersion": "0.3.0",
   "release": {
     "version": "0.1.0",
     "previousVersion": null,
@@ -87,7 +87,7 @@
     {
       "path": "changes.json",
       "size": 187,
-      "sha256": "92e7f7644559c20d6e1ac056de933dc50ffcd944e519d3d98d8d193bf576398e",
+      "sha256": "d9527dd100c0a17ffadcf50a22bb998be4c3ba4e9f6d881a7ec3f0d4952f0528",
       "mediaType": "application/json"
     },
     {
@@ -99,8 +99,8 @@
     },
     {
       "path": "index.json",
-      "size": 13559,
-      "sha256": "1c025f5de352a774a9120ad7e95b0937d9cc76869e93074da2740f462a388dab",
+      "size": 14196,
+      "sha256": "08eabf5e40c64e1ef62584e3db44e72d7bfc5e5a2eeba15af1857a7fdd1aee88",
       "mediaType": "application/json"
     },
     {
@@ -308,22 +308,22 @@
     },
     {
       "path": "schema/changes.schema.json",
-      "size": 5943,
-      "sha256": "cd6e40871070479e7e02ea48a628f8d818e3b2ccdd7d1111c3d6710cae47555a",
+      "size": 6011,
+      "sha256": "249b5f4590774dc46a8bbdaa84f315261c616495bc73b9cf3ef1e45bff06f4e3",
       "mediaType": "application/schema+json",
       "output": "schema"
     },
     {
       "path": "schema/index.schema.json",
-      "size": 5023,
-      "sha256": "677391227e90ad09704aa4fe70964f733193ca477bc586180ca1993d7cf92278",
+      "size": 5422,
+      "sha256": "81f578d055707d2e5b7349d2397b2d521dc25d76118fec638a7ae187ec8d61ec",
       "mediaType": "application/schema+json",
       "output": "schema"
     },
     {
       "path": "schema/manifest.schema.json",
       "size": 6232,
-      "sha256": "d5b1c6a510ca7b9bb983182eccaac8cff3b5e4be83b44507ddd9cfdbd9e67e8e",
+      "sha256": "870e92d7d8a166f877c71b5508f95b854a025209443ab74798207a2cdddd8be7",
       "mediaType": "application/schema+json",
       "output": "schema"
     },

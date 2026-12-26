@@ -46,7 +46,7 @@ fn interface_source_contract_check_accepts_the_fixture_vault() {
 #[test]
 fn interface_profile_model_reads_the_fixture_profile() {
     let profile = mif_release_core::load_profile(&vault().join("release-profile.yaml"))
-        .expect("interface profile 0.1.0: the profile model must read the fixture profile");
+        .expect("interface profile 0.2.0: the profile model must read the fixture profile");
     // The model, written back out, is still a valid profile: the model and
     // the schema agree on every field.
     validate("profile.schema.json", &profile).unwrap();
@@ -71,7 +71,7 @@ fn interface_release_format_build_writes_a_valid_manifest() {
         }),
     };
     let summary = mif_release_core::build(&request, &mif_release_emit::registry())
-        .expect("interface release-format 0.2.0: build must write a release of the fixture vault");
+        .expect("interface release-format 0.3.0: build must write a release of the fixture vault");
     let manifest: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(out.join("manifest.json")).unwrap()).unwrap();
     let _ = std::fs::remove_dir_all(&out);

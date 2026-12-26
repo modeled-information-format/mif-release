@@ -67,20 +67,24 @@ impl Release {
     /// # Errors
     ///
     /// Returns [`CoreError::Io`] if the directory or its manifest cannot be
-    /// read, and [`CoreError::Input`] if the manifest is not JSON.
+    /// read, and [`CoreError::Input`] if the manifest is not JSON or the
+    /// directory holds a symbolic link, which could lead out of the release.
     pub fn open(dir: &Path) -> Result<Self, CoreError> {
         let manifest_path = dir.join("manifest.json");
-        let text = std::fs::read_to_string(&manifest_path)
-            .map_err(|error| CoreError::io(&manifest_path, &error))?;
-        let manifest = serde_json::from_str(&text)
-            .map_err(|error| CoreError::input(&manifest_path, &error))?;
         let mut files = BTreeMap::new();
         collect(dir, dir, &mut files)?;
-        files.remove("manifest.json");
+        let bytes = files.remove("manifest.json").ok_or_else(|| {
+            CoreError::io(
+                &manifest_path,
+                &std::io::Error::from(std::io::ErrorKind::NotFound),
+            )
+        })?;
+        let manifest = serde_json::from_slice(&bytes)
+            .map_err(|error| CoreError::input(&manifest_path, &error))?;
         Ok(Self {
             manifest,
             files,
-            manifest_sha256: sha256(text.as_bytes()),
+            manifest_sha256: sha256(&bytes),
         })
     }
 
@@ -131,8 +135,18 @@ impl Release {
 fn collect(root: &Path, dir: &Path, into: &mut BTreeMap<String, Vec<u8>>) -> Result<(), CoreError> {
     let entries = std::fs::read_dir(dir).map_err(|error| CoreError::io(dir, &error))?;
     for entry in entries {
-        let path = entry.map_err(|error| CoreError::io(dir, &error))?.path();
-        if path.is_dir() {
+        let entry = entry.map_err(|error| CoreError::io(dir, &error))?;
+        let path = entry.path();
+        let kind = entry
+            .file_type()
+            .map_err(|error| CoreError::io(&path, &error))?;
+        if !kind.is_dir() && !kind.is_file() {
+            return Err(CoreError::Input {
+                path: path.display().to_string(),
+                detail: "a release holds files and folders only, and this is a symbolic link or a special file".to_owned(),
+            });
+        }
+        if kind.is_dir() {
             collect(root, &path, into)?;
             continue;
         }
@@ -149,7 +163,7 @@ fn collect(root: &Path, dir: &Path, into: &mut BTreeMap<String, Vec<u8>>) -> Res
     Ok(())
 }
 
-/// Findings that stop a comparison. A registry that still names an attribute
+/// Findings that stop a comparison of the source. A registry that still names an attribute
 /// the profile has dropped is reported by `check`, and does not stop `diff`:
 /// `diff` is how the owner learns which consumers the drop affects.
 fn blocking(checked: &Checked) -> Option<CoreError> {
@@ -162,6 +176,33 @@ fn blocking(checked: &Checked) -> Option<CoreError> {
         command: "check",
         count: findings.len(),
         first: first.detail.clone(),
+    })
+}
+
+/// Findings that stop a comparison with the source of the release tag `tag`.
+///
+/// The rules for the form of a profile and the registry are for the source
+/// that can still be changed. The tagged one was released as it is, and the
+/// comparison takes its rules and its consumers from the source.
+fn blocking_in_tag(checked: &Checked, source: &Source, tag: &str) -> Option<CoreError> {
+    let registry = source.consumers.display().to_string();
+    let findings: Vec<&Finding> = checked
+        .findings
+        .iter()
+        .filter(|finding| {
+            !matches!(
+                finding.slug(),
+                "invalid-profile" | "unknown-contract-attribute"
+            ) && finding.path.as_ref() != Some(&registry)
+        })
+        .collect();
+    findings.first().map(|first| CoreError::Findings {
+        command: "check",
+        count: findings.len(),
+        first: format!(
+            "the source of the release tag {tag}, not the source as it stands: {}; compare with the published release instead, with --previous",
+            first.detail
+        ),
     })
 }
 
@@ -224,7 +265,7 @@ fn prior(
                 },
                 outputs,
             )?;
-            blocking(&checked).map_or(Ok(()), Err)?;
+            blocking_in_tag(&checked, source, &tag).map_or(Ok(()), Err)?;
             Ok(Some(Index::of(
                 &checked.profile,
                 &checked.records,

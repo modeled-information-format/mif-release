@@ -6,7 +6,7 @@ description: The layout of a release directory, its manifest, and its change lis
 
 # Release format
 
-Interface version: 0.2.0
+Interface version: 0.3.0
 
 A release is a directory with a fixed layout and a manifest. Consumers and
 loaders read only this. They never read the source MIF bundle.
@@ -135,7 +135,7 @@ reads it to find every record without reading an output it does not load.
 | `formatVersion` | Yes | The version of this interface. |
 | `version` | Yes | The release version. |
 | `types` | Yes | For each selected entity type: its `contract` attributes, the `statusAttribute`, and for a type with a hierarchy the `parentAttribute`. |
-| `outputs` | Yes | The outputs of the release, each with its `name` and `version`, as the manifest lists them. |
+| `outputs` | Yes | The outputs of the release, each with its `name` and `version`, as the manifest lists them, and `mappingSha256`, the checksum of its mapping in the profile. A release of a format version below 0.3.0 has no `mappingSha256`. |
 | `records` | Yes | Every record, ordered by permanent key. |
 | `relationships` | Yes | Every relationship, each with its `type`, the permanent keys `from` and `to`, and whether it is a `binding`. |
 
@@ -175,8 +175,10 @@ These are the defaults. A profile may raise a level and may not lower one.
 | `retired` | A record was retired and names no successor, or was retired and replaced: it names one successor that no other record retired in this release names | Major |
 | `contract-attribute-removed` | An attribute left a type's contract | Major |
 | `contract-attribute-renamed` | An attribute left a type's contract and another entered it with the same value on every record of the type, at least one of those values not null | Major |
+| `contract-attribute-added` | An attribute entered a type's contract and is not the new name of another | Minor |
+| `output-added` | An output entered the release | Minor |
 | `output-removed` | An output left the release | Major |
-| `output-reshaped` | An output's version rose by a major number, or by a minor number while its new version is below 1.0 | Major |
+| `output-reshaped` | An output's version rose by a major number, or by a minor number while its new version is below 1.0, or its mapping in the profile changed | Major |
 
 | Refusal | What happened |
 |---|---|
@@ -200,7 +202,7 @@ record's status: before or after the change for a change to an attribute,
 after it for a binding added, and before it for a binding removed.
 
 A profile's change rules cannot name `output-removed` or `output-reshaped`.
-The profile schema lists the other 15 kinds, so the level of these two is
+The profile schema lists the other 17 kinds, so the level of these two is
 always major.
 
 Changes that have a permanent key come first, ordered by key. Changes
@@ -231,6 +233,7 @@ the registry depends on. See the [Consumer registry](consumer-registry.md).
 
 | Version | What changed |
 |---|---|
+| 0.3.0 | The kinds of change `contract-attribute-added` and `output-added`; `mappingSha256` for each output in `index.json`; `output-reshaped` also for a changed mapping. |
 | 0.2.0 | `index.json` added to the layout. |
 | 0.1.0 | The first version. |
 

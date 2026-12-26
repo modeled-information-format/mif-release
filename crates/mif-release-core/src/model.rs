@@ -178,7 +178,8 @@ impl Model {
     /// release status), `parent` (the parent's permanent key), `earlier` (the
     /// earlier notations), `successors` (permanent keys), and `bound` (the
     /// permanent keys this record binds). Any other name is a contract
-    /// attribute of the record's type. Returns `None` for a name that is
+    /// attribute of the record's type; the one that holds the status gives
+    /// the release status, as the index does. Returns `None` for a name that is
     /// neither: an output may carry nothing outside the contract.
     pub fn field(&self, record: &Record, name: &str) -> Option<Value> {
         let value = match name {
@@ -206,7 +207,12 @@ impl Model {
                 {
                     return None;
                 }
-                record.attribute(attribute)
+                let shape = self.profile.types.get(&record.entity_type);
+                if shape.is_some_and(|shape| shape.status.attribute == attribute) {
+                    json!(record.status.as_str())
+                } else {
+                    record.attribute(attribute)
+                }
             },
         };
         Some(value)

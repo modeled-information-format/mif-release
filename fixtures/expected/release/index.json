@@ -1,5 +1,5 @@
 {
-  "formatVersion": "0.2.0",
+  "formatVersion": "0.3.0",
   "version": "0.1.0",
   "types": {
     "business-capability": {
@@ -33,31 +33,38 @@
   "outputs": [
     {
       "name": "archimate",
-      "version": "0.1.0"
+      "version": "0.1.0",
+      "mappingSha256": "091cd8d441ef0fd1df78416dfe0bd2debf931577c135a8ace1a16a0504f20a6e"
     },
     {
       "name": "graph",
-      "version": "0.2.0"
+      "version": "0.2.0",
+      "mappingSha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
     },
     {
       "name": "knowledge",
-      "version": "0.1.1"
+      "version": "0.1.1",
+      "mappingSha256": "dccb33d9842ba88fb323f302cc50c1f6be276b1981e5568de5158f2c46a97e88"
     },
     {
       "name": "policy",
-      "version": "0.1.0"
+      "version": "0.1.0",
+      "mappingSha256": "0bbd224bb1838e99b42bf1f1a24adfb074193d25bbe33eb1ea3f7dd3de19b68e"
     },
     {
       "name": "schema",
-      "version": "0.1.0"
+      "version": "0.1.0",
+      "mappingSha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
     },
     {
       "name": "tables",
-      "version": "0.1.0"
+      "version": "0.1.0",
+      "mappingSha256": "4d4944f1e884da1447aa0453ae6826928cbf1694644f6732c759c2118691ef83"
     },
     {
       "name": "vocab",
-      "version": "0.1.0"
+      "version": "0.1.0",
+      "mappingSha256": "4c5d54d8d53c265b1522de4dd9ebc135a8db40942f908841dd84b521386882da"
     }
   ],
   "records": [

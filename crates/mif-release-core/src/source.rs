@@ -17,7 +17,7 @@ use crate::consumers::Consumers;
 use crate::model::{FIXED_FIELDS, Identity, Model, Record, Relationship};
 use crate::ontology::Ontology;
 use crate::output::{Outputs, check_mapping};
-use crate::profile::{Profile, Reference, RefersTo, RelationshipRule, TypeShape};
+use crate::profile::{ChangeKind, Profile, Reference, RefersTo, RelationshipRule, TypeShape};
 use crate::{CoreError, Finding};
 
 /// Where a vault is and where its profile and registry are within it.
@@ -203,11 +203,10 @@ fn selected_files(
         findings,
     };
     for folder in &profile.selection.roots {
-        let folder = root.join(folder);
-        if folder.is_symlink() && walk.target(folder.clone()).is_none() {
-            continue;
+        // A link may stand anywhere in the path, not only at its end.
+        if let Some(folder) = walk.target(root.join(folder)) {
+            walk.folder(&folder)?;
         }
-        walk.folder(&folder)?;
     }
     Ok(walk.files.into_iter().collect())
 }
@@ -259,9 +258,10 @@ impl Walk<'_> {
         Ok(())
     }
 
-    /// Where a symbolic link leads, as a path under the source root. `None`,
-    /// with a finding, when it leads out of the source. A link that leads
-    /// nowhere is returned as it is, and reading it reports the error.
+    /// Where a path leads through its symbolic links, as a path under the
+    /// source root. `None`, with a finding, when it leads out of the source. A
+    /// path that leads nowhere is returned as it is, and reading it reports
+    /// the error.
     fn target(&mut self, link: PathBuf) -> Option<PathBuf> {
         let Ok(real) = link.canonicalize() else {
             return Some(link);
@@ -272,7 +272,7 @@ impl Walk<'_> {
         self.findings.push(
             Finding::new(
                 "outside-source",
-                "this symbolic link leads out of the source; a release holds only what the source holds",
+                "this path leads out of the source; a release holds only what the source holds",
             )
             .at(relative_path(self.root, &link)),
         );
@@ -873,9 +873,37 @@ fn cycle_from<'a>(parents: &HashMap<&'a str, &'a str>, start: &'a str) -> Option
     None
 }
 
+/// The attributes the profile reads the parent and the relationships of a type
+/// from, each with its place in the profile.
+///
+/// The attributes for successors and earlier notations are not given: no
+/// record carries one until the first is retired or renamed. Nor is one under
+/// `omit`: the records no longer show whether they carried it.
+fn references<'a>(profile: &'a Profile, entity_type: &str) -> Vec<(String, &'a str)> {
+    let Some(shape) = profile.types.get(entity_type) else {
+        return Vec::new();
+    };
+    let parent = shape
+        .parent
+        .iter()
+        .map(|parent| (format!("types.{entity_type}.parent"), &*parent.attribute));
+    let related = profile
+        .relationships
+        .iter()
+        .filter(|rule| rule.from == entity_type)
+        .filter_map(|rule| {
+            let name = rule.source.attribute.as_deref()?;
+            Some(("relationships".to_owned(), name))
+        });
+    parent
+        .chain(related)
+        .filter(|(_, name)| !shape.omit.iter().any(|omitted| omitted == name))
+        .collect()
+}
+
 /// The rules that hold a profile to the records it selects: every selected
-/// type has a record, and every contract attribute is one the type can
-/// carry. Both catch a name written wrongly in the profile.
+/// type has a record, and every attribute the contract names, or a parent or
+/// relationship is read from, is one the type can carry. Both catch a name written wrongly in the profile.
 fn coverage_findings(profile: &Profile, ontology: &Ontology, records: &[Record]) -> Vec<Finding> {
     let mut findings = Vec::new();
     for entity_type in &profile.selection.types {
@@ -904,12 +932,27 @@ fn coverage_findings(profile: &Profile, ontology: &Ontology, records: &[Record])
                     .is_some()
             })
         };
-        for attribute in profile.contract(entity_type) {
-            if defined
+        let unknown = |attribute: &str| {
+            defined
                 .and_then(|properties| properties.get(attribute))
                 .is_none()
                 && !carried(attribute)
-            {
+        };
+        for (place, attribute) in references(profile, entity_type) {
+            if unknown(attribute) {
+                findings.push(
+                    Finding::new(
+                        "invalid-profile",
+                        format!(
+                            "{place} reads the attribute {attribute} of {entity_type}, which the ontology does not define for the type and no selected record carries"
+                        ),
+                    )
+                    .attribute(place),
+                );
+            }
+        }
+        for attribute in profile.contract(entity_type) {
+            if unknown(attribute) {
                 findings.push(
                     Finding::new(
                         "unknown-contract-attribute",
@@ -928,6 +971,9 @@ fn coverage_findings(profile: &Profile, ontology: &Ontology, records: &[Record])
 /// The rules `check` applies to a profile.
 fn profile_findings(profile: &Profile, ontology: &Ontology, outputs: &Outputs) -> Vec<Finding> {
     let mut findings = version_findings(profile, ontology);
+    for (entity_type, shape) in &profile.types {
+        findings.extend(shape_findings(profile, entity_type, shape));
+    }
     let mut found = |slug: &str, attribute: &str, detail: String| {
         findings.push(Finding::new(slug, detail).attribute(attribute));
     };
@@ -946,22 +992,6 @@ fn profile_findings(profile: &Profile, ontology: &Ontology, outputs: &Outputs) -
                 format!(
                     "the ontology {} defines no entity type {entity_type}",
                     ontology.id
-                ),
-            );
-        }
-    }
-    for (entity_type, shape) in &profile.types {
-        for attribute in &shape.contract {
-            if !FIXED_FIELDS.contains(&attribute.as_str())
-                || holds_fixed_field(profile, entity_type, shape, attribute)
-            {
-                continue;
-            }
-            found(
-                "invalid-profile",
-                &format!("types.{entity_type}.contract"),
-                format!(
-                    "the contract of {entity_type} names {attribute}, which is the name of a field every record has; the outputs would write that field in its place"
                 ),
             );
         }
@@ -1020,6 +1050,55 @@ fn profile_findings(profile: &Profile, ontology: &Ontology, outputs: &Outputs) -
                 ),
             );
         }
+    }
+    findings
+}
+
+/// The rules for the contract of one type and the kinds of change it gives.
+fn shape_findings(profile: &Profile, entity_type: &str, shape: &TypeShape) -> Vec<Finding> {
+    let mut findings = Vec::new();
+    let mut found = |field: &str, detail: String| {
+        findings.push(
+            Finding::new("invalid-profile", detail)
+                .attribute(format!("types.{entity_type}.{field}")),
+        );
+    };
+    for attribute in &shape.contract {
+        if FIXED_FIELDS.contains(&attribute.as_str())
+            && !holds_fixed_field(profile, entity_type, shape, attribute)
+        {
+            found(
+                "contract",
+                format!(
+                    "the contract of {entity_type} names {attribute}, which is the name of a field every record has; the outputs would write that field in its place"
+                ),
+            );
+        }
+        if shape.omit.contains(attribute) {
+            found(
+                "omit",
+                format!(
+                    "{attribute} of {entity_type} is in the contract and under omit; an attribute left out of the release has no value to give a consumer"
+                ),
+            );
+        }
+    }
+    for (attribute, kind) in &shape.changes {
+        let contracted = shape.contract.contains(attribute);
+        let why = if !kind.describes_an_attribute() {
+            "says what happened to a record, a contract, or an output, not to one attribute"
+        } else if *kind == ChangeKind::Correction && contracted {
+            "is for a change outside the contract, and the attribute is in it"
+        } else {
+            continue;
+        };
+        found(
+            "changes",
+            format!(
+                "a change to {attribute} of {entity_type} is given the kind {}, which {why}",
+                kind.as_str()
+            ),
+        );
     }
     findings
 }
@@ -1105,6 +1184,20 @@ fn major(version: &str) -> Option<u64> {
 /// The rules `check` applies to a consumer registry.
 fn consumers_findings(profile: &Profile, consumers: &Consumers) -> Vec<Finding> {
     let mut findings = Vec::new();
+    let supported = crate::interfaces::version_of("consumer-registry").unwrap_or_default();
+    let written = &consumers.interface_version;
+    // A registry that is not there names no version.
+    if !written.is_empty() && major(written) != major(&supported) {
+        findings.push(
+            Finding::new(
+                "unsupported-interface-version",
+                format!(
+                    "the registry is written against consumer registry interface {written}; this build supports {supported}"
+                ),
+            )
+            .attribute("interfaceVersion"),
+        );
+    }
     let mut names = BTreeSet::new();
     for consumer in &consumers.consumers {
         let mut found = |attribute: &str, detail: String| {

@@ -26,7 +26,7 @@ and no change is raised to major on a consumer's account.
 
 | Field | Required | Meaning |
 |---|---|---|
-| `interfaceVersion` | Yes | The version of this interface the file is written against. |
+| `interfaceVersion` | Yes | The version of this interface the file is written against. Another major number than this build supports fails `check` with the finding `unsupported-interface-version`. |
 | `consumers` | Yes | The consumers. |
 
 ## Consumer
@@ -65,6 +65,7 @@ its `relationships` name a relationship type that starts or ends at it.
 | `binding-added`, `binding-removed` | Those whose `relationships` list the type, and those whose `attributes` or `values` list the attribute that holds it | The type is under their `relationships`, or the attribute is under their `values` |
 | `split`, `merged`, `retired` | Every consumer that took the record | Already major |
 | `contract-attribute-removed`, `contract-attribute-renamed` | Those whose `attributes` or `values` list it, whatever their `statuses` | Already major |
+| `contract-attribute-added`, `output-added` | None | Never |
 | `output-removed`, `output-reshaped` | Those whose `reads` list the output | Already major |
 
 A status change that takes a record out of a consumer's `statuses` is, for
