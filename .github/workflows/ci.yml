@@ -32,7 +32,7 @@ jobs:
     permissions:
       contents: read
     uses: >-
-      modeled-information-format/.github/.github/workflows/pin-check.yml@ce770d2dcd206a73a4a75dcf29d2ba31c1881acc
+      modeled-information-format/.github/.github/workflows/pin-check.yml@4541f4e633aefa059d32972929176d47585636b5
 
   # ---------------------------------------------------------------------------
   # Lint: count TODO/FIXME/HACK/XXX markers in YAML, shell, and Markdown.
@@ -65,4 +65,4 @@ jobs:
     permissions:
       contents: read
     uses: >-
-      modeled-information-format/.github/.github/workflows/reusable-actionlint.yml@ce770d2dcd206a73a4a75dcf29d2ba31c1881acc
+      modeled-information-format/.github/.github/workflows/reusable-actionlint.yml@4541f4e633aefa059d32972929176d47585636b5
