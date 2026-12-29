@@ -51,3 +51,8 @@ The `release` member of `records.jsonld`.
 back to markdown and forward again without loss, that the permanent keys in
 the file are those of the release index, and that `sources` gives a path for
 exactly those records.
+
+It does not report a date or an address that has the wrong form, such as a date
+and time without a time zone. An older version of the tool let such a value into
+a release, and a published release cannot be corrected. `check` reports it in
+the source, so a new release never holds one.
