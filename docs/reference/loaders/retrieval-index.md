@@ -18,9 +18,9 @@ the release index. It turns each record back into the Markdown it was projected
 from and hands that to the indexer of `mif-retrieval`, so an index loaded from a
 release holds what one built from the MIF bundle itself would hold.
 
-The `mif-retrieval` crates are not on crates.io. A build takes them from the
-[mif-retrieval](https://github.com/modeled-information-format/mif-retrieval)
-repository, at the commit that the workspace's `Cargo.toml` names.
+The loader is built on the crates of
+[`mif-retrieval`](https://mif-spec.dev/mif-rs/retrieval/), which are on crates.io
+and are released together with the other crates of `mif-rs`.
 
 ## Target and items
 

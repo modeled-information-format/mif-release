@@ -1,7 +1,7 @@
 # Advisories that osv-scanner reports and that this workspace cannot act on.
 # Both come in with the retrieval-index loader, through mif-retrieval, and
 # both are notices that a crate is unmaintained, not vulnerabilities. The same
-# two are ignored, for the same reasons, in mif-rs and in mif-retrieval.
+# two are ignored, for the same reasons, in mif-rs, which holds mif-retrieval.
 
 [[IgnoredVulns]]
 id = "RUSTSEC-2024-0436"

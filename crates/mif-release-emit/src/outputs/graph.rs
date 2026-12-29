@@ -7,6 +7,7 @@ use mif_release_core::model::Model;
 use mif_release_core::output::{Output, OutputFile, check_mapping};
 use mif_release_core::release::Release;
 use mif_release_core::{CoreError, Finding};
+use mif_schema::MifSchemaError;
 use serde_json::{Value, json};
 
 use crate::support::contract_version;
@@ -85,7 +86,7 @@ impl Output for Graph {
             let mut found = |slug: &str, detail: String| {
                 findings.push(Finding::new(slug, detail).at(&path).key(&key));
             };
-            if let Err(error) = mif_schema::validate_document(record) {
+            if let Some(error) = invalid_document(record) {
                 found("invalid-mif-document", error.to_string());
             }
             if let Err(error) =
@@ -112,6 +113,33 @@ impl Output for Graph {
         }
         findings
     }
+}
+
+/// What makes `record` an invalid MIF document, apart from the form of a date or
+/// an address.
+///
+/// `mif-schema` did not test that form before 0.19.1, so a release published
+/// by an earlier build may hold a value it now refuses. That release can never
+/// be corrected, and the next one cannot be built from it unless it verifies.
+/// `check` tests the form, so no new release holds such a value.
+fn invalid_document(record: &Value) -> Option<MifSchemaError> {
+    match mif_schema::validate_document(record) {
+        Ok(()) => None,
+        Err(MifSchemaError::Invalid(mut errors)) => {
+            errors.retain(|error| !is_format_error(error));
+            (!errors.is_empty()).then_some(MifSchemaError::Invalid(errors))
+        },
+        Err(error) => Some(error),
+    }
+}
+
+/// Whether `error` says that a value does not have the format its schema
+/// names. The formats are all that the MIF document schema uses, and none is
+/// in an alternative that would report it in other words.
+fn is_format_error(error: &str) -> bool {
+    ["date-time", "date", "uri"]
+        .iter()
+        .any(|format| error.ends_with(&format!(" is not a \"{format}\"")))
 }
 
 /// Whether `path` is one of a file under the root of its source, as the build
@@ -207,5 +235,51 @@ mod tests {
         assert!(Graph.verify(&release("0.2.0", Some(json!({})))).is_empty());
         let stray = json!({ "64a5548b-7f07-50bc-9878-81a825b97b9e": "a.md" });
         assert_eq!(Graph.verify(&release("0.2.0", Some(stray))).len(), 1);
+    }
+
+    fn a_record() -> Value {
+        json!({
+            "@context": CONTEXT_URL,
+            "@type": "Concept",
+            "@id": "urn:mif:64a5548b-7f07-50bc-9878-81a825b97b9e",
+            "conceptType": "semantic",
+            "content": "Text.",
+            "created": "2026-03-09T09:00:00Z",
+        })
+    }
+
+    #[test]
+    fn a_published_value_without_the_right_format_is_not_reported() {
+        assert!(invalid_document(&a_record()).is_none());
+        let old = [
+            ("created", json!("2026-07-02T10:30:00")),
+            ("ontology", json!({ "id": "a", "uri": "ontologies/a" })),
+            (
+                "citations",
+                json!([{ "@type": "Citation", "citationType": "documentation",
+                         "citationRole": "supports", "title": "A",
+                         "url": "https://example.org/", "date": "soon" }]),
+            ),
+        ];
+        for (name, value) in old {
+            let mut record = a_record();
+            record[name] = value;
+            let refused = mif_schema::validate_document(&record).unwrap_err();
+            assert_eq!(refused.messages().len(), 1, "{refused}");
+            assert!(invalid_document(&record).is_none(), "{refused}");
+        }
+    }
+
+    #[test]
+    fn any_other_error_beside_a_format_is_still_reported() {
+        let mut record = a_record();
+        record["created"] = json!("soon");
+        record["conceptType"] = json!("no such type");
+        let error = invalid_document(&record).unwrap();
+        assert_eq!(error.messages().len(), 1, "{error}");
+        assert!(error.to_string().contains("no such type"), "{error}");
+        record["created"] = json!(5);
+        let error = invalid_document(&record).unwrap();
+        assert_eq!(error.messages().len(), 2, "{error}");
     }
 }
