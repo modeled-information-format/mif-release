@@ -1,7 +1,7 @@
 # AGENTS.md
 
-Instructions for AI coding agents working in this repository. `CLAUDE.md`
-imports this file, so there is one set of rules.
+Instructions for AI coding agents working in this repository. Every agent reads
+this file, so there is one set of rules.
 
 ## What this is
 
